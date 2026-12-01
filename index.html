@@ -283,5 +283,29 @@ ${buttons[n-1]}
 </article>`
 ).join("");
 }
-render();</script></body>
+
+render();
+
+function translateMenu() {
+  const lang = document.getElementById("lang").value;
+  const names = {
+    en: ["Explore Korea","Travel Plan","Travel Help","Korean Friends"],
+    ko: ["한국 관광지","맞춤 여행 일정","여행 문의","한국 친구"],
+    ja: ["韓国の観光地","旅行プラン","旅行相談","韓国の友達"],
+    zh: ["韩国旅游景点","定制旅行计划","旅行咨询","韩国朋友"]
+  };
+
+  document.querySelectorAll(".km-menu button").forEach((btn,i)=>{
+    const icon = btn.querySelector(".km-icon");
+    if(icon && names[lang]?.[i]){
+      btn.replaceChildren(icon,document.createTextNode(names[lang][i]));
+    }
+  });
+}
+
+document.getElementById("lang").addEventListener("change",translateMenu);
+translateMenu();
+</script>
+</body>
+
 </html>
