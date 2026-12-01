@@ -30,6 +30,38 @@ small{color:#64748b}
 <option value="zh">🇨🇳 中文</option>
 </select>
 </header>
+<div style="position:relative;
+width:100%;height:200px;
+overflow:hidden;border-radius:18px;
+margin:15px auto;max-width:600px;">
+<img id="tourBanner"
+style="width:100%;height:100%;
+object-fit:cover;transition:opacity 0.5s;">
+</div>
+
+<script>
+(async function(){
+  const response = await fetch(
+    "https://api.github.com/repos/20180425sky-wq/Korea-mate/contents"
+  );
+  const files = await response.json();
+  const photos = files.filter(
+    f => /\.(jpg|jpeg)$/i.test(f.name)
+  ).slice(0,4);
+  const banner = document.getElementById("tourBanner");
+  let i = 0;
+  if (!photos.length) return;
+  banner.src = photos[0].download_url;
+  setInterval(()=>{
+    banner.style.opacity = 0;
+    setTimeout(()=>{
+      i = (i+1)%photos.length;
+      banner.src = photos[i].download_url;
+      banner.style.opacity = 1;
+    },500);
+  },4000);
+})();
+</script>
 <main>
 <h2 id="heading"></h2>
 <div id="places"></div>
