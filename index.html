@@ -1,1 +1,50 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Mate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;font-family:Arial,sans-serif;color:#17233d}
+header{background:#123b70;color:white;padding:30px 20px;border-radius:0 0 28px 28px}
+main{padding:20px;max-width:600px;margin:auto}
+select,button{padding:14px;border:0;border-radius:12px;font-size:16px}
+select{width:100%;background:white}
+article{background:white;padding:20px;margin:15px 0;border-radius:18px;box-shadow:0 3px 12px #0001}
+button{background:#175cd3;color:white;width:100%}
+small{color:#64748b}
+</style>
+</head>
+<body>
+<header>
+<h1>🇰🇷 Korea Mate</h1>
+<p>Your Korean Travel Guide</p>
+<select id="lang" onchange="render()">
+<option value="en">🇺🇸 English</option>
+<option value="ko">🇰🇷 한국어</option>
+<option value="ja">🇯🇵 日本語</option>
+<option value="zh">🇨🇳 中文</option>
+</select>
+</header>
+<main>
+<h2 id="heading"></h2>
+<div id="places"></div>
+<small>Korea Mate · Travel Guide</small>
+</main>
+<script>
+const data={
+en:["Explore Korea","Seoul","Busan","Jeju Island","View map"],
+ko:["한국 여행지","서울","부산","제주도","지도 보기"],
+ja:["韓国旅行","ソウル","釜山","済州島","地図を見る"],
+zh:["探索韩国","首尔","釜山","济州岛","查看地图"]
+};
+function render(){
+const d=data[document.getElementById("lang").value];
+document.getElementById("heading").textContent=d[0];
+document.getElementById("places").innerHTML=["Seoul","Busan","Jeju Island"].map((p,i)=>`<article><h2>${["🏙️","🌊","🌴"][i]} ${d[i+1]}</h2><button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p+", South Korea")}','_blank')">${d[4]}</button></article>`).join("");
+}
+render();
+</script>
+</body>
+</html>
