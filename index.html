@@ -76,8 +76,8 @@ object-fit:contain;transition:opacity 0.5s;">
   );
   const files = await response.json();
   const photos = files.filter(
-    f => /\.(jpg|jpeg)$/i.test(f.name)
-  ).slice(0,4);
+  f => /^\d+\.jpg$/i.test(f.name)
+).sort((a,b) => parseInt(a.name)-parseInt(b.name));
   const banner = document.getElementById("tourBanner");
   let i = 0;
   if (!photos.length) return;
@@ -89,7 +89,7 @@ object-fit:contain;transition:opacity 0.5s;">
       banner.src = photos[i].download_url;
       banner.style.opacity = 1;
     },500);
-  },4000);
+  },3000);
 })();
 </script>
 <main>
