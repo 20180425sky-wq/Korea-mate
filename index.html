@@ -276,9 +276,13 @@ document.getElementById("places").innerHTML = cities.map(c =>
 <div class="city-info">
 <h2>${c[0]} ${c[n]}</h2>
 <p>${c[1]} · Korea</p>
-<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2])}')">
-${buttons[n-1]}
+<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2]+' 맛집')}')">
+🍴 ${["Food","맛집","グルメ","美食"][n-1]}
 </button>
+<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2]+' 공중화장실')}')">
+🚻 ${["Toilet","화장실","トイレ","洗手间"][n-1]}
+</button>
+</div>
 </div>
 </article>`
 ).join("");
