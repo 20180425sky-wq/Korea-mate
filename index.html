@@ -276,7 +276,7 @@ document.getElementById("places").innerHTML = cities.map(c =>
 <div class="city-info">
 <h2>${c[0]} ${c[n]}</h2>
 <p>${c[1]} · Korea</p>
-<button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c[1]+' South Korea')}')">
+<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2])}')">
 ${buttons[n-1]}
 </button>
 </div>
