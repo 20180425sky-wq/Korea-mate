@@ -46,7 +46,72 @@ header select {
   padding: 8px;
   font-size: 13px;
   border-radius: 8px;
-}</style>
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 24px 16px;
+}
+
+#heading {
+  text-align: center;
+  font-size: 30px;
+  color: #123b70;
+}
+
+#places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+#places article {
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 6px 20px #123b7020;
+}
+
+#places article img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.city-info {
+  padding: 16px;
+}
+
+.city-info h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.city-info p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.city-info button {
+  background: #123b70;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  #places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .city-info {
+    padding: 10px;
+  }
+  .city-info h2 {
+    font-size: 16px;
+  }
+}}</style>
 </head>
 <body>
 <header>
@@ -93,34 +158,37 @@ setInterval(() => {
 </main>
 <script>
 const cities = [
-["🏙️","Seoul","서울","ソウル","首尔"],
-["🏞️","Gyeonggi","경기도","京畿道","京畿道"],
-["✈️","Incheon","인천","仁川","仁川"],
-["🏙️","Daegu","대구","大邱","大邱"],
-["🌊","Busan","부산","釜山","釜山"],
-["🚢","Yeosu","여수","麗水","丽水"],
-["⛰️","Sokcho","속초","束草","束草"],
-["🌅","Jeongdongjin","정동진","正東津","正东津"],
-["🌴","Jeju Island","제주도","済州島","济州岛"]
+["🏙️","Seoul","서울","ソウル","首尔","1.jpg"],
+["🏞️","Gyeonggi","경기도","京畿道","京畿道","2.jpg"],
+["✈️","Incheon","인천","仁川","仁川","3.jpg"],
+["🏙️","Daegu","대구","大邱","大邱","4.jpg"],
+["🌊","Busan","부산","釜山","釜山","5.jpg"],
+["🚢","Yeosu","여수","麗水","丽水","7.jpg"],
+["⛰️","Sokcho","속초","束草","束草","8.jpg"],
+["🌅","Jeongdongjin","정동진","正東津","正东津","9.jpg"],
+["🌴","Jeju Island","제주도","済州島","济州岛","10.jpg"]
 ];
 
 function render(){
 const lang = document.getElementById("lang").value;
 const n = {en:1,ko:2,ja:3,zh:4}[lang];
 const titles = ["Explore Korea","한국 여행지","韓国旅行","探索韩国"];
-const buttons = ["View map","지도 보기","地図を見る","查看地图"];
+const buttons = ["Explore destination","관광지 둘러보기","観光地を見る","探索景点"];
 
 document.getElementById("heading").textContent = titles[n-1];
 
 document.getElementById("places").innerHTML = cities.map(c =>
 `<article>
+<img src="./${c[5]}" alt="${c[n]}" loading="lazy">
+<div class="city-info">
 <h2>${c[0]} ${c[n]}</h2>
+<p>${c[1]} · Korea</p>
 <button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c[1]+' South Korea')}')">
 ${buttons[n-1]}
 </button>
+</div>
 </article>`
 ).join("");
 }
-render();
-</script></body>
+render();</script></body>
 </html>
