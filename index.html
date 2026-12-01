@@ -92,18 +92,35 @@ setInterval(() => {
 <small>Korea Mate · Travel Guide</small>
 </main>
 <script>
-const data={
-en:["Explore Korea","Seoul","Busan","Jeju Island","View map"],
-ko:["한국 여행지","서울","부산","제주도","지도 보기"],
-ja:["韓国旅行","ソウル","釜山","済州島","地図を見る"],
-zh:["探索韩国","首尔","釜山","济州岛","查看地图"]
-};
+const cities = [
+["🏙️","Seoul","서울","ソウル","首尔"],
+["🏞️","Gyeonggi","경기도","京畿道","京畿道"],
+["✈️","Incheon","인천","仁川","仁川"],
+["🏙️","Daegu","대구","大邱","大邱"],
+["🌊","Busan","부산","釜山","釜山"],
+["🚢","Yeosu","여수","麗水","丽水"],
+["⛰️","Sokcho","속초","束草","束草"],
+["🌅","Jeongdongjin","정동진","正東津","正东津"],
+["🌴","Jeju Island","제주도","済州島","济州岛"]
+];
+
 function render(){
-const d=data[document.getElementById("lang").value];
-document.getElementById("heading").textContent=d[0];
-document.getElementById("places").innerHTML=["Seoul","Busan","Jeju Island"].map((p,i)=>`<article><h2>${["🏙️","🌊","🌴"][i]} ${d[i+1]}</h2><button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p+", South Korea")}','_blank')">${d[4]}</button></article>`).join("");
+const lang = document.getElementById("lang").value;
+const n = {en:1,ko:2,ja:3,zh:4}[lang];
+const titles = ["Explore Korea","한국 여행지","韓国旅行","探索韩国"];
+const buttons = ["View map","지도 보기","地図を見る","查看地图"];
+
+document.getElementById("heading").textContent = titles[n-1];
+
+document.getElementById("places").innerHTML = cities.map(c =>
+`<article>
+<h2>${c[0]} ${c[n]}</h2>
+<button onclick="window.open('https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c[1]+' South Korea')}')">
+${buttons[n-1]}
+</button>
+</article>`
+).join("");
 }
 render();
-</script>
-</body>
+</script></body>
 </html>
