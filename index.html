@@ -7627,27 +7627,27 @@ function languageWords(){
 }
 
 function updatePage(index){
- currentPage=Math.max(0,Math.min(2,index));
+  currentPage=Math.max(0,Math.min(3,index));
  const w=languageWords();
 
- byId("veloaSwipeTitle").textContent=w[currentPage];
+  byId("veloaSwipeTitle").textContent=currentPage===3?({"ko":"여행 편의 서비스","en":"Travel Essentials","ja":"旅行便利サービス","zh":"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[currentPage];
  byId("veloaSwipeHint").textContent=w[3];
 
  byId("veloaPrev").disabled=currentPage===0;
- byId("veloaNext").disabled=currentPage===2;
+  byId("veloaNext").disabled=currentPage===3;
 
  byId("veloaPrev").setAttribute("aria-label",w[4]);
  byId("veloaNext").setAttribute("aria-label",w[5]);
 
  Array.from(dots.children).forEach((button,i)=>{
  button.classList.toggle("active",i===currentPage);
- button.setAttribute("aria-label",w[i]);
+  button.setAttribute("aria-label",i===3?({"ko":"여행 편의 서비스","en":"Travel Essentials","ja":"旅行便利サービス","zh":"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[i]);
  button.setAttribute("aria-current",i===currentPage?"true":"false");
  });
 }
 
 function movePage(index){
- index=Math.max(0,Math.min(2,index));
+  index=Math.max(0,Math.min(3,index));
  track.scrollTo({
  left:track.clientWidth*index,
  behavior:"smooth"
@@ -7655,7 +7655,7 @@ function movePage(index){
  updatePage(index);
 }
 
-for(let i=0;i<3;i++){
+ for(let i=0;i<4;i++){
  const dot=document.createElement("button");
  dot.type="button";
  dot.onclick=()=>movePage(i);
