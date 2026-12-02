@@ -7904,38 +7904,190 @@ const phrases=[
  ["카드 결제 되나요?","Can I pay by card?","カードで払えますか？","可以刷卡吗？"]
 ];
 
+
 function showPhrases(){
  openPanel(w()[6]);
 
- const n={ko:0,en:1,ja:2,zh:3}[lang()]||0;
+ const language=lang();
 
- phrases.forEach(phrase=>{
- const box=document.createElement("div");
- box.className="veloa-phrase";
+ const n={ko:0,en:1,ja:2,zh:3}[language]||0;
 
- const korean=document.createElement("strong");
- korean.textContent=phrase[0];
+ const categories=[
+ ["기본 회화","Basics","基本会話","基本会话"],
+ ["식당","Restaurant","レストラン","餐厅"],
+ ["호텔","Hotel","ホテル","酒店"],
+ ["교통","Transport","交通","交通"],
+ ["쇼핑","Shopping","買い物","购物"],
+ ["길찾기","Directions","道案内","问路"],
+ ["병원","Hospital","病院","医院"],
+ ["긴급 상황","Emergency","緊急時","紧急情况"]
+ ];
 
- const translated=document.createElement("p");
- translated.textContent=phrase[n];
+ const data=[
+ [
+ ["안녕하세요","Hello","こんにちは","你好"],
+ ["감사합니다","Thank you","ありがとうございます","谢谢"],
+ ["죄송합니다","I'm sorry","すみません","对不起"],
+ ["한국어를 잘 못해요","I don't speak Korean well","韓国語が苦手です","我的韩语不太好"],
+ ["천천히 말해 주세요","Please speak slowly","ゆっくり話してください","请说慢一点"]
+ ],
+ [
+ ["메뉴판 주세요","Menu, please","メニューをください","请给我菜单"],
+ ["이 음식은 얼마예요?","How much is this dish?","この料理はいくらですか？","这道菜多少钱？"],
+ ["맵지 않게 해 주세요","Please make it mild","辛くしないでください","请不要做得太辣"],
+ ["알레르기가 있어요","I have an allergy","アレルギーがあります","我有过敏症"],
+ ["물 주세요","Water, please","お水をください","请给我水"],
+ ["계산해 주세요","Check, please","お会計をお願いします","请结账"]
+ ],
+ [
+ ["예약했어요","I have a reservation","予約しています","我有预订"],
+ ["체크인하고 싶어요","I'd like to check in","チェックインしたいです","我想办理入住"],
+ ["체크아웃은 몇 시예요?","What time is checkout?","チェックアウトは何時ですか？","几点退房？"],
+ ["짐을 맡길 수 있나요?","Can I leave my luggage here?","荷物を預けられますか？","可以寄存行李吗？"],
+ ["와이파이 비밀번호가 뭐예요?","What is the Wi-Fi password?","Wi-Fiのパスワードは何ですか？","无线网络密码是什么？"]
+ ],
+ [
+ ["어디에서 타야 하나요?","Where should I board?","どこから乗ればいいですか？","我应该在哪里乘车？"],
+ ["몇 번 출구로 나가야 하나요?","Which exit should I take?","何番出口ですか？","应该从几号出口出去？"],
+ ["어디에서 환승하나요?","Where do I transfer?","どこで乗り換えますか？","在哪里换乘？"],
+ ["이 버스가 목적지에 가나요?","Does this bus go to my destination?","このバスは目的地に行きますか？","这辆公交车到我的目的地吗？"],
+ ["여기로 가 주세요","Please take me here","ここまでお願いします","请带我去这里"]
+ ],
+ [
+ ["얼마예요?","How much is it?","いくらですか？","多少钱？"],
+ ["카드 결제 되나요?","Can I pay by card?","カードで払えますか？","可以刷卡吗？"],
+ ["다른 색상도 있나요?","Do you have another color?","他の色はありますか？","有其他颜色吗？"],
+ ["다른 사이즈도 있나요?","Do you have another size?","他のサイズはありますか？","有其他尺码吗？"],
+ ["영수증 주세요","Receipt, please","レシートをください","请给我收据"]
+ ],
+ [
+ ["여기가 어디인가요?","Where am I?","ここはどこですか？","这是哪里？"],
+ ["화장실이 어디예요?","Where is the restroom?","トイレはどこですか？","洗手间在哪里？"],
+ ["가까운 지하철역이 어디예요?","Where is the nearest subway station?","最寄り駅はどこですか？","最近的地铁站在哪里？"],
+ ["걸어서 얼마나 걸려요?","How long does it take to walk?","歩いて何分かかりますか？","步行需要多久？"],
+ ["지도에서 보여 주세요","Please show me on the map","地図で教えてください","请在地图上指给我看"]
+ ],
+ [
+ ["몸이 아파요","I feel sick","具合が悪いです","我身体不舒服"],
+ ["병원에 가고 싶어요","I need to go to a hospital","病院に行きたいです","我想去医院"],
+ ["약국이 어디예요?","Where is the pharmacy?","薬局はどこですか？","药店在哪里？"],
+ ["의사 선생님을 만나고 싶어요","I need to see a doctor","医師に診てもらいたいです","我想看医生"],
+ ["통역이 필요해요","I need an interpreter","通訳が必要です","我需要翻译"]
+ ],
+ [
+ ["도와주세요","Please help me","助けてください","请帮帮我"],
+ ["길을 잃었어요","I'm lost","道に迷いました","我迷路了"],
+ ["여권을 잃어버렸어요","I lost my passport","パスポートをなくしました","我的护照丢了"],
+ ["경찰을 불러 주세요","Please call the police","警察を呼んでください","请叫警察"],
+ ["구급차를 불러 주세요","Please call an ambulance","救急車を呼んでください","请叫救护车"]
+ ]
+ ];
 
- const speak=document.createElement("button");
- speak.textContent="▶ "+phrase[0];
+ const labels=[
+ ["음성 재생","복사","복사되었습니다","음성 재생을 지원하지 않습니다"],
+ ["Play Audio","Copy","Copied","Audio is unavailable"],
+ ["音声再生","コピー","コピーしました","音声再生に対応していません"],
+ ["播放语音","复制","已复制","不支持语音播放"]
+ ][n];
 
- speak.onclick=()=>{
- if(!window.speechSynthesis)return;
- speechSynthesis.cancel();
- const voice=new SpeechSynthesisUtterance(phrase[0]);
- voice.lang="ko-KR";
- voice.rate=.85;
- speechSynthesis.speak(voice);
- };
+ const grid=document.createElement("div");
 
- box.append(korean,translated,speak);
- panel.appendChild(box);
+ grid.style.cssText=
+ "display:grid;grid-template-columns:"+
+ "repeat(2,minmax(0,1fr));"+
+ "gap:8px;margin:12px 0;";
+
+ const result=document.createElement("div");
+
+ function renderPhrases(index){
+
+  result.replaceChildren();
+
+  Array.from(grid.children).forEach((b,i)=>{
+   b.style.background=
+    i===index?"#d8b56e":"#142c4e";
+
+   b.style.color=
+    i===index?"#071b3b":"#e8c57d";
+  });
+
+  data[index].forEach(phrase=>{
+
+   const box=document.createElement("div");
+   box.className="veloa-phrase";
+
+   const korean=document.createElement("strong");
+   korean.textContent=phrase[0];
+
+   const translated=document.createElement("p");
+   translated.textContent=phrase[n];
+
+   const actions=document.createElement("div");
+
+   actions.style.cssText=
+    "display:grid;grid-template-columns:"+
+    "1fr 1fr;gap:8px;";
+
+   const speak=document.createElement("button");
+   speak.type="button";
+   speak.textContent="▶ "+labels[0];
+
+   speak.onclick=()=>{
+    if(!window.speechSynthesis){
+     alert(labels[3]);
+     return;
+    }
+
+    speechSynthesis.cancel();
+
+    const voice=
+     new SpeechSynthesisUtterance(phrase[0]);
+
+    voice.lang="ko-KR";
+    voice.rate=.85;
+
+    speechSynthesis.speak(voice);
+   };
+
+   const copy=document.createElement("button");
+   copy.type="button";
+   copy.textContent=labels[1];
+
+   copy.onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(phrase[0]);
+     alert(labels[2]);
+    }catch(e){
+     window.prompt(labels[1],phrase[0]);
+    }
+   };
+
+   actions.append(speak,copy);
+   box.appendChild(korean);
+
+   if(n!==0)box.appendChild(translated);
+
+   box.appendChild(actions);
+   result.appendChild(box);
+  });
+ }
+
+ categories.forEach((category,index)=>{
+
+  const button=document.createElement("button");
+
+  button.type="button";
+  button.textContent=category[n];
+
+  button.onclick=()=>renderPhrases(index);
+
+  grid.appendChild(button);
  });
-}
 
+ panel.append(grid,result);
+
+ renderPhrases(0);
+}
 
 function showExpenses(){
  openPanel(w()[7]);
