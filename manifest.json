@@ -1,0 +1,18 @@
+{
+  "name": "Korea Mate",
+  "short_name": "Korea Mate",
+  "description": "Korea Travel Guide",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123b70",
+  "theme_color": "#123b70",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./file_000000005c2c81f5b680183347791de8.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
