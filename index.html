@@ -692,7 +692,14 @@ function selectCategory(index){
     } catch(e) {}
 
     document.getElementById("saveTrip").onclick = function(){
-      try {
+  try {
+    localStorage.setItem("veloaTrip",
+    document.getElementById("tripNote").value);
+    this.textContent = "✓ "+labels[1];
+  } catch(e) {
+    alert("Storage unavailable");
+  }
+};      try {
         localStorage.setItem("veloaTrip",
         document.getElementById("tripNote").value);
         this.textContent = "✓ "+labels[1];
