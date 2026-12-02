@@ -9842,6 +9842,245 @@ recommend();
 })();
 </script>
 
+<style>
+#veloaHelpCenter{
+ margin:12px 0;
+ padding:14px;
+ background:#102747;
+ border:1px solid #b99a59;
+ border-radius:15px;
+ color:#e8c57d;
+}
+#veloaHelpCenter h3{
+ text-align:center;
+ font-size:16px;
+ color:#e8c57d;
+}
+#veloaHelpGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin-top:12px;
+}
+#veloaHelpCenter button{
+ width:100%;
+ box-sizing:border-box;
+ padding:12px;
+ background:#071b3b;
+ border:1px solid #b99a59;
+ border-radius:12px;
+ color:#e8c57d;
+ cursor:pointer;
+}
+#veloaHelpGrid button{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ min-height:105px;
+ font-size:13px;
+}
+#veloaHelpGrid svg{
+ width:30px;
+ height:30px;
+ stroke:#e8c57d;
+ fill:none;
+ stroke-width:1.6;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+#veloaHelpCenter small{
+ display:block;
+ margin-top:12px;
+ color:#c4cbd5;
+ line-height:1.7;
+ font-size:11px;
+}
+#veloaHelpCenter [hidden]{
+ display:none!important;
+}
+</style>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+
+const dashboard=byId("veloaDashboard");
+
+if(!dashboard)return;
+
+const words={
+ko:[
+"외국인 관광객 도움센터",
+"도움센터 열기",
+"관광통역 안내","경찰","소방·구급",
+"분실물","대사관","병원","약국","관광안내소",
+"전화 연결",
+"112와 119는 실제 긴급 상황에서만 이용하세요.",
+"전화하시겠습니까?"
+],
+en:[
+"Tourist Help Center",
+"Open Help Center",
+"Tourist Assistance","Police","Fire & Ambulance",
+"Lost & Found","Embassy","Hospital","Pharmacy",
+"Tourist Information",
+"Call",
+"Use 112 and 119 only in real emergencies.",
+"Would you like to call?"
+],
+ja:[
+"外国人観光客ヘルプセンター",
+"ヘルプセンターを開く",
+"観光通訳案内","警察","消防・救急",
+"遺失物","大使館","病院","薬局","観光案内所",
+"電話する",
+"112と119は緊急時のみご利用ください。",
+"電話しますか？"
+],
+zh:[
+"外国游客帮助中心",
+"打开帮助中心",
+"旅游翻译咨询","警察","消防及急救",
+"失物招领","大使馆","医院","药店","旅游咨询中心",
+"拨打电话",
+"仅在紧急情况下拨打112和119。",
+"是否拨打电话？"
+]
+};
+
+const numbers=["1330","112","119"];
+
+const keywords=[
+"대사관 영사관","병원","약국","관광안내소"
+];
+
+const icons=[
+'<path d="M3 14v-3a9 9 0 0118 0v3M3 12h4v7H3zM17 12h4v7h-4zM21 19l-4 3h-5"/>',
+'<path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM9 12l2 2 4-4"/>',
+'<path d="M2 7h12v12H2zM14 11h4l4 5v3h-8M6 10v6M3 13h6"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/>',
+'<circle cx="10" cy="10" r="6"/><path d="M14 14l7 7"/>',
+'<path d="M3 9l9-6 9 6M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 21h18"/>',
+'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 7v10M7 12h10"/>',
+'<path d="M5 19a5 5 0 010-7l7-7a5 5 0 017 7l-7 7a5 5 0 01-7 0zM8 9l7 7"/>',
+'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'
+];
+
+const section=document.createElement("section");
+
+section.id="veloaHelpCenter";
+
+section.innerHTML=`
+<h3 id="veloaHelpTitle"></h3>
+
+<button id="veloaHelpToggle"
+type="button"></button>
+
+<div id="veloaHelpBody" hidden>
+<div id="veloaHelpGrid"></div>
+<small id="veloaHelpNotice"></small>
+</div>
+`;
+
+const planner=byId("veloaPlanner");
+
+(planner||dashboard).after(section);
+
+function w(){
+ return words[byId("lang").value]||words.en;
+}
+
+function openURL(url){
+ window.open(
+  url,
+  "_blank",
+  "noopener,noreferrer"
+ );
+}
+
+function action(index){
+
+ if(index<3){
+
+  const number=numbers[index];
+
+  if(confirm(w()[12]+" "+number)){
+   window.location.href="tel:"+number;
+  }
+
+  return;
+ }
+
+ if(index===3){
+
+  openURL("https://www.lost112.go.kr/");
+
+  return;
+ }
+
+ openURL(
+  "https://map.naver.com/p/search/"+
+  encodeURIComponent(keywords[index-4])
+ );
+}
+
+function renderHelp(){
+
+ const t=w();
+
+ byId("veloaHelpTitle").textContent=t[0];
+ byId("veloaHelpToggle").textContent=t[1];
+ byId("veloaHelpNotice").textContent=t[11];
+
+ const grid=byId("veloaHelpGrid");
+
+ grid.replaceChildren();
+
+ for(let i=0;i<8;i++){
+
+  const button=document.createElement("button");
+
+  button.type="button";
+
+  button.innerHTML=
+   '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+   icons[i]+'</svg>';
+
+  const label=document.createElement("span");
+
+  label.textContent=t[i+2];
+
+  button.appendChild(label);
+
+  if(i<3){
+
+   const number=document.createElement("strong");
+
+   number.textContent=numbers[i];
+
+   button.appendChild(number);
+  }
+
+  button.onclick=()=>action(i);
+
+  grid.appendChild(button);
+ }
+}
+
+byId("veloaHelpToggle").onclick=()=>{
+
+ const body=byId("veloaHelpBody");
+
+ body.hidden=!body.hidden;
+};
+
+byId("lang").addEventListener("change",renderHelp);
+
+renderHelp();
+})();
+</script>
+
 </body>
 
 </html>
