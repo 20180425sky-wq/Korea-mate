@@ -8219,23 +8219,43 @@ function showExpenses(){
 
  const saveBudget=element("button",t[9]);
 
- const category=element("select");
+ 
+const category=element("div");
+category.value="0";
 
- category.style.cssText=
- "width:100%;padding:12px;"+
- "margin:8px 0;background:#071b3b;"+
- "color:#e8c57d;border:1px solid #b99a59;"+
- "border-radius:10px;";
+category.style.cssText=
+"display:grid;grid-template-columns:repeat(3,1fr);"+
+"gap:8px;margin:12px 0;";
 
- for(let i=0;i<6;i++){
-  const option=element("option",t[i+3]);
-  option.value=i;
-  category.appendChild(option);
- }
+for(let i=0;i<6;i++){
+ const button=element("button",t[i+3]);
 
- const name=element("input");
- name.placeholder=t[13];
- name.maxLength=100;
+ button.type="button";
+
+ button.style.cssText=
+ "padding:14px 4px;border-radius:12px;"+
+ "border:1px solid #b99a59;"+
+ "font-weight:bold;"+
+ "background:"+(i===0?"#d8b56e":"#102747")+";"+
+ "color:"+(i===0?"#071b3b":"#e8c57d")+";";
+
+ button.onclick=()=>{
+  category.value=String(i);
+
+  Array.from(category.children).forEach((b,j)=>{
+   b.style.background=
+    j===i?"#d8b56e":"#102747";
+
+   b.style.color=
+    j===i?"#071b3b":"#e8c57d";
+  });
+
+  amount.focus();
+ };
+
+ category.appendChild(button);
+}
+
 
  const amount=element("input");
  amount.type="number";
@@ -8350,7 +8370,7 @@ function showExpenses(){
 
    const label=element(
     "p",
-    t[valid+3]+" · "+item.name+
+    t[valid+3]+(item.name?" · "+item.name:"")+
     " · "+money(Number(item.amount))
    );
 
@@ -8394,19 +8414,17 @@ function showExpenses(){
 
   const value=Number(amount.value);
 
-  if(!name.value.trim()||
-   !Number.isSafeInteger(value)||
-   value<=0)return;
-
+  if(!Number.isSafeInteger(value)||
+ value<=0)return;
   const next=[...expenses,{
-   name:name.value.trim(),
+   name:"",
    amount:value,
    category:Number(category.value)
   }];
 
   if(save("veloaExpenses",next)){
    expenses=next;
-   name.value="";
+   
    amount.value="";
    render();
   }
@@ -8418,7 +8436,7 @@ function showExpenses(){
   saveBudget,
   breakdown,
   category,
-  name,
+  
   amount,
   add,
   list
