@@ -10457,6 +10457,166 @@ translateMessage();
 })();
 </script>
 
+<style>
+#veloaLocalGuide{
+ background:#102747;
+ border:1px solid #b99a59;
+ border-radius:15px;
+ padding:15px;
+ margin:12px 0;
+ color:#e8c57d;
+}
+#veloaLocalGuide h3{
+ text-align:center;
+ color:#e8c57d;
+}
+#veloaLocalGuide .guide-row{
+ padding:12px 0;
+ border-bottom:1px solid #40516a;
+}
+#veloaLocalGuide .guide-row strong{
+ display:block;
+ margin-bottom:7px;
+ color:#e8c57d;
+}
+#veloaLocalGuide .guide-row p{
+ margin:0;
+ color:white;
+ font-size:14px;
+ line-height:1.7;
+}
+#veloaLocalGuide small{
+ display:block;
+ margin-top:12px;
+ color:#bec9d9;
+}
+</style>
+
+<script>
+(function(){
+
+const data={
+ "경복궁":{
+  ko:[
+   "이용 가이드",
+   "관광지 소개",
+   "조선의 대표 궁궐로 전통 건축과 역사문화를 만날 수 있습니다.",
+   "운영시간",
+   "1~2월, 11~12월 09:00~17:00 / 3~5월, 9~10월 09:00~18:00 / 6~8월 09:00~18:30. 입장마감 1시간 전. 화요일 휴관(공휴일 예외).",
+   "입장료",
+   "외국인 만19~64세 3,000원. 내국인 만25~64세 3,000원. 무료 및 할인 대상은 별도 적용됩니다.",
+   "교통 안내",
+   "지하철 3호선 경복궁역 5번 출구",
+   "예상 관람시간",
+   "약 60~90분",
+   "운영시간 및 요금 출처: 궁능유적본부. 2026.12.02 확인. 운영정보는 변경될 수 있습니다."
+  ],
+  en:[
+   "Visitor Guide",
+   "About",
+   "A major royal palace of the Joseon dynasty.",
+   "Opening Hours",
+   "Jan-Feb, Nov-Dec 09:00-17:00 / Mar-May, Sep-Oct 09:00-18:00 / Jun-Aug 09:00-18:30. Last entry one hour before closing. Closed Tuesdays, with holiday exceptions.",
+   "Admission",
+   "KRW 3,000 for foreign visitors aged 19-64 and Korean visitors aged 25-64. Exemptions and discounts may apply.",
+   "Transportation",
+   "Subway Line 3, Gyeongbokgung Station, Exit 5.",
+   "Estimated Visit",
+   "60-90 minutes",
+   "Hours and fees: Royal Palaces and Tombs Center. Checked 2026-12-02. Subject to change."
+  ],
+  ja:[
+   "利用ガイド",
+   "観光地紹介",
+   "朝鮮王朝を代表する宮殿です。",
+   "営業時間",
+   "1～2月・11～12月 09:00～17:00 / 3～5月・9～10月 09:00～18:00 / 6～8月 09:00～18:30。最終入場は閉館1時間前。火曜休館（祝日例外あり）。",
+   "入場料",
+   "外国人19～64歳、韓国人25～64歳は3,000ウォン。無料・割引対象あり。",
+   "交通案内",
+   "地下鉄3号線 景福宮駅5番出口",
+   "所要時間の目安",
+   "約60～90分",
+   "営業時間・料金の出典：宮陵遺跡本部。2026年12月2日確認。変更される場合があります。"
+  ],
+  zh:[
+   "游览指南",
+   "景点介绍",
+   "朝鲜王朝具有代表性的宫殿。",
+   "开放时间",
+   "1-2月、11-12月 09:00-17:00 / 3-5月、9-10月 09:00-18:00 / 6-8月 09:00-18:30。提前一小时停止入场。周二闭馆，节假日另有安排。",
+   "门票",
+   "外国游客19-64岁、韩国游客25-64岁为3,000韩元。部分游客可享受免费或优惠。",
+   "交通指南",
+   "地铁3号线景福宫站5号出口",
+   "预计游览时间",
+   "约60-90分钟",
+   "开放时间及门票来源：宫陵遗迹本部。2026年12月2日核实。信息可能调整。"
+  ]
+ }
+};
+
+const previous=showAttractionDetail;
+
+showAttractionDetail=function(cityIndex,placeIndex){
+
+ previous(cityIndex,placeIndex);
+
+ const place=destinationData[cityIndex][1][placeIndex];
+ const info=data[place[1]];
+
+ if(!info)return;
+
+ const lang=document.getElementById("lang").value;
+ const t=info[lang]||info.en;
+
+ const page=document.getElementById("attractionDetailPage");
+ if(!page)return;
+
+ const inner=page.querySelector(".attraction-detail-inner");
+ if(!inner)return;
+
+ const old=document.getElementById("veloaLocalGuide");
+ if(old)old.remove();
+
+ const external=document.getElementById("veloaAttractionGuide");
+
+ const section=document.createElement("section");
+ section.id="veloaLocalGuide";
+
+ const title=document.createElement("h3");
+ title.textContent=t[0];
+ section.appendChild(title);
+
+ for(let i=1;i<=9;i+=2){
+
+  const row=document.createElement("div");
+  row.className="guide-row";
+
+  const label=document.createElement("strong");
+  label.textContent=t[i];
+
+  const value=document.createElement("p");
+  value.textContent=t[i+1];
+
+  row.append(label,value);
+  section.appendChild(row);
+ }
+
+ const note=document.createElement("small");
+ note.textContent=t[11];
+ section.appendChild(note);
+
+ if(external){
+  external.replaceWith(section);
+ }else{
+  inner.appendChild(section);
+ }
+};
+
+})();
+</script>
+
 </body>
 </html>
 
