@@ -1601,6 +1601,43 @@ document.getElementById("lang")
 renderVeloaSettings();
 </script>
 
+<script>
+(function(){
+  const languageSelect = document.getElementById("lang");
+  const supportedLanguages = ["en","ko","ja","zh"];
+
+  let savedLanguage = null;
+
+  try {
+    savedLanguage = localStorage.getItem("veloaLanguage");
+  } catch(e) {}
+
+  if(supportedLanguages.includes(savedLanguage)){
+    languageSelect.value = savedLanguage;
+  }
+
+  function saveVeloaLanguage(){
+    document.documentElement.lang = languageSelect.value;
+
+    try {
+      localStorage.setItem(
+        "veloaLanguage",
+        languageSelect.value
+      );
+    } catch(e) {}
+  }
+
+  languageSelect.addEventListener(
+    "change",
+    saveVeloaLanguage
+  );
+
+  languageSelect.dispatchEvent(
+    new Event("change")
+  );
+})();
+</script>
+
 </body>
 
 </html>
