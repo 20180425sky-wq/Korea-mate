@@ -222,26 +222,35 @@ small {
 <header>
 <img src="./koreaveloa-logo%20(1).png" alt="KOREAVELOA">
 <h1>KOREAVELOA</h1>
-<p>Explore Without Limits</p>
+<p id="brandSlogan">Explore Without Limits</p>
 
-<div style="width:120px;height:1px;background:linear-gradient(90deg,transparent,#e8c57d,transparent);margin:15px auto;"></div>
+<div style="width:120px;height:1px;background:#c9a45c;margin:15px auto;"></div>
 
-<div style="text-align:center;padding:0 15px;">
-  <div style="font-family:Georgia,serif;font-size:18px;font-style:italic;color:#fff5df;line-height:1.6;">
-    Beyond the Map,<br>
-    Into the Heart of Korea.
-  </div>
-
-  <div style="font-size:13px;color:#e8c57d;margin-top:12px;">
-    지도를 넘어, 한국의 마음속으로.
-  </div>
-
-  <div style="font-size:11px;letter-spacing:3px;color:#d5c6a6;margin-top:18px;">
-    DISCOVER · EXPERIENCE · REMEMBER
-  </div>
+<div id="brandStory" style="font-family:Georgia,serif;font-size:19px;font-style:italic;color:#fff5df;line-height:1.7;text-align:center;">
+Beyond the Map,<br>Into the Heart of Korea.
 </div>
-<select id="lang" onchange="render()">
-<option value="en">🇺🇸 English</option>
+
+<div id="brandWords" style="font-size:11px;letter-spacing:2px;color:#e8c57d;margin-top:18px;">
+DISCOVER · EXPERIENCE · REMEMBER
+</div>
+
+<script>
+function translateBrand() {
+  const translations = {
+    en: ["Explore Without Limits","Beyond the Map,<br>Into the Heart of Korea.","DISCOVER · EXPERIENCE · REMEMBER"],
+    ko: ["한계 없는 여행","지도를 넘어,<br>한국의 마음속으로.","발견 · 경험 · 추억"],
+    ja: ["限界のない旅","地図を越えて、<br>韓国の心へ。","発見 · 体験 · 思い出"],
+    zh: ["探索无限可能","跨越地图，<br>走进韩国的心灵。","发现 · 体验 · 回忆"]
+  };
+  const lang = document.getElementById("lang").value;
+  const t = translations[lang] || translations.en;
+  document.getElementById("brandSlogan").textContent = t[0];
+  document.getElementById("brandStory").innerHTML = t[1];
+  document.getElementById("brandWords").textContent = t[2];
+}
+</script>
+
+<select id="lang" onchange="translateBrand();render();"><option value="en">🇺🇸 English</option>
 <option value="ko">🇰🇷 한국어</option>
 <option value="ja">🇯🇵 日本語</option>
 <option value="zh">🇨🇳 中文</option>
