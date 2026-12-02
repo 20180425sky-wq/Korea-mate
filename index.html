@@ -1643,42 +1643,94 @@ document.getElementById("lang")
 renderVeloaSettings();
 </script>
 
+
 <script>
 (function(){
-  const languageSelect = document.getElementById("lang");
-  const supportedLanguages = ["en","ko","ja","zh"];
 
-  let savedLanguage = null;
+ const languageSelect=
+ document.getElementById("lang");
 
-  try {
-    savedLanguage = localStorage.getItem("veloaLanguage");
-  } catch(e) {}
+ function supportedLanguages(){
+  return Array.from(languageSelect.options)
+  .map(option=>option.value);
+ }
 
-  if(supportedLanguages.includes(savedLanguage)){
-    languageSelect.value = savedLanguage;
+ function detectDeviceLanguage(){
+
+  const preferences=
+  navigator.languages?.length
+  ?navigator.languages
+  :[navigator.language||"en"];
+
+  for(const preference of preferences){
+
+   const code=preference.toLowerCase();
+   let language=code.split("-")[0];
+
+   if(language==="zh"){
+    language=/hant|tw|hk|mo/.test(code)
+    ?"zh-TW":"zh";
+   }
+
+   if(language==="tl"){
+    language="fil";
+   }
+
+   if(supportedLanguages().includes(language)){
+    return language;
+   }
   }
 
-  function saveVeloaLanguage(){
-    document.documentElement.lang = languageSelect.value;
+  return "en";
+ }
 
-    try {
-      localStorage.setItem(
-        "veloaLanguage",
-        languageSelect.value
-      );
-    } catch(e) {}
-  }
+ let savedLanguage=null;
 
-  languageSelect.addEventListener(
-    "change",
-    saveVeloaLanguage
-  );
+ try{
+  savedLanguage=
+  localStorage.getItem("veloaLanguage");
+ }catch(e){}
 
-  languageSelect.dispatchEvent(
-    new Event("change")
-  );
+ languageSelect.value=
+ supportedLanguages().includes(savedLanguage)
+ ?savedLanguage
+ :detectDeviceLanguage();
+
+ function updateLanguage(){
+
+  document.documentElement.lang=
+  languageSelect.value;
+
+ }
+
+ languageSelect.addEventListener("change",()=>{
+
+  updateLanguage();
+
+  try{
+   localStorage.setItem(
+    "veloaLanguage",
+    languageSelect.value
+   );
+  }catch(e){}
+
+ });
+
+ updateLanguage();
+
+ languageSelect.dispatchEvent(
+  new Event("change")
+ );
+
+ if(!savedLanguage){
+  try{
+   localStorage.removeItem("veloaLanguage");
+  }catch(e){}
+ }
+
 })();
 </script>
+
 
 <style>
 /* KOREAVELOA Responsive Design */
