@@ -626,15 +626,30 @@ function openMap(index,keyword){
   encodeURIComponent(cities[index][2]+" "+keyword),"_blank","noopener");
 }
 
+
 function saveFavorite(index){
-  if(favorites.includes(index)){
-    favorites = favorites.filter(x=>x!==index);
-  }else{
-    favorites.push(index);
-  }
+  const updated = favorites.includes(index)
+    ? favorites.filter(x => x !== index)
+    : [...favorites, index];
+
+  const messages = {
+    en: "Unable to save favorites.",
+    ko: "즐겨찾기를 저장할 수 없습니다.",
+    ja: "お気に入りを保存できません。",
+    zh: "无法保存收藏。"
+  };
+
   try {
-    localStorage.setItem("veloaFavorites",JSON.stringify(favorites));
-  } catch(e) {}
+    localStorage.setItem(
+      "veloaFavorites",
+      JSON.stringify(updated)
+    );
+    favorites = updated;
+  } catch(e) {
+    alert(messages[currentLanguage()] || messages.en);
+    return;
+  }
+
   render();
 }
 
