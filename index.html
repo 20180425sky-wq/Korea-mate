@@ -703,6 +703,165 @@ function render(){
 }
 
 render();
-</script></body>
+</script>
+
+<style>
+body {
+  padding-bottom:calc(100px + env(safe-area-inset-bottom)) !important;
+}
+
+#veloaBottomNav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  width:100%;
+  z-index:9999;
+  display:flex;
+  justify-content:space-around;
+  background:linear-gradient(180deg,#102747,#071b3b);
+  border-top:1px solid #c9a45c;
+  box-shadow:0 -5px 25px #0005;
+  padding:12px 0 calc(12px + env(safe-area-inset-bottom));
+  box-sizing:border-box;
+}
+
+#veloaBottomNav button {
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  color:#a8b4c7;
+  font-size:11px;
+  padding:3px 0;
+  cursor:pointer;
+}
+
+#veloaBottomNav button.active {
+  color:#e8c57d;
+}
+
+#veloaBottomNav svg {
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+
+<nav id="veloaBottomNav">
+
+<button class="active" onclick="veloaNavigate(0)">
+<svg viewBox="0 0 24 24">
+<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>
+</svg>
+<span>Home</span>
+</button>
+
+<button onclick="veloaNavigate(1)">
+<svg viewBox="0 0 24 24">
+<rect x="3" y="5" width="18" height="16" rx="3"/>
+<path d="M7 3V7M17 3V7M3 10H21M8 15H16"/>
+</svg>
+<span>My Trip</span>
+</button>
+
+<button onclick="veloaNavigate(2)">
+<svg viewBox="0 0 24 24">
+<circle cx="10.5" cy="10.5" r="6.5"/>
+<path d="M16 16L21 21"/>
+</svg>
+<span>Search</span>
+</button>
+
+<button onclick="veloaNavigate(3)">
+<svg viewBox="0 0 24 24">
+<path d="M12 21L4 13C-2 6 7 0 12 7C17 0 26 6 20 13Z"/>
+</svg>
+<span>Favorites</span>
+</button>
+
+<button onclick="veloaNavigate(4)">
+<svg viewBox="0 0 24 24">
+<path d="M4 6H20M4 12H20M4 18H20"/>
+</svg>
+<span>More</span>
+</button>
+
+</nav>
+
+<script>
+const bottomNames = {
+en:["Home","My Trip","Search","Favorites","More"],
+ko:["홈","여행일정","검색","즐겨찾기","더보기"],
+ja:["ホーム","旅行計画","検索","お気に入り","その他"],
+zh:["首页","旅行计划","搜索","收藏","更多"]
+};
+
+function translateBottomNav(){
+  const lang = document.getElementById("lang").value;
+  const names = bottomNames[lang] || bottomNames.en;
+
+  document.querySelectorAll("#veloaBottomNav button span")
+  .forEach((span,i)=>{
+    span.textContent = names[i];
+  });
+}
+
+function veloaNavigate(index){
+  document.querySelectorAll("#veloaBottomNav button")
+  .forEach((btn,i)=>{
+    btn.classList.toggle("active",i===index);
+  });
+
+  if(index===0){
+    activeCategory = 0;
+    document.getElementById("travelSearch").value = "";
+    document.getElementById("veloaPanel").hidden = true;
+    render();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  if(index===1){
+    selectCategory(6);
+  }
+
+  if(index===2){
+    activeCategory = 0;
+    document.getElementById("veloaPanel").hidden = true;
+    render();
+    const search = document.getElementById("travelSearch");
+    search.focus({preventScroll:true});
+    search.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+
+  if(index===3){
+    document.getElementById("travelSearch").value = "";
+    selectCategory(7);
+  }
+
+  if(index===4){
+    document.getElementById("menuTitle")
+    .scrollIntoView({behavior:"smooth"});
+  }
+}
+
+document.getElementById("lang")
+.addEventListener("change",translateBottomNav);
+
+translateBottomNav();
+</script>
+
+</body>
 
 </html>
