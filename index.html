@@ -3582,78 +3582,51 @@ if(travelAssistant){
 
 const currencyCredit=document.createElement("a");
 currencyCredit.href="https://www.exchangerate-api.com";
-async function loadVeloaWeather(){
-  const request = ++veloaWeatherRequest;
+currencyCredit.textContent="Rates By Exchange Rate API";
+currencyCredit.target="_blank";
+currencyCredit.rel="noopener noreferrer";
+currencyCredit.style.cssText="display:block;color:#e8c57d;text-align:center;font-size:11px;margin-top:12px";
+currencySection.appendChild(currencyCredit);
 
-  if(loadVeloaWeather.controller){
-    loadVeloaWeather.controller.abort();
-  }
+document.getElementById("lang")
+.addEventListener("change",translateVeloaCurrency);
 
-  const controller = new AbortController();
-  loadVeloaWeather.controller = controller;
+loadVeloaCurrency();
 
-  const timeout = setTimeout(()=>{
-    controller.abort();
-  },10000);
+</script>
 
-  const index = Number(
-    document.getElementById("weatherCity").value || 0
-  );
-
-  const city = veloaWeatherCities[index];
-
-  currentVeloaWeather = null;
-  veloaWeatherState = "loading";
-
-  try {
-    renderVeloaWeather();
-
-    const params = new URLSearchParams({
-      latitude: city[4],
-      longitude: city[5],
-      current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-      timezone: "Asia/Seoul",
-      forecast_days: "7"
-    });
-
-    const response = await fetch(
-      "https://api.open-meteo.com/v1/forecast?" +
-      params.toString(),
-      {signal: controller.signal}
-    );
-
-    if(!response.ok){
-      throw new Error("Weather");
-    }
-
-    const data = await response.json();
-
-    if(!data.current || !data.daily){
-      throw new Error("Weather data");
-    }
-
-    if(request !== veloaWeatherRequest) return;
-
-    currentVeloaWeather = data;
-    veloaWeatherState = "ready";
-
-  } catch(error) {
-    if(request !== veloaWeatherRequest) return;
-
-    currentVeloaWeather = null;
-    veloaWeatherState = "error";
-
-  } finally {
-    clearTimeout(timeout);
-
-    if(loadVeloaWeather.controller === controller){
-      loadVeloaWeather.controller = null;
-    }
-  }
-
-  renderVeloaWeather();
-}.veloa-language-row{
+<style>
+#veloaTranslator{
+ margin:20px 14px;
+ padding:24px;
+ background:linear-gradient(145deg,#071b3b,#142e50);
+ border:1px solid #c9a45c;
+ border-radius:22px;
+ color:#e8c57d;
+ box-shadow:0 8px 24px #0003;
+}
+#veloaTranslator h2{
+ text-align:center;
+ color:#e8c57d;
+ margin:0 0 20px;
+}
+#veloaTranslator select,
+#veloaTranslator textarea{
+ width:100%;
+ box-sizing:border-box;
+ background:#102747;
+ color:white;
+ border:1px solid #b99a60;
+ border-radius:12px;
+ padding:12px;
+ font-size:16px;
+}
+#veloaTranslator textarea{
+ min-height:130px;
+ resize:vertical;
+ margin-top:14px;
+}
+.veloa-language-row{
  display:grid;
  grid-template-columns:1fr 45px 1fr;
  align-items:center;
