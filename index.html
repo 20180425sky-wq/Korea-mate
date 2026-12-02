@@ -10081,6 +10081,82 @@ renderHelp();
 })();
 </script>
 
+<style>
+#veloaBrandMessage{
+ max-width:650px;
+ margin:18px auto;
+ padding:0 12px;
+ text-align:center;
+}
+#veloaBrandMain{
+ color:#fff5df;
+ font-size:clamp(17px,4.5vw,25px);
+ font-weight:700;
+ line-height:1.6;
+ letter-spacing:-.3px;
+}
+#veloaBrandSub{
+ color:#e8c57d;
+ font-size:clamp(11px,3vw,14px);
+ line-height:1.7;
+ margin-top:9px;
+}
+</style>
+
+<script>
+(()=>{
+const words={
+ ko:[
+ "한국 여행의 모든 편리함을 하나에.",
+ "여행의 시작부터 마지막 순간까지, 코리아벨로아와 함께."
+ ],
+ en:[
+ "Everything You Need for Your Korean Journey.",
+ "From the first step to the final moment, with KOREAVELOA."
+ ],
+ ja:[
+ "韓国旅行に必要な便利さを、ひとつに。",
+ "旅の始まりから最後の瞬間まで、KOREAVELOAとともに。"
+ ],
+ zh:[
+ "韩国旅行所需的便利，尽在一处。",
+ "从旅程开始到最后一刻，KOREAVELOA始终相伴。"
+ ]
+};
+
+const message=document.createElement("div");
+
+message.id="veloaBrandMessage";
+
+message.innerHTML=`
+<div id="veloaBrandMain"></div>
+<div id="veloaBrandSub"></div>
+`;
+
+document.getElementById("brandSlogan")
+.after(message);
+
+function translateMessage(){
+
+ const language=
+ document.getElementById("lang").value;
+
+ const t=words[language]||words.en;
+
+ document.getElementById("veloaBrandMain")
+ .textContent=t[0];
+
+ document.getElementById("veloaBrandSub")
+ .textContent=t[1];
+}
+
+document.getElementById("lang")
+.addEventListener("change",translateMessage);
+
+translateMessage();
+})();
+</script>
+
 </body>
 
 </html>
