@@ -7716,6 +7716,407 @@ updatePage(0);
 })();
 </script>
 
+<style>
+#veloaConvenience{
+ color:#e8c57d;
+}
+#veloaConveniencePanel{
+ position:fixed;
+ inset:0;
+ z-index:100000;
+ background:#071b3b;
+ color:#fff5df;
+ padding:20px;
+ overflow-y:auto;
+}
+#veloaConveniencePanel[hidden]{
+ display:none!important;
+}
+#veloaConveniencePanel input{
+ width:100%;
+ box-sizing:border-box;
+ padding:14px;
+ margin:6px 0;
+ background:#142c4e;
+ color:white;
+ border:1px solid #b99a59;
+ border-radius:10px;
+}
+#veloaConveniencePanel button{
+ padding:12px;
+ margin:6px 0;
+ background:#142c4e;
+ color:#e8c57d;
+ border:1px solid #b99a59;
+ border-radius:10px;
+ cursor:pointer;
+}
+#veloaConveniencePanel h2{
+ color:#e8c57d;
+}
+.veloa-phrase{
+ padding:14px;
+ margin:10px 0;
+ background:#142c4e;
+ border-radius:12px;
+}
+#veloaTopButton{
+ position:fixed;
+ right:14px;
+ bottom:100px;
+ z-index:900;
+ width:42px;
+ height:42px;
+ border-radius:50%;
+ background:#142c4e;
+ color:#e8c57d;
+ border:1px solid #b99a59;
+ font-size:22px;
+ padding:0;
+}
+</style>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+const track=byId("veloaSwipeTrack");
+if(!track)return;
+
+const words={
+ko:["주변 탐색","화장실","편의점","약국","ATM","짐 보관","여행 회화","여행 경비","닫기","사용 내역","금액 (원)","추가","합계","삭제","최근 본 관광지","위치 확인 실패. 지도에서 직접 위치를 설정하세요."],
+en:["Nearby","Restrooms","Stores","Pharmacy","ATM","Luggage","Phrases","Expenses","Close","Description","Amount (KRW)","Add","Total","Delete","Recently Viewed","Location unavailable. Set your location on the map."],
+ja:["周辺検索","トイレ","コンビニ","薬局","ATM","荷物預かり","旅行会話","旅行費用","閉じる","内容","金額（ウォン）","追加","合計","削除","最近見た観光地","現在地を取得できません。地図で設定してください。"],
+zh:["附近搜索","洗手间","便利店","药店","ATM","行李寄存","旅行会话","旅行费用","关闭","消费内容","金额（韩元）","添加","合计","删除","最近浏览","无法获取位置，请在地图中设置。"]
+};
+
+const icons=[
+ '<circle cx="12" cy="10" r="4"/><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/>',
+ '<circle cx="7" cy="4" r="2"/><circle cx="17" cy="4" r="2"/><path d="M7 8v14M3 15l2-7h4l2 7M17 8v14M13 15v-7h8v7M12 2v20"/>',
+ '<path d="M3 10v12h18V10M2 10l3-7h14l3 7M2 10h20M9 22v-8h6v8"/>',
+ '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>',
+ '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5 9v6m14-6v6"/>',
+ '<rect x="4" y="6" width="16" height="15" rx="3"/><path d="M9 6V2h6v4M9 9v9m6-9v9"/>',
+ '<path d="M3 3h18v14H9l-6 5zM7 8h10M7 12h7"/>',
+ '<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M7 6h10M7 11h3m4 0h3M7 15h3m4 0h3M7 19h3m4 0h3"/>'
+];
+
+const queries=[
+ "관광명소","공중화장실","편의점",
+ "약국","ATM","물품보관함"
+];
+
+function lang(){
+ return byId("lang").value;
+}
+
+function w(){
+ return words[lang()]||words.en;
+}
+
+function read(key){
+ try{
+ const value=JSON.parse(localStorage.getItem(key)||"[]");
+ return Array.isArray(value)?value:[];
+ }catch(e){return [];}
+}
+
+function save(key,value){
+ try{
+ localStorage.setItem(key,JSON.stringify(value));
+ return true;
+ }catch(e){
+ alert("Unable to save / 저장할 수 없습니다.");
+ return false;
+ }
+}
+
+const page=document.createElement("div");
+page.className="veloa-swipe-page";
+
+const grid=document.createElement("div");
+grid.id="veloaConvenience";
+grid.className="veloa-dashboard-grid";
+
+page.appendChild(grid);
+track.appendChild(page);
+
+const panel=document.createElement("section");
+panel.id="veloaConveniencePanel";
+panel.hidden=true;
+document.body.appendChild(panel);
+
+function openPanel(title){
+ panel.replaceChildren();
+ panel.hidden=false;
+
+ const close=document.createElement("button");
+ close.textContent="← "+w()[8];
+ close.onclick=()=>{
+ panel.hidden=true;
+ };
+
+ const heading=document.createElement("h2");
+ heading.textContent=title;
+
+ panel.append(close,heading);
+}
+
+function nearby(index){
+ const mapWindow=window.open("about:blank","_blank");
+
+ if(mapWindow)mapWindow.opener=null;
+
+ function go(lat,lon){
+ const url="https://map.naver.com/p/search/"+
+ encodeURIComponent(queries[index])+
+ (lat!==undefined?"?c="+lon+","+lat+",15,0,0,0,dh":"");
+
+ if(mapWindow){
+ mapWindow.location.href=url;
+ }else{
+ window.location.href=url;
+ }
+ }
+
+ if(!navigator.geolocation){
+ go();
+ return;
+ }
+
+ navigator.geolocation.getCurrentPosition(
+ p=>go(p.coords.latitude,p.coords.longitude),
+ ()=>{
+ alert(w()[15]);
+ go();
+ },
+ {timeout:8000,maximumAge:60000}
+ );
+}
+
+const phrases=[
+ ["안녕하세요.","Hello.","こんにちは。","你好。"],
+ ["감사합니다.","Thank you.","ありがとうございます。","谢谢。"],
+ ["얼마예요?","How much is it?","いくらですか？","多少钱？"],
+ ["화장실은 어디예요?","Where is the restroom?","トイレはどこですか？","洗手间在哪里？"],
+ ["이곳으로 가 주세요.","Please take me here.","ここまでお願いします。","请带我去这里。"],
+ ["도와주세요.","Please help me.","助けてください。","请帮助我。"],
+ ["영어를 할 수 있나요?","Do you speak English?","英語を話せますか？","你会说英语吗？"],
+ ["카드 결제 되나요?","Can I pay by card?","カードで払えますか？","可以刷卡吗？"]
+];
+
+function showPhrases(){
+ openPanel(w()[6]);
+
+ const n={ko:0,en:1,ja:2,zh:3}[lang()]||0;
+
+ phrases.forEach(phrase=>{
+ const box=document.createElement("div");
+ box.className="veloa-phrase";
+
+ const korean=document.createElement("strong");
+ korean.textContent=phrase[0];
+
+ const translated=document.createElement("p");
+ translated.textContent=phrase[n];
+
+ const speak=document.createElement("button");
+ speak.textContent="▶ "+phrase[0];
+
+ speak.onclick=()=>{
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(phrase[0]);
+ voice.lang="ko-KR";
+ voice.rate=.85;
+ speechSynthesis.speak(voice);
+ };
+
+ box.append(korean,translated,speak);
+ panel.appendChild(box);
+ });
+}
+
+function showExpenses(){
+ openPanel(w()[7]);
+
+ let expenses=read("veloaExpenses");
+
+ const name=document.createElement("input");
+ name.placeholder=w()[9];
+ name.maxLength=100;
+
+ const amount=document.createElement("input");
+ amount.type="number";
+ amount.min="1";
+ amount.step="1";
+ amount.placeholder=w()[10];
+
+ const add=document.createElement("button");
+ add.textContent=w()[11];
+
+ const total=document.createElement("h2");
+ const list=document.createElement("div");
+
+ function render(){
+ list.replaceChildren();
+
+ const sum=expenses.reduce(
+ (s,e)=>s+Number(e.amount||0),0
+ );
+
+ total.textContent=w()[12]+": "+
+ sum.toLocaleString()+" KRW";
+
+ expenses.forEach((item,index)=>{
+ const row=document.createElement("div");
+ row.className="veloa-phrase";
+
+ const label=document.createElement("p");
+ label.textContent=item.name+" · "+
+ Number(item.amount).toLocaleString()+" KRW";
+
+ const remove=document.createElement("button");
+ remove.textContent=w()[13];
+
+ remove.onclick=()=>{
+ const next=expenses.filter((_,i)=>i!==index);
+ if(save("veloaExpenses",next)){
+ expenses=next;
+ render();
+ }
+ };
+
+ row.append(label,remove);
+ list.appendChild(row);
+ });
+ }
+
+ add.onclick=()=>{
+ const value=Number(amount.value);
+
+ if(!name.value.trim()||
+ !Number.isSafeInteger(value)||
+ value<=0)return;
+
+ const next=[...expenses,{
+ name:name.value.trim(),
+ amount:value
+ }];
+
+ if(save("veloaExpenses",next)){
+ expenses=next;
+ name.value="";
+ amount.value="";
+ render();
+ }
+ };
+
+ panel.append(name,amount,add,total,list);
+ render();
+}
+
+function renderMenu(){
+ grid.replaceChildren();
+
+ for(let i=0;i<8;i++){
+ const button=document.createElement("button");
+ button.type="button";
+
+ button.innerHTML=
+ '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+ icons[i]+'</svg>';
+
+ button.append(document.createTextNode(w()[i]));
+
+ button.onclick=()=>{
+ if(i<6)nearby(i);
+ if(i===6)showPhrases();
+ if(i===7)showExpenses();
+ };
+
+ grid.appendChild(button);
+ }
+}
+
+const originalDetail=showAttractionDetail;
+
+showAttractionDetail=function(city,place){
+ const history=read("veloaRecent");
+
+ const next=[
+ {city,place},
+ ...history.filter(
+ x=>x.city!==city||x.place!==place
+ )
+ ].slice(0,10);
+
+ try{
+ localStorage.setItem(
+ "veloaRecent",JSON.stringify(next)
+ );
+ }catch(e){}
+
+ return originalDetail(city,place);
+};
+
+const recent=document.createElement("button");
+recent.type="button";
+recent.style.cssText=
+ "width:100%;margin-top:10px;padding:12px;border:1px solid #b99a59;border-radius:12px;background:#142c4e;color:#e8c57d;";
+
+recent.onclick=()=>{
+ openPanel(w()[14]);
+
+ const n={en:0,ko:1,ja:2,zh:3}[lang()]||0;
+
+ read("veloaRecent").forEach(item=>{
+ const data=destinationData[item.city];
+ const place=data&&data[1][item.place];
+
+ if(!place)return;
+
+ const button=document.createElement("button");
+ button.style.width="100%";
+ button.textContent=place[n];
+
+ button.onclick=()=>{
+ panel.hidden=true;
+ showAttractionDetail(item.city,item.place);
+ };
+
+ panel.appendChild(button);
+ });
+};
+
+byId("veloaDashboard").appendChild(recent);
+
+const top=document.createElement("button");
+top.id="veloaTopButton";
+top.textContent="↑";
+top.setAttribute("aria-label","Back to top");
+top.hidden=true;
+
+top.onclick=()=>{
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+document.body.appendChild(top);
+
+window.addEventListener("scroll",()=>{
+ top.hidden=window.scrollY<400;
+},{passive:true});
+
+function translate(){
+ renderMenu();
+ recent.textContent=w()[14];
+}
+
+byId("lang").addEventListener("change",translate);
+
+translate();
+})();
+</script>
+
 </body>
 
 </html>
