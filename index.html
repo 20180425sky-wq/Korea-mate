@@ -3633,7 +3633,7 @@ aria-label="Swap languages">⇄</button>
 <option value="ko">🇰🇷 한국어</option>
 <option value="ja">🇯🇵 日本語</option>
 <option value="zh-CN">🇨🇳 中文</option>
-</select>
+// Currency deferred loading
 
 </div>
 
@@ -4563,7 +4563,7 @@ document.getElementById("lang")
 .addEventListener("change",renderVeloaWeather);
 
 renderVeloaWeather();
-loadVeloaWeather();
+// Weather deferred loading
 
 </script>
 
@@ -5505,6 +5505,363 @@ toggleAttractionFavorite=function(){
 };
 
 render();
+
+</script>
+
+<style>
+#veloaPartners,
+#veloaRoutes,
+#veloaCurrency,
+#veloaTranslator,
+#veloaFestivals,
+#veloaWeather{
+ content-visibility:auto;
+ contain-intrinsic-size:auto 500px;
+}
+
+#places img,
+.veloa-favorite-card img{
+ aspect-ratio:4/3;
+ object-fit:cover;
+}
+
+@media(prefers-reduced-motion:reduce){
+ *,
+ *::before,
+ *::after{
+ scroll-behavior:auto!important;
+ animation-duration:0.01ms!important;
+ transition-duration:0.01ms!important;
+ }
+}
+</style>
+
+<script>
+/* KOREAVELOA Performance Optimization */
+
+const veloaPerformanceCache={
+ currency:6*60*60*1000,
+ weather:15*60*1000
+};
+
+const veloaOriginalFetch=window.fetch.bind(window);
+
+const veloaPendingRequests=new Map();
+
+function readVeloaCache(key,ttl){
+
+ try{
+
+ const raw=localStorage.getItem(key);
+
+ if(!raw)return null;
+
+ const cached=JSON.parse(raw);
+
+ if(Date.now()-cached.time>ttl){
+ localStorage.removeItem(key);
+ return null;
+ }
+
+ return cached.data;
+
+ }catch(error){
+ return null;
+ }
+}
+
+function writeVeloaCache(key,data){
+
+ try{
+
+ localStorage.setItem(
+ key,
+ JSON.stringify({
+ time:Date.now(),
+ data:data
+ })
+ );
+
+ }catch(error){}
+}
+
+window.fetch=async function(input,options){
+
+ const url=typeof input==="string"
+ ?input
+ :input instanceof URL
+ ?input.href
+ :input.url;
+
+ const currencyURL=
+ "https://open.er-api.com/v6/latest/KRW";
+
+ const weatherURL=
+ "https://api.open-meteo.com/v1/forecast?";
+
+ let ttl=0;
+
+ if(url===currencyURL){
+ ttl=veloaPerformanceCache.currency;
+ }
+
+ if(url.startsWith(weatherURL)){
+ ttl=veloaPerformanceCache.weather;
+ }
+
+ if(!ttl){
+ return veloaOriginalFetch(input,options);
+ }
+
+ const key="veloaCache:"+url;
+
+ const cached=readVeloaCache(key,ttl);
+
+ if(cached){
+
+ return new Response(
+ JSON.stringify(cached),
+ {
+ status:200,
+ headers:{
+ "Content-Type":"application/json"
+ }
+ }
+ );
+
+ }
+
+ if(!veloaPendingRequests.has(key)){
+
+ const request=(async()=>{
+
+ const controller=new AbortController();
+
+ const timeout=setTimeout(
+ ()=>controller.abort(),
+ 15000
+ );
+
+ try{
+
+ const response=await veloaOriginalFetch(
+ input,
+ {
+ ...options,
+ signal:controller.signal
+ }
+ );
+
+ if(!response.ok){
+ throw new Error("Network error");
+ }
+
+ const data=await response.json();
+
+ const validCurrency=
+ url===currencyURL&&
+ data.result==="success"&&data.rates;
+
+ const validWeather=
+ url.startsWith(weatherURL)&&
+ data.current&&data.daily;
+
+ if(validCurrency||validWeather){
+ writeVeloaCache(key,data);
+ }
+
+ return data;
+
+ }finally{
+ clearTimeout(timeout);
+ }
+
+ })();
+
+ veloaPendingRequests.set(key,request);
+
+ }
+
+ try{
+
+ const data=await veloaPendingRequests.get(key);
+
+ return new Response(
+ JSON.stringify(data),
+ {
+ status:200,
+ headers:{
+ "Content-Type":"application/json"
+ }
+ }
+ );
+
+ }finally{
+ veloaPendingRequests.delete(key);
+ }
+};
+
+/* Deferred API loading */
+
+function veloaLoadWhenVisible(id,callback){
+
+ const element=document.getElementById(id);
+
+ if(!element)return;
+
+ if(!("IntersectionObserver" in window)){
+ callback();
+ return;
+ }
+
+ const observer=new IntersectionObserver(
+ entries=>{
+
+ if(entries.some(entry=>entry.isIntersecting)){
+
+ observer.disconnect();
+
+ callback();
+
+ }
+
+ },
+ {
+ rootMargin:"250px"
+ }
+ );
+
+ observer.observe(element);
+}
+
+veloaLoadWhenVisible(
+ "veloaCurrency",
+ loadVeloaCurrency
+);
+
+veloaLoadWhenVisible(
+ "veloaWeather",
+ loadVeloaWeather
+);
+
+/* Image optimization */
+
+function optimizeVeloaImages(root){
+
+ const images=[];
+
+ if(root instanceof HTMLImageElement){
+ images.push(root);
+ }
+
+ if(root.querySelectorAll){
+ images.push(
+ ...root.querySelectorAll("img")
+ );
+ }
+
+ images.forEach(image=>{
+
+ image.decoding="async";
+
+ if(
+ image.closest("header")||
+ image.id==="tourBanner"
+ ){
+ image.loading="eager";
+ image.fetchPriority="high";
+ }else{
+ image.loading="lazy";
+ }
+
+ });
+
+}
+
+optimizeVeloaImages(document);
+
+const veloaImageObserver=
+ new MutationObserver(records=>{
+
+ records.forEach(record=>{
+
+ record.addedNodes.forEach(node=>{
+
+ if(node.nodeType===1){
+ optimizeVeloaImages(node);
+ }
+
+ });
+
+ });
+
+ });
+
+veloaImageObserver.observe(
+ document.body,
+ {
+ childList:true,
+ subtree:true
+ }
+);
+
+/* Remove expired API cache */
+
+function cleanVeloaCache(){
+
+ try{
+
+ const expired=[];
+
+ for(let i=0;i<localStorage.length;i++){
+
+ const key=localStorage.key(i);
+
+ if(!key||!key.startsWith("veloaCache:")){
+ continue;
+ }
+
+ try{
+
+ const item=JSON.parse(
+ localStorage.getItem(key)
+ );
+
+ const ttl=key.includes("open-meteo.com")
+ ?veloaPerformanceCache.weather
+ :veloaPerformanceCache.currency;
+
+ if(!item||Date.now()-item.time>ttl){
+ expired.push(key);
+ }
+
+ }catch(error){
+ expired.push(key);
+ }
+
+ }
+
+ expired.forEach(key=>{
+ localStorage.removeItem(key);
+ });
+
+ }catch(error){}
+
+}
+
+if("requestIdleCallback" in window){
+
+ requestIdleCallback(cleanVeloaCache);
+
+}else{
+
+ setTimeout(cleanVeloaCache,2000);
+
+}
+
+console.info(
+ "KOREAVELOA Performance Optimization Active"
+);
 
 </script>
 
