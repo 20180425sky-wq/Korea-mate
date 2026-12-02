@@ -450,99 +450,84 @@ translateLocation();
   
 
 <style>
-.km-menu {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-  margin:15px 0 30px;
+.veloa-title {
+  text-align:center;
+  color:#e8c57d;
+  font-family:Georgia,serif;
+  letter-spacing:2px;
 }
-.km-menu button {
-  background:linear-gradient(145deg,#123b70,#092344);
-  border:1px solid #c8aa70;
-  border-radius:20px;
-  padding:25px 8px;
+#travelSearch {
+  width:100%;
+  padding:16px 20px;
+  background:#102747;
   color:white;
-  cursor:pointer;
-  box-shadow:0 5px 15px #0002;
+  border:1px solid #c9a45c;
+  border-radius:30px;
+  font-size:16px;
+  outline:none;
+  margin:10px 0 20px;
 }
-.km-menu svg {
-  width:35px;
-  height:35px;
-  stroke:#e8cd94;
-  fill:none;
-  stroke-width:1.6;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+#travelSearch::placeholder {
+  color:#cbbd9e;
 }
-.km-icon {
-  width:65px;
-  height:65px;
-  border:1px solid #c8aa70;
-  border-radius:50%;
+.veloa-menu {
   display:grid;
-  place-items:center;
-  margin:0 auto 12px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:10px 0 30px;
 }
-.km-menu small {
+.veloa-menu button {
+  background:linear-gradient(145deg,#183658,#091c38);
+  border:1px solid #b99a60;
+  border-radius:16px;
+  padding:20px 3px;
+  color:#f5e5bd;
+  font-size:12px;
+  cursor:pointer;
+  min-height:100px;
+}
+.veloa-menu button:hover {
+  background:#284366;
+}
+.veloa-symbol {
   display:block;
-  color:#e8cd94;
-  margin-top:7px;
+  font-size:28px;
+  margin-bottom:12px;
+}
+#veloaPanel {
+  padding:18px;
+  background:#102747;
+  border:1px solid #c9a45c;
+  border-radius:18px;
+  margin-bottom:20px;
+}
+.city-info button {
+  margin-top:8px;
+  font-size:13px;
+}
+@media(max-width:380px) {
+  .veloa-menu {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
 }
 </style>
 
-<div class="km-menu">
+<h2 id="menuTitle" class="veloa-title">EXPLORE KOREA</h2>
 
-<button onclick="document.getElementById('heading').scrollIntoView({behavior:'smooth'})">
-<span class="km-icon">
-<svg viewBox="0 0 24 24">
-<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/>
-<circle cx="12" cy="10" r="3"/>
-</svg>
-</span>
-Explore Korea
-<small>한국 관광지</small>
-</button>
+<input id="travelSearch" type="search"
+placeholder="Where would you like to go?"
+oninput="render()">
 
-<button onclick="alert('Coming soon')">
-<span class="km-icon">
-<svg viewBox="0 0 24 24">
-<rect x="3" y="5" width="18" height="16" rx="3"/>
-<path d="M7 3v4M17 3v4M3 10h18M8 15l3 3 5-5"/>
-</svg>
-</span>
-Travel Plan
-<small>맞춤 여행 일정</small>
-</button>
+<div class="veloa-menu" id="veloaMenu"></div>
 
-<button onclick="alert('Coming soon')">
-<span class="km-icon">
-<svg viewBox="0 0 24 24">
-<path d="M21 11a8 8 0 0 1-8 8H8l-5 3 1-6a8 8 0 1 1 17-5Z"/>
-<path d="M8 9h8M8 13h6"/>
-</svg>
-</span>
-Travel Help
-<small>여행 문의</small>
-</button>
+<div id="veloaPanel" hidden></div>
 
-<button onclick="alert('Coming soon')">
-<span class="km-icon">
-<svg viewBox="0 0 24 24">
-<circle cx="9" cy="7" r="3"/>
-<circle cx="17" cy="9" r="2.5"/>
-<path d="M2 21v-3a7 7 0 0 1 14 0v3M17 14a5 5 0 0 1 5 5v2"/>
-</svg>
-</span>
-Korean Friends
-<small>한국 친구</small>
-</button>
-
-</div>
-
-  <h2 id="heading"></h2>
+<h2 id="heading"></h2>
 <div id="places"></div>
-<small>Korea Mate · Travel Guide</small>
+
+<small>KOREAVELOA · Explore Without Limits</small>
 </main>
+
 <script>
 const cities = [
 ["🏙️","Seoul","서울","ソウル","首尔","1.jpg"],
@@ -556,54 +541,168 @@ const cities = [
 ["🌴","Jeju Island","제주도","済州島","济州岛","10.jpg"]
 ];
 
+const menuIcons = ["🏯","🍴","🏨","📷","📍","🌐","📅","♡"];
+
+const menuNames = {
+en:["Attractions","Food","Stay","Experiences","Map & GPS","Translate","My Trip","Favorites"],
+ko:["관광명소","맛집","숙박","체험","지도·GPS","번역","여행일정","즐겨찾기"],
+ja:["観光名所","グルメ","宿泊","体験","地図・GPS","翻訳","旅行計画","お気に入り"],
+zh:["旅游景点","美食","住宿","体验","地图定位","翻译","旅行计划","收藏"]
+};
+
+const searchWords = {
+en:"Where would you like to go?",
+ko:"어디로 여행하고 싶으신가요?",
+ja:"どこへ旅行したいですか？",
+zh:"您想去哪里旅行？"
+};
+
+let activeCategory = 0;
+let favorites = [];
+try {
+  favorites = JSON.parse(localStorage.getItem("veloaFavorites") || "[]");
+  if(!Array.isArray(favorites)) favorites = [];
+} catch(e) {}
+
+function currentLanguage(){
+  return document.getElementById("lang").value;
+}
+
+function openMap(index,keyword){
+  window.open("https://map.naver.com/p/search/" +
+  encodeURIComponent(cities[index][2]+" "+keyword),"_blank","noopener");
+}
+
+function saveFavorite(index){
+  if(favorites.includes(index)){
+    favorites = favorites.filter(x=>x!==index);
+  }else{
+    favorites.push(index);
+  }
+  try {
+    localStorage.setItem("veloaFavorites",JSON.stringify(favorites));
+  } catch(e) {}
+  render();
+}
+
+function selectCategory(index){
+  const lang = currentLanguage();
+  const panel = document.getElementById("veloaPanel");
+  panel.hidden = true;
+
+  if(index===4){
+    if(typeof findMyLocation==="function"){
+      findMyLocation();
+    }else{
+      window.open("https://map.naver.com/","_blank","noopener");
+    }
+    return;
+  }
+
+  if(index===5){
+    window.open("https://papago.naver.com/","_blank","noopener");
+    return;
+  }
+
+  if(index===6){
+    panel.hidden = false;
+    const labels = {
+      en:["My Travel Plan","Save"],
+      ko:["나의 여행 일정","저장"],
+      ja:["私の旅行計画","保存"],
+      zh:["我的旅行计划","保存"]
+    }[lang];
+
+    panel.innerHTML =
+    '<h3>'+labels[0]+'</h3>'+
+    '<textarea id="tripNote" rows="6" style="width:100%;padding:12px;border-radius:12px;font-size:16px;"></textarea>'+
+    '<button id="saveTrip" style="margin-top:10px;background:#d8b56e;color:#071b3b;">'+labels[1]+'</button>';
+
+    try {
+      document.getElementById("tripNote").value =
+      localStorage.getItem("veloaTrip") || "";
+    } catch(e) {}
+
+    document.getElementById("saveTrip").onclick = function(){
+      try {
+        localStorage.setItem("veloaTrip",
+        document.getElementById("tripNote").value);
+        this.textContent = "✓ "+labels[1];
+      } catch(e) {
+        alert("Storage unavailable");
+      }
+    };
+    panel.scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  activeCategory = index;
+  render();
+  document.getElementById("heading").scrollIntoView({behavior:"smooth"});
+}
+
 function render(){
-const lang = document.getElementById("lang").value;
-const n = {en:1,ko:2,ja:3,zh:4}[lang];
-const titles = ["Explore Korea","한국 여행지","韓国旅行","探索韩国"];
-const buttons = ["Explore destination","관광지 둘러보기","観光地を見る","探索景点"];
+  const lang = currentLanguage();
+  const n = {en:1,ko:2,ja:3,zh:4}[lang] || 1;
+  const names = menuNames[lang] || menuNames.en;
 
-document.getElementById("heading").textContent = titles[n-1];
+  document.getElementById("menuTitle").textContent =
+  ["EXPLORE KOREA","한국을 탐험하세요","韓国を探索","探索韩国"][n-1];
 
-document.getElementById("places").innerHTML = cities.map(c =>
-`<article>
-<img src="./${c[5]}" alt="${c[n]}" loading="lazy">
-<div class="city-info">
-<h2>${c[0]} ${c[n]}</h2>
-<p>${c[1]} · Korea</p>
-<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2]+' 맛집')}')">
-🍴 ${["Food","맛집","グルメ","美食"][n-1]}
-</button>
-<button onclick="window.open('https://map.naver.com/p/search/${encodeURIComponent(c[2]+' 공중화장실')}')">
-🚻 ${["Toilet","화장실","トイレ","洗手间"][n-1]}
-</button>
-</div>
-</div>
-</article>`
-).join("");
+  document.getElementById("travelSearch").placeholder = searchWords[lang];
+
+  document.getElementById("veloaMenu").innerHTML =
+  names.map((name,i)=>
+  `<button onclick="selectCategory(${i})">
+  <span class="veloa-symbol">${menuIcons[i]}</span>
+  ${name}</button>`).join("");
+
+  document.getElementById("heading").textContent =
+  names[activeCategory];
+
+  const query = document.getElementById("travelSearch").value.trim().toLowerCase();
+
+  const keywords = {
+    0:"관광명소",
+    1:"맛집",
+    2:"숙박",
+    3:"체험",
+    7:"관광명소"
+  };
+
+  const category = activeCategory===7 ? 0 : activeCategory;
+
+  const list = cities.map((c,i)=>({c,i})).filter(({c,i})=>
+    (activeCategory!==7 || favorites.includes(i)) &&
+    c.slice(1,5).some(name=>name.toLowerCase().includes(query))
+  );
+
+  document.getElementById("places").innerHTML =
+  list.map(({c,i})=>`
+  <article>
+  <img src="./${c[5]}" alt="${c[n]}" loading="lazy">
+  <div class="city-info">
+  <h2>${c[0]} ${c[n]}</h2>
+  <p>${c[1]} · Korea</p>
+  <button onclick="openMap(${i},'${keywords[category]}')">
+  ${names[category]}
+  </button>
+  <button onclick="openMap(${i},'공중화장실')">
+  🚻 ${["Toilet","화장실","トイレ","洗手间"][n-1]}
+  </button>
+  <button onclick="saveFavorite(${i})">
+  ${favorites.includes(i)?"♥":"♡"} ${names[7]}
+  </button>
+  </div>
+  </article>`).join("");
+
+  if(!list.length){
+    document.getElementById("places").textContent =
+    ["No results","검색 결과가 없습니다","結果がありません","没有结果"][n-1];
+  }
 }
 
 render();
-
-function translateMenu() {
-  const lang = document.getElementById("lang").value;
-  const names = {
-    en: ["Explore Korea","Travel Plan","Travel Help","Korean Friends"],
-    ko: ["한국 관광지","맞춤 여행 일정","여행 문의","한국 친구"],
-    ja: ["韓国の観光地","旅行プラン","旅行相談","韓国の友達"],
-    zh: ["韩国旅游景点","定制旅行计划","旅行咨询","韩国朋友"]
-  };
-
-  document.querySelectorAll(".km-menu button").forEach((btn,i)=>{
-    const icon = btn.querySelector(".km-icon");
-    if(icon && names[lang]?.[i]){
-      btn.replaceChildren(icon,document.createTextNode(names[lang][i]));
-    }
-  });
-}
-
-document.getElementById("lang").addEventListener("change",translateMenu);
-translateMenu();
-</script>
-</body>
+</script></body>
 
 </html>
