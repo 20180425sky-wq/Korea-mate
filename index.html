@@ -3283,6 +3283,32 @@ render();
 
 </script>
 
+<script>
+const localTravelPhotos = [
+  "daejeon.jpg",
+  "gwangju.jpg",
+  "ulsan.jpg",
+  "sejong.jpg",
+  "chungbuk.jpg",
+  "chungnam.jpg",
+  "jeonbuk.jpg",
+  "jeonnam.jpg",
+  "gyeongbuk.jpg",
+  "gyeongnam.jpg",
+  "gangwon.jpg"
+];
+
+localTravelPhotos.forEach((photo,index)=>{
+  if(cities[index+9]){
+    cities[index+9][5] = "./"+photo;
+  }
+});
+
+render();
+renderVeloaRoutes();
+
+</script>
+
 </body>
 
 </html>
