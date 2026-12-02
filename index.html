@@ -3040,6 +3040,249 @@ render();
 
 </script>
 
+<style>
+#attractionResults {
+  margin:18px 0 25px;
+}
+
+.attraction-search-title {
+  color:#e8c57d;
+  font-family:Georgia,serif;
+  font-size:21px;
+}
+
+.attraction-count {
+  color:#d4c39e;
+  font-size:13px;
+  margin-bottom:15px;
+}
+
+.attraction-result {
+  background:linear-gradient(145deg,#183658,#091c39);
+  border:1px solid #b99a60;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:12px;
+}
+
+.attraction-result h3 {
+  color:#e8c57d;
+  margin:0 0 8px;
+  overflow-wrap:anywhere;
+}
+
+.attraction-result p {
+  color:#fff5df;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.attraction-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+
+.attraction-actions button {
+  background:#102747;
+  border:1px solid #b99a60;
+  color:#e8c57d;
+  font-size:13px;
+  padding:12px 6px;
+}
+
+.attraction-actions button:last-child {
+  background:linear-gradient(135deg,#e8c57d,#b38b42);
+  color:#071b3b;
+  font-weight:bold;
+}
+
+.attraction-empty {
+  color:#fff5df;
+  text-align:center;
+  padding:20px;
+}
+
+#attractionResults[hidden] {
+  display:none;
+}
+</style>
+
+<script>
+const attractionSearchWords = {
+
+en:[
+"Attraction Search Results",
+"attractions found",
+"View Region",
+"Open Map",
+"No matching attractions",
+"Search regions or attractions"
+],
+
+ko:[
+"관광명소 검색 결과",
+"개의 관광명소",
+"지역 상세 정보",
+"지도 보기",
+"일치하는 관광명소가 없습니다.",
+"지역 또는 관광명소를 검색하세요"
+],
+
+ja:[
+"観光スポット検索結果",
+"件の観光スポット",
+"地域の詳細",
+"地図を見る",
+"該当する観光スポットがありません",
+"地域や観光スポットを検索"
+],
+
+zh:[
+"旅游景点搜索结果",
+"个旅游景点",
+"地区详情",
+"查看地图",
+"没有匹配的旅游景点",
+"搜索地区或旅游景点"
+]
+
+};
+
+const attractionResults =
+  document.createElement("section");
+
+attractionResults.id = "attractionResults";
+attractionResults.hidden = true;
+
+document.getElementById("travelSearch")
+.after(attractionResults);
+
+function normalizeAttractionName(value){
+
+  return String(value)
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s·・\-_,.]/g,"");
+
+}
+
+function renderAttractionSearch(){
+
+  const lang = currentLanguage();
+
+  const n =
+    {en:0,ko:1,ja:2,zh:3}[lang] || 0;
+
+  const t =
+    attractionSearchWords[lang] ||
+    attractionSearchWords.en;
+
+  const input =
+    document.getElementById("travelSearch");
+
+  input.placeholder = t[5];
+
+  const query =
+    normalizeAttractionName(input.value);
+
+  if(!query || activeCategory!==0){
+
+    attractionResults.hidden = true;
+    attractionResults.innerHTML = "";
+    return;
+
+  }
+
+  const results = [];
+
+  destinationData.forEach((data,cityIndex)=>{
+
+    if(!cities[cityIndex]) return;
+
+    data[1].forEach((place,placeIndex)=>{
+
+      const match = place.some(name=>
+        normalizeAttractionName(name)
+        .includes(query)
+      );
+
+      if(match){
+
+        results.push({
+          cityIndex,
+          placeIndex,
+          place
+        });
+
+      }
+
+    });
+
+  });
+
+  attractionResults.hidden = false;
+
+  attractionResults.innerHTML = `
+
+    <h2 class="attraction-search-title">
+      ${t[0]}
+    </h2>
+
+    <div class="attraction-count">
+      ${results.length} ${t[1]}
+    </div>
+
+    ${results.length===0
+      ? `<p class="attraction-empty">${t[4]}</p>`
+      : results.map(result=>`
+
+      <article class="attraction-result">
+
+        <h3>
+          📍 ${result.place[n]}
+        </h3>
+
+        <p>
+          ${cities[result.cityIndex][n+1]}
+          · ${result.place[0]}
+        </p>
+
+        <div class="attraction-actions">
+
+          <button onclick="showDestination(${result.cityIndex})">
+            ${t[2]}
+          </button>
+
+          <button onclick="destinationMap(${result.cityIndex},${result.placeIndex})">
+            ${t[3]}
+          </button>
+
+        </div>
+
+      </article>
+
+    `).join("")}
+
+  `;
+
+}
+
+const originalVeloaRender = render;
+
+render = function(){
+
+  originalVeloaRender();
+
+  renderAttractionSearch();
+
+};
+
+render();
+
+</script>
+
 </body>
 
 </html>
