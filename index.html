@@ -7,6 +7,19 @@
 <link rel="icon" href="KoreaMate.ico">
 <link rel="icon" type="image/png" href="./file_000000005c2c81f5b680183347791de8.png">
 <link rel="apple-touch-icon" href="./file_000000005c2c81f5b680183347791de8.png">
+  
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#123b70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6fa;font-family:Arial,sans-serif;color:#17233d}
