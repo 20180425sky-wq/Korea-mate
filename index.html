@@ -3910,6 +3910,314 @@ renderVeloaTranslator();
 
 </script>
 
+<style>
+#veloaFestivals{
+ margin:20px 14px;
+ padding:22px;
+ background:linear-gradient(145deg,#071b3b,#142e50);
+ border:1px solid #c9a45c;
+ border-radius:22px;
+ color:#e8c57d;
+}
+#veloaFestivals h2{
+ text-align:center;
+ color:#e8c57d;
+}
+.festival-filters{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:18px 0;
+}
+#veloaFestivals select{
+ width:100%;
+ min-width:0;
+ background:#102747;
+ color:white;
+ border:1px solid #b99a60;
+ border-radius:12px;
+ padding:12px;
+}
+.veloa-festival-card{
+ background:#102747;
+ border:1px solid #8d754c;
+ border-radius:16px;
+ padding:16px;
+ margin:12px 0;
+}
+.veloa-festival-card h3{
+ color:#e8c57d;
+ margin:5px 0;
+}
+.veloa-festival-card p{
+ color:#f5e7cc;
+ font-size:14px;
+}
+.veloa-festival-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.veloa-festival-buttons a{
+ display:block;
+ background:#e8c57d;
+ color:#071b3b;
+ padding:11px;
+ text-align:center;
+ text-decoration:none;
+ border-radius:10px;
+ font-size:13px;
+ font-weight:bold;
+}
+#festivalNotice{
+ text-align:center;
+ font-size:12px;
+ line-height:1.6;
+}
+</style>
+
+<section id="veloaFestivals">
+
+<h2 id="festivalTitle">Festivals & Events</h2>
+
+<div class="festival-filters">
+
+<select id="festivalRegion"
+onchange="renderVeloaFestivals()"></select>
+
+<select id="festivalSeason"
+onchange="renderVeloaFestivals()"></select>
+
+</div>
+
+<div id="festivalList"></div>
+
+<p id="festivalNotice"></p>
+
+</section>
+
+<script>
+const festivalRegions=[
+ ["All Regions","전국","全国","全国"],
+ ["Seoul","서울","ソウル","首尔"],
+ ["Busan","부산","釜山","釜山"],
+ ["Gyeonggi","경기","京畿道","京畿道"],
+ ["Gangwon","강원","江原道","江原道"],
+ ["Chungnam","충남","忠清南道","忠清南道"],
+ ["Jeonbuk","전북","全北","全北"],
+ ["Jeonnam","전남","全羅南道","全罗南道"],
+ ["Gyeongbuk","경북","慶尚北道","庆尚北道"],
+ ["Gyeongnam","경남","慶尚南道","庆尚南道"],
+ ["Jeju","제주","済州","济州"],
+ ["Daegu","대구","大邱","大邱"],
+ ["Daejeon","대전","大田","大田"],
+ ["Incheon","인천","仁川","仁川"],
+ ["Gwangju","광주","光州","光州"],
+ ["Ulsan","울산","蔚山","蔚山"],
+ ["Chungbuk","충북","忠清北道","忠清北道"],
+ ["Sejong","세종","世宗","世宗"]
+];
+
+const festivalSeasons=[
+ ["All Seasons","전체 계절","全季節","所有季节"],
+ ["Spring","봄","春","春季"],
+ ["Summer","여름","夏","夏季"],
+ ["Autumn","가을","秋","秋季"],
+ ["Winter","겨울","冬","冬季"]
+];
+
+const festivalData=[
+ ["🌸",9,1,
+ "Jinhae Cherry Blossom Festival",
+ "진해군항제",
+ "鎮海軍港祭",
+ "镇海军港节"],
+
+ ["🌊",5,2,
+ "Boryeong Mud Festival",
+ "보령머드축제",
+ "保寧マッドフェスティバル",
+ "保宁泥浆节"],
+
+ ["🎭",8,3,
+ "Andong Mask Dance Festival",
+ "안동국제탈춤페스티벌",
+ "安東国際仮面舞フェスティバル",
+ "安东国际假面舞节"],
+
+ ["❄️",4,4,
+ "Hwacheon Ice Festival",
+ "화천산천어축제",
+ "華川ヤマメ祭り",
+ "华川山鳟鱼庆典"],
+
+ ["🎆",2,3,
+ "Busan Fireworks Festival",
+ "부산불꽃축제",
+ "釜山花火祭り",
+ "釜山烟花节"],
+
+ ["🏮",9,3,
+ "Jinju Lantern Festival",
+ "진주남강유등축제",
+ "晋州南江流灯祭り",
+ "晋州南江流灯节"],
+
+ ["🌺",5,2,
+ "Buyeo Lotus Festival",
+ "부여서동연꽃축제",
+ "扶余薯童蓮祭り",
+ "扶余莲花节"],
+
+ ["🎎",6,3,
+ "Jeonju Bibimbap Festival",
+ "전주비빔밥축제",
+ "全州ビビンバ祭り",
+ "全州拌饭节"],
+
+ ["🌼",7,1,
+ "Gwangyang Plum Blossom Festival",
+ "광양매화축제",
+ "光陽梅祭り",
+ "光阳梅花节"],
+
+ ["🪷",1,1,
+ "Lotus Lantern Festival",
+ "연등회",
+ "燃灯会",
+ "燃灯会"],
+
+ ["🎵",3,3,
+ "Jarasum Jazz Festival",
+ "자라섬재즈페스티벌",
+ "チャラ島ジャズフェスティバル",
+ "扎拉岛爵士音乐节"],
+
+ ["🌿",7,1,
+ "Boseong Green Tea Festival",
+ "보성다향대축제",
+ "宝城茶祭り",
+ "宝城茶文化节"]
+];
+
+const festivalWords={
+ en:[
+ "Festivals & Events",
+ "Search Details",
+ "Map",
+ "No matching festivals.",
+ "Seasonal guide only. Confirm dates, venue and admission with the organizer."
+ ],
+ ko:[
+ "전국 축제 및 행사",
+ "상세정보 검색",
+ "지도 보기",
+ "해당 조건의 축제가 없습니다.",
+ "계절별 참고 정보입니다. 정확한 날짜, 장소 및 입장료는 주최 측에서 확인하세요."
+ ],
+ ja:[
+ "全国のお祭り・イベント",
+ "詳細検索",
+ "地図",
+ "該当するイベントがありません。",
+ "開催日・場所・料金は主催者にご確認ください。"
+ ],
+ zh:[
+ "韩国节庆及活动",
+ "搜索详情",
+ "地图",
+ "没有符合条件的活动。",
+ "具体日期、地点及费用请向主办方确认。"
+ ]
+};
+
+function renderVeloaFestivals(){
+ const lang=document.getElementById("lang").value;
+ const n={en:0,ko:1,ja:2,zh:3}[lang]??0;
+ const w=festivalWords[lang]||festivalWords.en;
+
+ const region=document.getElementById("festivalRegion");
+ const season=document.getElementById("festivalSeason");
+
+ const regionValue=region.value||"0";
+ const seasonValue=season.value||"0";
+
+ region.innerHTML=festivalRegions.map(
+ (r,i)=>`<option value="${i}">${r[n]}</option>`
+ ).join("");
+
+ season.innerHTML=festivalSeasons.map(
+ (s,i)=>`<option value="${i}">${s[n]}</option>`
+ ).join("");
+
+ region.value=regionValue;
+ season.value=seasonValue;
+
+ document.getElementById("festivalTitle")
+ .textContent="🎉 "+w[0];
+
+ document.getElementById("festivalNotice")
+ .textContent=w[4];
+
+ const selected=festivalData.filter(f=>
+ (regionValue==="0"||f[1]===Number(regionValue))&&
+ (seasonValue==="0"||f[2]===Number(seasonValue))
+ );
+
+ const list=document.getElementById("festivalList");
+
+ if(!selected.length){
+   list.textContent=w[3];
+   return;
+ }
+
+ list.innerHTML=selected.map(f=>{
+ const name=f[3+n];
+
+ const searchURL=
+ "https://www.google.com/search?q="+
+ encodeURIComponent(f[4]+" 공식 일정");
+
+ const mapURL=
+ "https://map.naver.com/p/search/"+
+ encodeURIComponent(f[4]);
+
+ return `
+ <article class="veloa-festival-card">
+ <div style="font-size:34px">${f[0]}</div>
+ <h3>${name}</h3>
+ <p>
+ ${festivalRegions[f[1]][n]} ·
+ ${festivalSeasons[f[2]][n]}
+ </p>
+ <div class="veloa-festival-buttons">
+ <a href="${searchURL}" target="_blank"
+ rel="noopener noreferrer">${w[1]}</a>
+ <a href="${mapURL}" target="_blank"
+ rel="noopener noreferrer">${w[2]}</a>
+ </div>
+ </article>
+ `;
+ }).join("");
+}
+
+const festivalSection=
+document.getElementById("veloaFestivals");
+
+const festivalPrevious=
+document.getElementById("veloaTranslator");
+
+if(festivalPrevious){
+ festivalPrevious.after(festivalSection);
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderVeloaFestivals);
+
+renderVeloaFestivals();
+
+</script>
+
 </body>
 
 </html>
