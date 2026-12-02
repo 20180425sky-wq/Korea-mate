@@ -7028,7 +7028,7 @@ Object.entries(groups).forEach(([name,list])=>{
 });
 
 const pattern=new RegExp(
- Object.keys(lookup).join("|")+
+ "(?:"+Object.keys(lookup).join("|")+")"+
  "\uFE0F?",
  "gu"
 );
