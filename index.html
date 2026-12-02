@@ -7130,6 +7130,342 @@ observer.observe(document.body,{
 })();
 </script>
 
+<style>
+.veloa-compact-hidden{
+ display:none!important;
+}
+#veloaDashboard{
+ margin:16px 12px;
+ padding:14px;
+ background:#071b3b;
+ border:1px solid #b99a59;
+ border-radius:20px;
+ color:#fff5df;
+}
+#veloaDashboard h3{
+ color:#e8c57d;
+ font-size:17px;
+ margin:16px 0 12px;
+}
+.veloa-dashboard-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+}
+.veloa-dashboard-grid button{
+ background:linear-gradient(145deg,#173657,#0b203e);
+ color:#e8c57d;
+ border:1px solid #9f844d;
+ border-radius:12px;
+ min-width:0;
+ min-height:84px;
+ padding:10px 3px;
+ font-size:11px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
+ cursor:pointer;
+}
+.veloa-dashboard-grid svg{
+ display:block;
+ width:27px;
+ height:27px;
+ margin:0 auto 8px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.6;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+#veloaShowAll{
+ display:block;
+ width:100%;
+ background:#142c4e;
+ color:#e8c57d;
+ border:1px solid #b99a59;
+ border-radius:12px;
+ padding:12px;
+ margin:12px 0;
+ cursor:pointer;
+}
+#veloaBackHome{
+ display:block;
+ width:100%;
+ background:#c9a45c;
+ color:#071b3b;
+ border:0;
+ border-radius:12px;
+ padding:12px;
+ margin-top:15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#places.veloa-preview article:nth-child(n+3){
+ display:none!important;
+}
+</style>
+
+<section id="veloaDashboard">
+<h3 id="dashboardExplore"></h3>
+<div id="dashboardTravel" class="veloa-dashboard-grid"></div>
+<h3 id="dashboardToolsTitle"></h3>
+<div id="dashboardTools" class="veloa-dashboard-grid"></div>
+<button id="veloaBackHome"></button>
+</section>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+
+const sections=[
+ "veloaRoutes",
+ "veloaFestivals",
+ "veloaCurrency",
+ "veloaTranslator",
+ "veloaWeather",
+ "veloaTransport",
+ "smartTravel",
+ "veloaPartners",
+ "veloaQuickAccess"
+];
+
+const icons=[
+ '<path d="m2 8 10-6 10 6zM5 11v9m7-9v9m7-9v9M2 22h20"/>',
+ '<path d="M4 2v7a4 4 0 0 0 8 0V2M8 2v20M20 2v20M20 2c-5 4-5 10 0 11"/>',
+ '<path d="M2 4v18M2 17h20v5M2 13h20v4M7 13V8h12a3 3 0 0 1 3 3v2"/>',
+ '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18M7 15h3m4 0h3"/>',
+ '<circle cx="5" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 5h8a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h8"/>',
+ '<path d="M3 3h18v18H3zM3 9h18M8 2v5m8-5v5M7 13h3m4 0h3m-10 4h3"/>',
+ '<path d="m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/>',
+ '<path d="M12 21 3 12C-3 5 7-2 12 6c5-8 15-1 9 6Z"/>',
+ '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
+ '<ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 4 14 4 14 0V6M3 11v5c0 3 8 4 12 2"/><circle cx="18" cy="17" r="4"/>',
+ '<circle cx="8" cy="7" r="4"/><path d="M8 1v2M2 7h2M3 2l2 2M7 20a4 4 0 0 1 0-8 6 6 0 0 1 11-1 5 5 0 0 1 0 9Z"/>',
+ '<rect x="5" y="3" width="14" height="16" rx="4"/><path d="M5 11h14M12 3v8M8 19l-2 3m10-3 2 3"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
+ '<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r="1"/>',
+ '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 7v10M7 12h10"/>',
+ '<path d="M4 3h5l2 6-3 2a12 12 0 0 0 5 5l2-3 6 2v5c-10 4-21-7-17-17Z"/>'
+];
+
+const words={
+ko:[
+ "한국 여행 탐색","스마트 여행 도구",
+ "관광명소","맛집","숙소","체험",
+ "추천 코스","지역 축제","지도","즐겨찾기",
+ "번역기","환율","날씨","교통 안내",
+ "와이파이","현재 위치","병원","긴급전화",
+ "전체 여행지 보기","메인 화면"
+],
+en:[
+ "Explore Korea","Smart Travel Tools",
+ "Attractions","Food","Hotels","Experiences",
+ "Travel Routes","Festivals","Map","Favorites",
+ "Translate","Currency","Weather","Transport",
+ "Wi-Fi","My Location","Hospital","Emergency",
+ "View All Destinations","Back to Home"
+],
+ja:[
+ "韓国旅行","便利な旅行ツール",
+ "観光名所","グルメ","宿泊","体験",
+ "旅行コース","お祭り","地図","お気に入り",
+ "翻訳","為替","天気","交通案内",
+ "Wi-Fi","現在地","病院","緊急電話",
+ "すべての旅行先","ホームへ戻る"
+],
+zh:[
+ "探索韩国","智能旅行工具",
+ "景点","美食","住宿","体验",
+ "推荐路线","节庆","地图","收藏",
+ "翻译","汇率","天气","交通指南",
+ "Wi-Fi","当前位置","医院","紧急电话",
+ "查看全部目的地","返回首页"
+]
+};
+
+const dashboard=byId("veloaDashboard");
+const search=byId("travelSearch");
+const places=byId("places");
+const menu=byId("veloaMenu");
+const heading=byId("heading");
+
+search.after(dashboard);
+
+const allButton=document.createElement("button");
+allButton.id="veloaShowAll";
+places.after(allButton);
+
+let mode="home";
+
+function hide(id){
+ const el=byId(id);
+ if(el)el.classList.add("veloa-compact-hidden");
+}
+
+function show(id){
+ const el=byId(id);
+ if(el)el.classList.remove("veloa-compact-hidden");
+}
+
+function hideSections(){
+ sections.forEach(hide);
+}
+
+function scrollToId(id){
+ const el=byId(id);
+ if(el)el.scrollIntoView({
+ behavior:"smooth",
+ block:"start"
+ });
+}
+
+function showPlaces(preview){
+ show("places");
+ show("heading");
+ places.classList.toggle("veloa-preview",preview);
+ allButton.hidden=!preview;
+}
+
+function home(){
+ mode="home";
+ hideSections();
+ hide("veloaMenu");
+ hide("locationBtn");
+ search.value="";
+ selectCategory(0);
+ showPlaces(true);
+ show("veloaPartners");
+}
+
+function openSection(id){
+ mode="section";
+ hideSections();
+ hide("places");
+ hide("heading");
+ allButton.hidden=true;
+ show(id);
+ scrollToId(id);
+}
+
+function category(index){
+ mode="category";
+ hideSections();
+ search.value="";
+ selectCategory(index);
+ showPlaces(false);
+ scrollToId("heading");
+}
+
+function action(index){
+ switch(index){
+ case 0:category(0);break;
+ case 1:category(1);break;
+ case 2:category(2);break;
+ case 3:category(3);break;
+ case 4:openSection("veloaRoutes");break;
+ case 5:openSection("veloaFestivals");break;
+ case 6:
+ window.open("https://map.naver.com/","_blank","noopener,noreferrer");
+ break;
+ case 7:
+ mode="favorites";
+ hideSections();
+ showPlaces(false);
+ veloaNavigate(3);
+ break;
+ case 8:openSection("veloaTranslator");break;
+ case 9:openSection("veloaCurrency");break;
+ case 10:openSection("veloaWeather");break;
+ case 11:openSection("veloaTransport");break;
+ case 12:
+ openSection("smartTravel");
+ openSmartTravel(3);
+ break;
+ case 13:
+ findMyLocation();
+ break;
+ case 14:
+ openSection("smartTravel");
+ openSmartTravel(4);
+ break;
+ case 15:
+ openSection("smartTravel");
+ openSmartTravel(5);
+ break;
+ }
+}
+
+function renderDashboard(){
+ const w=words[byId("lang").value]||words.en;
+
+ byId("dashboardExplore").textContent=w[0];
+ byId("dashboardToolsTitle").textContent=w[1];
+ allButton.textContent=w[18];
+ byId("veloaBackHome").textContent=w[19];
+
+ ["dashboardTravel","dashboardTools"].forEach((id,group)=>{
+ const grid=byId(id);
+ grid.innerHTML="";
+
+ for(let i=0;i<8;i++){
+ const index=group*8+i;
+ const button=document.createElement("button");
+ button.type="button";
+ button.innerHTML=
+ '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+ icons[index]+'</svg>'+w[index+2];
+
+ button.onclick=()=>action(index);
+ grid.appendChild(button);
+ }
+ });
+}
+
+allButton.onclick=()=>category(0);
+
+byId("veloaBackHome").onclick=()=>{
+ home();
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+search.addEventListener("input",()=>{
+ mode="search";
+ hideSections();
+ showPlaces(false);
+});
+
+const originalNavigate=veloaNavigate;
+
+veloaNavigate=function(index){
+ if(index===0){
+ originalNavigate(index);
+ home();
+ return;
+ }
+
+ if(index===1){
+ hideSections();
+ hide("places");
+ hide("heading");
+ allButton.hidden=true;
+ mode="trip";
+ }
+
+ if(index===2||index===3){
+ hideSections();
+ showPlaces(false);
+ mode="category";
+ }
+
+ return originalNavigate(index);
+};
+
+byId("lang").addEventListener("change",renderDashboard);
+
+renderDashboard();
+home();
+})();
+</script>
+
 </body>
 
 </html>
