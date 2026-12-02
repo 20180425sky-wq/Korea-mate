@@ -2085,6 +2085,218 @@ Object.keys(veloaLegal).forEach(lang=>{
 renderVeloaSettings();
 </script>
 
+<style>
+.veloa-contact {
+  display:grid;
+  gap:12px;
+  padding:10px 0;
+}
+
+.veloa-contact h2 {
+  color:#e8c57d;
+  text-align:center;
+  font-family:Georgia,serif;
+}
+
+.veloa-contact input,
+.veloa-contact textarea,
+.veloa-contact select {
+  width:100%;
+  box-sizing:border-box;
+  background:#102747;
+  color:#fff5df;
+  border:1px solid #b99a60;
+  border-radius:12px;
+  padding:14px;
+  font-size:16px;
+}
+
+.veloa-contact textarea {
+  min-height:150px;
+  resize:vertical;
+}
+
+.veloa-contact button {
+  background:linear-gradient(135deg,#e8c57d,#b38b42);
+  color:#071b3b;
+  font-weight:bold;
+  padding:16px;
+  border-radius:12px;
+}
+
+.veloa-contact label {
+  color:#e8c57d;
+  font-size:14px;
+}
+
+.veloa-contact p {
+  font-size:13px;
+  color:#e8c57d;
+}
+</style>
+
+<script>
+const CONTACT_EMAIL = "서비스전용이메일주소";
+
+const contactWords = {
+en:[
+"Customer Support",
+"Partnership & Investment",
+"Name",
+"Email",
+"Inquiry Type",
+"Message",
+"Open Email App",
+"General Inquiry",
+"Report a Problem",
+"Travel Information",
+"Advertising",
+"Business Partnership",
+"Investment Inquiry",
+"Your email app will open. Review and send the message there."
+],
+
+ko:[
+"고객 문의",
+"제휴 및 투자 문의",
+"이름",
+"이메일",
+"문의 유형",
+"문의 내용",
+"이메일 앱 열기",
+"일반 문의",
+"오류 신고",
+"관광 정보 문의",
+"광고 문의",
+"사업 제휴",
+"투자 문의",
+"이메일 앱에서 내용을 확인한 후 직접 전송해 주세요."
+],
+
+ja:[
+"お問い合わせ",
+"提携・投資のお問い合わせ",
+"お名前",
+"メールアドレス",
+"お問い合わせの種類",
+"お問い合わせ内容",
+"メールアプリを開く",
+"一般お問い合わせ",
+"不具合報告",
+"観光情報",
+"広告",
+"事業提携",
+"投資お問い合わせ",
+"メールアプリで内容を確認して送信してください。"
+],
+
+zh:[
+"客户咨询",
+"合作与投资咨询",
+"姓名",
+"电子邮件",
+"咨询类型",
+"咨询内容",
+"打开邮件应用",
+"一般咨询",
+"错误报告",
+"旅游信息",
+"广告咨询",
+"商业合作",
+"投资咨询",
+"请在邮件应用中确认内容并发送。"
+]
+};
+
+function showVeloaContact(index){
+
+  const lang = document.getElementById("lang").value;
+  const t = contactWords[lang] || contactWords.en;
+  const content = document.getElementById("settingsContent");
+
+  const types = index===3
+    ? [7,8,9]
+    : [10,11,12];
+
+  content.hidden = false;
+
+  content.innerHTML = `
+  <form class="veloa-contact" onsubmit="sendVeloaContact(event)">
+
+    <h2>${index===3?t[0]:t[1]}</h2>
+
+    <label for="contactName">${t[2]}</label>
+    <input id="contactName" type="text" required maxlength="100">
+
+    <label for="contactEmail">${t[3]}</label>
+    <input id="contactEmail" type="email" required>
+
+    <label for="contactType">${t[4]}</label>
+    <select id="contactType">
+      ${types.map(i=>
+        `<option>${t[i]}</option>`
+      ).join("")}
+    </select>
+
+    <label for="contactMessage">${t[5]}</label>
+
+    <textarea id="contactMessage"
+    required maxlength="3000"></textarea>
+
+    <button type="submit">
+    ✉ ${t[6]}
+    </button>
+
+    <p>${t[13]}</p>
+
+  </form>`;
+}
+
+function sendVeloaContact(event){
+
+  event.preventDefault();
+
+  const name =
+    document.getElementById("contactName").value;
+
+  const email =
+    document.getElementById("contactEmail").value;
+
+  const type =
+    document.getElementById("contactType").value;
+
+  const message =
+    document.getElementById("contactMessage").value;
+
+  const subject = "[KOREAVELOA] " + type;
+
+  const body =
+    "Name: " + name + "\n" +
+    "Email: " + email + "\n" +
+    "Type: " + type + "\n\n" +
+    message;
+
+  window.location.href =
+    "mailto:" + CONTACT_EMAIL +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+}
+
+const previousSettingsAction = settingsAction;
+
+settingsAction = async function(index){
+
+  if(index===3 || index===4){
+    settingsActive = index;
+    showVeloaContact(index);
+    return;
+  }
+
+  return previousSettingsAction(index);
+};
+
+</script>
+
 </body>
 
 </html>
