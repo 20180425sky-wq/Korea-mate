@@ -7627,27 +7627,27 @@ function languageWords(){
 }
 
 function updatePage(index){
-  currentPage=Math.max(0,Math.min(3,index));
+   currentPage=Math.max(0,Math.min(4,index));
  const w=languageWords();
 
-  byId("veloaSwipeTitle").textContent=currentPage===3?({"ko":"여행 편의 서비스","en":"Travel Essentials","ja":"旅行便利サービス","zh":"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[currentPage];
+   byId("veloaSwipeTitle").textContent=currentPage===4?"GPS · "+({ko:"길찾기",en:"Navigation",ja:"経路案内",zh:"路线导航"}[byId("lang").value]||"Navigation"):currentPage===3?({ko:"여행 편의 서비스",en:"Travel Essentials",ja:"旅行便利サービス",zh:"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[currentPage];
  byId("veloaSwipeHint").textContent=w[3];
 
  byId("veloaPrev").disabled=currentPage===0;
-  byId("veloaNext").disabled=currentPage===3;
+   byId("veloaNext").disabled=currentPage===4;
 
  byId("veloaPrev").setAttribute("aria-label",w[4]);
  byId("veloaNext").setAttribute("aria-label",w[5]);
 
  Array.from(dots.children).forEach((button,i)=>{
  button.classList.toggle("active",i===currentPage);
-  button.setAttribute("aria-label",i===3?({"ko":"여행 편의 서비스","en":"Travel Essentials","ja":"旅行便利サービス","zh":"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[i]);
+   button.setAttribute("aria-label",i===4?"GPS":i===3?({ko:"여행 편의 서비스",en:"Travel Essentials",ja:"旅行便利サービス",zh:"旅行便利服务"}[byId("lang").value]||"Travel Essentials"):w[i]);
  button.setAttribute("aria-current",i===currentPage?"true":"false");
  });
 }
 
 function movePage(index){
-  index=Math.max(0,Math.min(3,index));
+   index=Math.max(0,Math.min(4,index));
  track.scrollTo({
  left:track.clientWidth*index,
  behavior:"smooth"
@@ -7655,7 +7655,7 @@ function movePage(index){
  updatePage(index);
 }
 
- for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
  const dot=document.createElement("button");
  dot.type="button";
  dot.onclick=()=>movePage(i);
@@ -8109,6 +8109,381 @@ window.addEventListener("scroll",()=>{
 function translate(){
  renderMenu();
  recent.textContent=w()[14];
+}
+
+byId("lang").addEventListener("change",translate);
+
+translate();
+})();
+</script>
+
+<style>
+#veloaGPS{
+ background:#102747;
+ border:1px solid #b99a59;
+ border-radius:16px;
+ padding:12px;
+ color:#e8c57d;
+}
+#veloaGPS input{
+ width:100%;
+ box-sizing:border-box;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #b99a59;
+ border-radius:10px;
+ background:#071b3b;
+ color:white;
+ font-size:16px;
+}
+#veloaGPS button{
+ width:100%;
+ min-height:44px;
+ padding:10px 5px;
+ border:1px solid #b99a59;
+ border-radius:10px;
+ background:#173657;
+ color:#e8c57d;
+ font-size:13px;
+ cursor:pointer;
+}
+#veloaGPS .gps-primary{
+ background:#d8b56e;
+ color:#071b3b;
+ font-weight:bold;
+}
+#veloaGPS .gps-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin:10px 0;
+}
+#veloaGPSStatus{
+ padding:14px;
+ background:#071b3b;
+ border-radius:12px;
+ line-height:1.7;
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+#veloaGPS small{
+ display:block;
+ color:#c4cbd5;
+ line-height:1.6;
+ margin-top:10px;
+}
+</style>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+const track=byId("veloaSwipeTrack");
+
+if(!track)return;
+
+const words={
+ko:[
+ "나의 현재 위치","GPS 위치 확인",
+ "실시간 위치 갱신","위치 갱신 중지",
+ "지도에서 내 위치 보기","현재 위치 공유",
+ "출발지 직접 입력 (선택)","목적지를 입력하세요",
+ "대중교통 길찾기","도보 길찾기",
+ "위치 확인 전","위치 확인 중...",
+ "위치 정확도","위도","경도",
+ "위치 권한 또는 GPS를 확인하세요.",
+ "먼저 현재 위치를 확인하세요.",
+ "목적지를 입력하세요.",
+ "상세 노선·출구·환승 안내는 외부 지도에서 확인하세요.",
+ "출발지를 입력하거나 GPS를 확인하세요.",
+ "위치 갱신이 중지되었습니다."
+],
+en:[
+ "My Current Location","Locate Me",
+ "Live Location","Stop Tracking",
+ "View My Location","Share Location",
+ "Enter Starting Point (Optional)","Enter Destination",
+ "Public Transit","Walking Directions",
+ "Location not detected","Locating...",
+ "Accuracy","Latitude","Longitude",
+ "Check GPS and location permission.",
+ "Please locate yourself first.",
+ "Enter a destination.",
+ "Check routes, exits and transfers in the external map.",
+ "Enter a starting point or enable GPS.",
+ "Location tracking stopped."
+],
+ja:[
+ "現在地","GPSで現在地を確認",
+ "リアルタイム位置更新","位置更新を停止",
+ "地図で現在地を確認","現在地を共有",
+ "出発地を入力（任意）","目的地を入力",
+ "公共交通機関","徒歩ルート",
+ "位置未取得","位置を取得中...",
+ "位置精度","緯度","経度",
+ "GPSと位置情報の許可を確認してください。",
+ "先に現在地を取得してください。",
+ "目的地を入力してください。",
+ "路線・出口・乗換案内は外部地図で確認してください。",
+ "出発地を入力するかGPSを有効にしてください。",
+ "位置更新を停止しました。"
+],
+zh:[
+ "我的当前位置","GPS定位",
+ "实时位置更新","停止位置更新",
+ "在地图查看位置","分享位置",
+ "输入出发地（可选）","输入目的地",
+ "公共交通路线","步行路线",
+ "尚未定位","正在定位...",
+ "定位精度","纬度","经度",
+ "请检查GPS和位置权限。",
+ "请先获取当前位置。",
+ "请输入目的地。",
+ "请在外部地图查看线路、出口及换乘信息。",
+ "请输入出发地或启用GPS。",
+ "已停止位置更新。"
+]
+};
+
+function w(){
+ return words[byId("lang").value]||words.en;
+}
+
+const page=document.createElement("div");
+page.className="veloa-swipe-page";
+
+page.innerHTML=`
+<section id="veloaGPS">
+<h3 id="veloaGPSHeading"></h3>
+
+<div id="veloaGPSStatus" aria-live="polite"></div>
+
+<div class="gps-grid">
+<button id="veloaGPSLocate" type="button"></button>
+<button id="veloaGPSLive" type="button"></button>
+<button id="veloaGPSMap" type="button"></button>
+<button id="veloaGPSShare" type="button"></button>
+</div>
+
+<input id="veloaGPSStart" type="text">
+<input id="veloaGPSEnd" type="text">
+
+<div class="gps-grid">
+<button id="veloaGPSTransit" class="gps-primary" type="button"></button>
+<button id="veloaGPSWalk" type="button"></button>
+</div>
+
+<small id="veloaGPSNotice"></small>
+</section>
+`;
+
+track.appendChild(page);
+
+let position=null;
+let watchId=null;
+
+function status(message){
+ byId("veloaGPSStatus").textContent=message;
+}
+
+function renderPosition(){
+ if(!position){
+ status(w()[10]);
+ return;
+ }
+
+ status(
+ w()[13]+": "+position.latitude.toFixed(6)+
+ " | "+w()[14]+": "+position.longitude.toFixed(6)+
+ " | "+w()[12]+": ±"+
+ Math.round(position.accuracy)+" m"
+ );
+}
+
+function receive(p){
+ position={
+ latitude:p.coords.latitude,
+ longitude:p.coords.longitude,
+ accuracy:p.coords.accuracy
+ };
+ renderPosition();
+}
+
+function stopTracking(){
+ if(watchId!==null){
+ navigator.geolocation.clearWatch(watchId);
+ watchId=null;
+ }
+
+ byId("veloaGPSLive").textContent=w()[2];
+}
+
+function locate(){
+ if(!navigator.geolocation){
+ status(w()[15]);
+ return;
+ }
+
+ status(w()[11]);
+
+ navigator.geolocation.getCurrentPosition(
+ receive,
+ ()=>status(w()[15]),
+ {
+ enableHighAccuracy:true,
+ timeout:15000,
+ maximumAge:0
+ }
+ );
+}
+
+function live(){
+ if(watchId!==null){
+ stopTracking();
+ status(w()[20]);
+ return;
+ }
+
+ if(!navigator.geolocation){
+ status(w()[15]);
+ return;
+ }
+
+ status(w()[11]);
+
+ watchId=navigator.geolocation.watchPosition(
+ receive,
+ ()=>{
+ stopTracking();
+ status(w()[15]);
+ },
+ {
+ enableHighAccuracy:true,
+ timeout:15000,
+ maximumAge:5000
+ }
+ );
+
+ byId("veloaGPSLive").textContent=w()[3];
+}
+
+function coordinates(){
+ return position.latitude+","+
+ position.longitude;
+}
+
+function mapURL(){
+ return "https://www.google.com/maps/search/?api=1&query="+
+ encodeURIComponent(coordinates());
+}
+
+function openMap(){
+ if(!position){
+ status(w()[16]);
+ return;
+ }
+
+ window.open(
+ mapURL(),
+ "_blank",
+ "noopener,noreferrer"
+ );
+}
+
+async function shareLocation(){
+ if(!position){
+ status(w()[16]);
+ return;
+ }
+
+ const url=mapURL();
+
+ try{
+ if(navigator.share){
+ await navigator.share({
+ title:w()[0],
+ url:url
+ });
+ }else if(navigator.clipboard){
+ await navigator.clipboard.writeText(url);
+ status(url);
+ }else{
+ status(url);
+ }
+ }catch(e){
+ if(e.name!=="AbortError")status(url);
+ }
+}
+
+function directions(mode){
+ const destination=
+ byId("veloaGPSEnd").value.trim();
+
+ const start=
+ byId("veloaGPSStart").value.trim();
+
+ if(!destination){
+ alert(w()[17]);
+ return;
+ }
+
+ if(!start&&!position){
+ alert(w()[19]);
+ return;
+ }
+
+ const origin=start||coordinates();
+
+ const url=
+ "https://www.google.com/maps/dir/?api=1"+
+ "&origin="+encodeURIComponent(origin)+
+ "&destination="+encodeURIComponent(destination)+
+ "&travelmode="+mode;
+
+ window.open(
+ url,
+ "_blank",
+ "noopener,noreferrer"
+ );
+}
+
+byId("veloaGPSLocate").onclick=locate;
+byId("veloaGPSLive").onclick=live;
+byId("veloaGPSMap").onclick=openMap;
+byId("veloaGPSShare").onclick=shareLocation;
+
+byId("veloaGPSTransit").onclick=()=>{
+ directions("transit");
+};
+
+byId("veloaGPSWalk").onclick=()=>{
+ directions("walking");
+};
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)stopTracking();
+});
+
+window.addEventListener("pagehide",stopTracking);
+
+function translate(){
+ const t=w();
+
+ byId("veloaGPSHeading").textContent=t[0];
+ byId("veloaGPSLocate").textContent=t[1];
+ byId("veloaGPSLive").textContent=
+ watchId===null?t[2]:t[3];
+
+ byId("veloaGPSMap").textContent=t[4];
+ byId("veloaGPSShare").textContent=t[5];
+
+ byId("veloaGPSStart").placeholder=t[6];
+ byId("veloaGPSEnd").placeholder=t[7];
+
+ byId("veloaGPSTransit").textContent=t[8];
+ byId("veloaGPSWalk").textContent=t[9];
+ byId("veloaGPSNotice").textContent=t[18];
+
+ renderPosition();
 }
 
 byId("lang").addEventListener("change",translate);
