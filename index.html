@@ -8491,6 +8491,69 @@ translate();
 })();
 </script>
 
+<style>
+#veloaSwipeTrack{
+ align-items:flex-start!important;
+ overflow-y:hidden!important;
+ transition:height .2s ease;
+}
+#veloaSwipeTrack>.veloa-swipe-page{
+ align-self:flex-start!important;
+ height:auto!important;
+ min-height:0!important;
+}
+</style>
+
+<script>
+(()=>{
+ const track=document.getElementById("veloaSwipeTrack");
+
+ if(!track)return;
+
+ const pages=Array.from(track.children);
+ let frame=0;
+
+ function adjustHeight(){
+  if(!track.clientWidth)return;
+
+  const index=Math.max(
+   0,
+   Math.min(
+    pages.length-1,
+    Math.round(track.scrollLeft/track.clientWidth)
+   )
+  );
+
+  const page=pages[index];
+
+  if(page){
+   track.style.height=
+    Math.ceil(page.getBoundingClientRect().height)+"px";
+  }
+ }
+
+ function refresh(){
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(adjustHeight);
+ }
+
+ track.addEventListener("scroll",refresh,{passive:true});
+
+ window.addEventListener("resize",refresh);
+ window.addEventListener("load",refresh);
+
+ document.getElementById("lang")
+ .addEventListener("change",refresh);
+
+ if(typeof ResizeObserver!=="undefined"){
+  const observer=new ResizeObserver(refresh);
+  pages.forEach(page=>observer.observe(page));
+ }
+
+ refresh();
+})();
+</script>
+
 </body>
 
 </html>
