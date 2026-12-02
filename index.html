@@ -4890,6 +4890,180 @@ document.getElementById("lang")
 
 </script>
 
+<style>
+#veloaTranslator,
+#veloaCurrency,
+#veloaWeather,
+#veloaFestivals{
+ scroll-margin-top:25px;
+}
+
+.veloa-quick-access{
+ margin:20px 14px;
+ padding:20px;
+ background:linear-gradient(145deg,#071b3b,#142e50);
+ border:1px solid #c9a45c;
+ border-radius:20px;
+}
+
+.veloa-quick-access h2{
+ color:#e8c57d;
+ text-align:center;
+}
+
+.veloa-quick-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:10px;
+}
+
+.veloa-quick-grid button{
+ min-height:100px;
+ background:#102747;
+ color:#e8c57d;
+ border:1px solid #b99a60;
+ border-radius:14px;
+ padding:10px 4px;
+ font-size:13px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+@media(max-width:480px){
+ .veloa-quick-grid{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+</style>
+
+<section class="veloa-quick-access"
+id="veloaQuickAccess">
+
+<h2 id="quickAccessTitle">Travel Essentials</h2>
+
+<div class="veloa-quick-grid"
+id="quickAccessGrid"></div>
+
+</section>
+
+<script>
+function goVeloaSection(id){
+ const section=document.getElementById(id);
+
+ if(section){
+ section.scrollIntoView({
+ behavior:"smooth",
+ block:"start"
+ });
+ }
+}
+
+const previousVeloaCategory=selectCategory;
+
+selectCategory=function(index){
+
+ if(Number(index)===5){
+ goVeloaSection("veloaTranslator");
+ return;
+ }
+
+ return previousVeloaCategory(index);
+};
+
+const previousSmartTravelAction=openSmartTravel;
+
+openSmartTravel=function(index){
+
+ if(Number(index)===1){
+ goVeloaSection("veloaCurrency");
+ return;
+ }
+
+ if(Number(index)===6){
+ goVeloaSection("veloaWeather");
+ return;
+ }
+
+ return previousSmartTravelAction(index);
+};
+
+const quickAccessWords={
+ en:[
+ "Travel Essentials",
+ "Translator",
+ "Currency",
+ "Weather",
+ "Festivals"
+ ],
+ ko:[
+ "여행 필수 서비스",
+ "번역기",
+ "환율 계산",
+ "전국 날씨",
+ "축제 안내"
+ ],
+ ja:[
+ "旅行便利サービス",
+ "翻訳",
+ "為替計算",
+ "天気",
+ "お祭り"
+ ],
+ zh:[
+ "旅行必备服务",
+ "翻译",
+ "汇率计算",
+ "天气",
+ "节庆活动"
+ ]
+};
+
+function renderVeloaQuickAccess(){
+
+ const lang=document.getElementById("lang").value;
+
+ const w=quickAccessWords[lang]||
+ quickAccessWords.en;
+
+ document.getElementById("quickAccessTitle")
+ .textContent=w[0];
+
+ const items=[
+ ["🌐",w[1],"veloaTranslator"],
+ ["💱",w[2],"veloaCurrency"],
+ ["🌤️",w[3],"veloaWeather"],
+ ["🎉",w[4],"veloaFestivals"]
+ ];
+
+ document.getElementById("quickAccessGrid")
+ .innerHTML=items.map(item=>`
+ <button onclick="goVeloaSection('${item[2]}')">
+ <span style="display:block;font-size:32px;
+ margin-bottom:10px;">
+ ${item[0]}
+ </span>
+ ${item[1]}
+ </button>
+ `).join("");
+}
+
+const quickSection=
+document.getElementById("veloaQuickAccess");
+
+const mainMenu=
+document.querySelector(".veloa-menu");
+
+if(mainMenu){
+ mainMenu.after(quickSection);
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderVeloaQuickAccess);
+
+renderVeloaQuickAccess();
+
+</script>
+
 </body>
 
 </html>
