@@ -1873,6 +1873,218 @@ button {
 
 </style>
 
+<style>
+#settingsContent {
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  font-size:14px;
+  line-height:1.9;
+}
+</style>
+
+<script>
+const veloaLegal = {
+ko:{
+privacy:`코리아벨로아 개인정보처리방침 (초안)
+
+1. 개인정보 처리
+현재 서비스에는 회원가입 및 결제 기능이 없습니다. 호스팅 서비스에서는 접속 기록이나 IP 주소 등이 처리될 수 있습니다.
+
+2. 위치정보
+GPS 기능은 이용자의 브라우저 권한을 요청합니다. 지도 연결 시 위치정보가 외부 지도 서비스에 전달될 수 있습니다.
+
+3. 기기 내 저장
+언어 설정, 즐겨찾기 및 여행 메모는 브라우저의 로컬 저장소에 저장됩니다.
+
+4. 외부 서비스
+지도, 번역, 환율 및 날씨 등 외부 서비스에는 해당 제공자의 개인정보처리방침이 적용됩니다.
+
+5. 이용자 권리
+브라우저 설정에서 위치 권한을 철회하거나 사이트 데이터를 삭제할 수 있습니다.
+
+6. 정책 변경
+서비스 기능이 변경되면 개인정보처리방침을 수정할 수 있습니다.
+
+개인정보 담당자 및 문의 연락처는 정식 출시 전에 공개할 예정입니다.`,
+
+terms:`코리아벨로아 이용약관 (초안)
+
+1. 서비스 목적
+코리아벨로아는 한국의 관광지 및 여행 편의 정보를 제공하는 플랫폼입니다.
+
+2. 서비스 이용
+이용자는 관련 법령을 준수하고 다른 이용자 또는 제3자의 권리를 침해하지 않아야 합니다.
+
+3. 여행 정보
+관광지, 교통 및 기타 정보는 참고용입니다. 방문 전 공식 정보를 확인하시기 바랍니다.
+
+4. 외부 서비스
+외부 지도, 번역 및 기타 서비스에는 해당 제공자의 이용약관이 적용됩니다.
+
+5. 지식재산권
+서비스에 포함된 콘텐츠는 관련 권리자의 권리를 존중하여 이용해야 합니다.
+
+6. 서비스 변경
+기능 개선 및 유지보수를 위해 서비스 내용이 변경될 수 있습니다.
+
+이 약관은 이용자의 법률상 권리를 제한하지 않습니다.
+
+운영자 정보 및 문의 연락처는 정식 출시 전에 공개할 예정입니다.`
+},
+
+en:{
+privacy:`KOREAVELOA Privacy Policy (Draft)
+
+1. Information We Process
+The current service does not provide account registration or payment features. Hosting providers may process IP addresses and access logs.
+
+2. Location Services
+GPS features request browser permission. Location information may be transmitted to external map providers when opening maps.
+
+3. Local Storage
+Language preferences, favorites and trip notes are stored locally in your browser.
+
+4. Third-Party Services
+External maps, translation, currency and weather services have their own privacy policies.
+
+5. User Rights
+You can revoke location permissions and delete website data through your browser settings.
+
+6. Policy Updates
+This policy may be updated as the service develops.
+
+Operator and privacy contact details will be provided before official launch.`,
+
+terms:`KOREAVELOA Terms of Service (Draft)
+
+1. Service Overview
+KOREAVELOA provides travel and tourism information about Korea.
+
+2. Acceptable Use
+Users must comply with applicable laws and respect the rights of others.
+
+3. Travel Information
+Travel information is for reference. Please verify official information before visiting.
+
+4. External Services
+Third-party services are subject to their own terms.
+
+5. Intellectual Property
+Users must respect the rights of relevant content owners.
+
+6. Service Updates
+Features may change for improvements and maintenance.
+
+Nothing in these terms limits your statutory rights.
+
+Operator and contact details will be provided before official launch.`
+},
+
+ja:{
+privacy:`KOREAVELOA プライバシーポリシー（草案）
+
+1. 情報の取り扱い
+現在、会員登録や決済機能はありません。ホスティング事業者がIPアドレスやアクセス記録を処理する場合があります。
+
+2. 位置情報
+GPS機能はブラウザの許可を必要とします。地図を開く際、外部地図サービスに位置情報が送信される場合があります。
+
+3. ローカル保存
+言語設定、お気に入り、旅行メモはブラウザ内に保存されます。
+
+4. 外部サービス
+外部サービスには各提供者のプライバシーポリシーが適用されます。
+
+5. 利用者の権利
+ブラウザ設定から位置情報の許可を取り消し、サイトデータを削除できます。
+
+6. ポリシーの変更
+サービスの変更に伴い更新される場合があります。
+
+運営者情報とお問い合わせ先は正式公開前に掲載予定です。`,
+
+terms:`KOREAVELOA 利用規約（草案）
+
+1. サービス概要
+韓国の観光情報や旅行情報を提供します。
+
+2. 利用条件
+関連法令を遵守し、第三者の権利を尊重してください。
+
+3. 旅行情報
+掲載情報は参考情報です。訪問前に公式情報をご確認ください。
+
+4. 外部サービス
+各提供者の利用規約が適用されます。
+
+5. 知的財産権
+コンテンツの権利者の権利を尊重してください。
+
+6. サービス変更
+改善やメンテナンスのため変更される場合があります。
+
+本規約は法律上の利用者の権利を制限しません。
+
+運営者情報とお問い合わせ先は正式公開前に掲載予定です。`
+},
+
+zh:{
+privacy:`KOREAVELOA 隐私政策（草案）
+
+1. 信息处理
+目前没有账户注册或支付功能。托管服务商可能处理IP地址和访问记录。
+
+2. 位置信息
+GPS功能需要浏览器授权。打开地图时，位置信息可能传输给外部地图服务商。
+
+3. 本地存储
+语言设置、收藏和旅行笔记保存在浏览器本地。
+
+4. 第三方服务
+外部服务适用各服务商的隐私政策。
+
+5. 用户权利
+用户可以通过浏览器设置撤销位置权限并删除网站数据。
+
+6. 政策更新
+本政策可能随服务发展而更新。
+
+运营者信息及隐私联系方式将在正式上线前公布。`,
+
+terms:`KOREAVELOA 使用条款（草案）
+
+1. 服务概述
+本平台提供韩国旅游及旅行信息。
+
+2. 使用规范
+用户应遵守相关法律并尊重他人的权利。
+
+3. 旅游信息
+旅游信息仅供参考，出行前请确认官方信息。
+
+4. 外部服务
+第三方服务适用各服务商的使用条款。
+
+5. 知识产权
+用户应尊重相关内容权利人的权利。
+
+6. 服务更新
+服务可能因功能改进和维护而调整。
+
+本条款不限制用户的法定权利。
+
+运营者信息及联系方式将在正式上线前公布。`
+}
+};
+
+Object.keys(veloaLegal).forEach(lang=>{
+  settingsMessages[lang][2] = veloaLegal[lang].privacy;
+  settingsMessages[lang][3] = veloaLegal[lang].terms;
+});
+
+renderVeloaSettings();
+</script>
+
 </body>
 
 </html>
