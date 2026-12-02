@@ -10496,6 +10496,181 @@ translateMessage();
 (function(){
 
 const data={
+
+ "설악산국립공원":{
+  ko:[
+   "이용 가이드",
+   "관광지 소개",
+   "웅장한 산봉우리와 계곡, 아름다운 사계절 자연경관을 감상할 수 있는 국립공원입니다.",
+   "운영시간",
+   "탐방로별 입산 가능 시간이 다르며 계절과 기상 상황에 따라 통제될 수 있습니다.",
+   "입장료",
+   "국립공원 입장 무료. 케이블카와 주차장은 별도 유료.",
+   "교통 안내",
+   "속초 시내에서 설악산 소공원 방면 시내버스 이용.",
+   "예상 관람시간",
+   "소공원 주변 약 2~3시간",
+   "방문 전 탐방로 개방 여부와 기상 상황을 확인하세요."
+  ],
+  en:[
+   "Visitor Guide",
+   "About",
+   "A national park featuring magnificent mountain peaks, valleys and beautiful seasonal scenery.",
+   "Opening Hours",
+   "Trail access hours vary. Restrictions may apply depending on season and weather.",
+   "Admission",
+   "Free national park admission. Cable car and parking fees are separate.",
+   "Transportation",
+   "Take a local bus from central Sokcho toward Seoraksan Sogongwon.",
+   "Estimated Visit",
+   "2-3 hours around Sogongwon",
+   "Check trail availability and weather conditions before visiting."
+  ],
+  ja:[
+   "利用ガイド",
+   "観光地紹介",
+   "雄大な山々や渓谷、四季折々の美しい自然を楽しめる国立公園です。",
+   "営業時間",
+   "登山道によって入山可能時間が異なり、季節や天候により制限される場合があります。",
+   "入場料",
+   "国立公園は入場無料。ケーブルカーと駐車場は別料金。",
+   "交通案内",
+   "束草市内から雪岳山小公園方面の路線バスを利用。",
+   "所要時間の目安",
+   "小公園周辺は約2～3時間",
+   "訪問前に登山道の開放状況と天候をご確認ください。"
+  ],
+  zh:[
+   "游览指南",
+   "景点介绍",
+   "拥有壮丽山峰、峡谷及四季自然风光的国家公园。",
+   "开放时间",
+   "各步道开放时间不同，可能因季节及天气受到限制。",
+   "门票",
+   "国家公园免费入场。缆车及停车费用另计。",
+   "交通指南",
+   "从束草市区乘坐前往雪岳山小公园的公交车。",
+   "预计游览时间",
+   "小公园周边约2-3小时",
+   "参观前请确认步道开放情况及天气。"
+  ]
+ },
+ "속초해수욕장":{
+  ko:[
+   "이용 가이드",
+   "관광지 소개",
+   "푸른 동해와 넓은 백사장, 해안 산책로를 즐길 수 있는 속초의 대표 해변입니다.",
+   "운영시간",
+   "해변 산책은 일반적으로 상시 가능. 해수욕 기간과 시간은 매년 별도 지정됩니다.",
+   "입장료",
+   "해변 무료. 파라솔과 대관람차 등 일부 시설은 별도 유료.",
+   "교통 안내",
+   "속초고속버스터미널에서 도보 약 5~10분.",
+   "예상 관람시간",
+   "약 1~2시간",
+   "해수욕은 지정된 기간과 안전수칙을 준수해주세요."
+  ],
+  en:[
+   "Visitor Guide",
+   "About",
+   "A popular beach featuring the blue East Sea, sandy shores and coastal walking paths.",
+   "Opening Hours",
+   "Beach walks are generally available throughout the day. Swimming seasons and hours are designated annually.",
+   "Admission",
+   "Free beach access. Parasols and attractions such as the Ferris wheel charge separate fees.",
+   "Transportation",
+   "About 5-10 minutes on foot from Sokcho Express Bus Terminal.",
+   "Estimated Visit",
+   "1-2 hours",
+   "Follow designated swimming periods and beach safety regulations."
+  ],
+  ja:[
+   "利用ガイド",
+   "観光地紹介",
+   "青い東海と広い砂浜、海岸散策路を楽しめる束草の代表的なビーチです。",
+   "営業時間",
+   "海岸散策は基本的に常時可能。遊泳期間と時間は毎年指定されます。",
+   "入場料",
+   "ビーチは無料。パラソルや観覧車などは別料金。",
+   "交通案内",
+   "束草高速バスターミナルから徒歩約5～10分。",
+   "所要時間の目安",
+   "約1～2時間",
+   "指定された遊泳期間と安全規則を守ってください。"
+  ],
+  zh:[
+   "游览指南",
+   "景点介绍",
+   "拥有蔚蓝海景、宽阔沙滩及海滨步道的束草代表性海滩。",
+   "开放时间",
+   "海滨散步通常全天开放。游泳开放期间及时间每年另行规定。",
+   "门票",
+   "海滩免费。遮阳伞及摩天轮等设施另行收费。",
+   "交通指南",
+   "从束草高速巴士客运站步行约5-10分钟。",
+   "预计游览时间",
+   "约1-2小时",
+   "请遵守指定游泳期间及海滩安全规定。"
+  ]
+ },
+ "아바이마을":{
+  ko:[
+   "이용 가이드",
+   "관광지 소개",
+   "한국전쟁 당시 피란민들이 정착한 마을로 실향민의 역사와 아바이순대 등 향토음식이 유명합니다.",
+   "운영시간",
+   "마을 골목길은 상시 개방. 음식점과 갯배는 개별 운영시간 적용.",
+   "입장료",
+   "마을 관람 무료. 갯배와 음식 이용 비용 별도.",
+   "교통 안내",
+   "속초관광수산시장 인근 갯배 선착장에서 갯배를 이용하거나 청호동 방면 버스 이용.",
+   "예상 관람시간",
+   "약 1~2시간",
+   "실제 주민 거주지역이므로 조용히 관람해주세요."
+  ],
+  en:[
+   "Visitor Guide",
+   "About",
+   "A village established by Korean War refugees, known for its history and local specialties such as Abai sundae.",
+   "Opening Hours",
+   "Public village streets are generally open throughout the day. Restaurants and ferry services have separate hours.",
+   "Admission",
+   "Free village access. Ferry rides and meals charge separate fees.",
+   "Transportation",
+   "Take the Gaetbae ferry near Sokcho Tourist and Fishery Market or a bus toward Cheongho-dong.",
+   "Estimated Visit",
+   "1-2 hours",
+   "Please remain quiet and respect local residents."
+  ],
+  ja:[
+   "利用ガイド",
+   "観光地紹介",
+   "朝鮮戦争の避難民が定住した村で、歴史やアバイスンデなどの郷土料理が有名です。",
+   "営業時間",
+   "村の路地は基本的に常時開放。飲食店や渡し船は個別の営業時間があります。",
+   "入場料",
+   "村の観光は無料。渡し船や飲食は別料金。",
+   "交通案内",
+   "束草観光水産市場付近からケッペ渡し船、または青湖洞方面のバスを利用。",
+   "所要時間の目安",
+   "約1～2時間",
+   "住民が暮らす地域ですので、静かに観光してください。"
+  ],
+  zh:[
+   "游览指南",
+   "景点介绍",
+   "朝鲜战争时期避难居民定居的村庄，以历史文化及阿爸血肠等特色美食闻名。",
+   "开放时间",
+   "村庄公共街巷通常全天开放。餐厅及渡船有各自的营业时间。",
+   "门票",
+   "村庄免费参观。渡船及餐饮费用另计。",
+   "交通指南",
+   "从束草观光水产市场附近乘坐渡船，或乘坐前往青湖洞的公交车。",
+   "预计游览时间",
+   "约1-2小时",
+   "这里是居民生活区，请保持安静。"
+  ]
+ },
  
  "오동도":{
   ko:[
