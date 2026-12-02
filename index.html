@@ -4769,30 +4769,41 @@ function searchAttractionNearby(keyword){
  );
 }
 
+
 function toggleAttractionFavorite(){
- const key=activeAttractionCity+":"+
- activeAttractionPlace;
+  const key = activeAttractionCity + ":" +
+    activeAttractionPlace;
 
- if(savedVeloaAttractions.includes(key)){
- savedVeloaAttractions=
- savedVeloaAttractions.filter(v=>v!==key);
- }else{
- savedVeloaAttractions.push(key);
- }
+  const updated = savedVeloaAttractions.includes(key)
+    ? savedVeloaAttractions.filter(v => v !== key)
+    : [...savedVeloaAttractions, key];
 
- try{
- localStorage.setItem(
- "veloaAttractions",
- JSON.stringify(savedVeloaAttractions)
- );
- }catch(error){
- alert("Storage unavailable");
- }
+  const messages = {
+    en: "Unable to save this attraction.",
+    ko: "관광지 즐겨찾기를 저장할 수 없습니다.",
+    ja: "観光地を保存できません。",
+    zh: "无法保存此景点。"
+  };
 
- showAttractionDetail(
- activeAttractionCity,
- activeAttractionPlace
- );
+  try {
+    localStorage.setItem(
+      "veloaAttractions",
+      JSON.stringify(updated)
+    );
+
+    savedVeloaAttractions = updated;
+
+  } catch(error) {
+    alert(messages[currentLanguage()] || messages.en);
+    return;
+  }
+
+  showAttractionDetail(
+    activeAttractionCity,
+    activeAttractionPlace
+  );
+
+  render();
 }
 
 function showAttractionDetail(cityIndex,placeIndex){
