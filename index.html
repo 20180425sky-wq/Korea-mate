@@ -7936,82 +7936,293 @@ function showPhrases(){
  });
 }
 
+
 function showExpenses(){
  openPanel(w()[7]);
 
- let expenses=read("veloaExpenses");
+ const language=document.getElementById("lang").value;
 
- const name=document.createElement("input");
- name.placeholder=w()[9];
+ const labels={
+ ko:[
+ "전체 여행 예산","총 지출","남은 예산",
+ "교통비","숙박비","식비","쇼핑비","관광비","기타",
+ "예산 저장","예산 사용률","예산 초과",
+ "예산을 설정하세요","지출 항목","금액 (원)",
+ "지출 추가","삭제","저장하지 못했습니다."
+ ],
+ en:[
+ "Total Budget","Total Expenses","Remaining Budget",
+ "Transport","Accommodation","Food","Shopping","Sightseeing","Other",
+ "Save Budget","Budget Used","Over Budget",
+ "Set your budget","Description","Amount (KRW)",
+ "Add Expense","Delete","Unable to save."
+ ],
+ ja:[
+ "旅行予算","合計支出","残り予算",
+ "交通費","宿泊費","食費","買い物","観光費","その他",
+ "予算を保存","予算使用率","予算超過",
+ "予算を設定してください","支出項目","金額（ウォン）",
+ "支出を追加","削除","保存できませんでした。"
+ ],
+ zh:[
+ "旅行总预算","总支出","剩余预算",
+ "交通费","住宿费","餐饮费","购物费","观光费","其他",
+ "保存预算","预算使用率","超出预算",
+ "请设置预算","支出项目","金额（韩元）",
+ "添加支出","删除","保存失败。"
+ ]
+ };
+
+ const t=labels[language]||labels.en;
+
+ let expenses=read("veloaExpenses");
+ let budget=0;
+
+ if(!Array.isArray(expenses))expenses=[];
+
+ try{
+  budget=Number(
+   localStorage.getItem("veloaBudget")||0
+  );
+
+  if(!Number.isSafeInteger(budget)||budget<0){
+   budget=0;
+  }
+ }catch(e){}
+
+ function element(tag,text){
+  const el=document.createElement(tag);
+
+  if(text!==undefined)el.textContent=text;
+
+  return el;
+ }
+
+ function money(value){
+  return "₩"+value.toLocaleString();
+ }
+
+ const summary=element("div");
+
+ summary.style.cssText=
+ "background:#102747;padding:15px;"+
+ "border:1px solid #b99a59;"+
+ "border-radius:14px;margin:10px 0;";
+
+ const budgetInput=element("input");
+ budgetInput.type="number";
+ budgetInput.min="0";
+ budgetInput.step="1";
+ budgetInput.placeholder=t[0];
+ budgetInput.value=budget||"";
+
+ const saveBudget=element("button",t[9]);
+
+ const category=element("select");
+
+ category.style.cssText=
+ "width:100%;padding:12px;"+
+ "margin:8px 0;background:#071b3b;"+
+ "color:#e8c57d;border:1px solid #b99a59;"+
+ "border-radius:10px;";
+
+ for(let i=0;i<6;i++){
+  const option=element("option",t[i+3]);
+  option.value=i;
+  category.appendChild(option);
+ }
+
+ const name=element("input");
+ name.placeholder=t[13];
  name.maxLength=100;
 
- const amount=document.createElement("input");
+ const amount=element("input");
  amount.type="number";
  amount.min="1";
  amount.step="1";
- amount.placeholder=w()[10];
+ amount.placeholder=t[14];
 
- const add=document.createElement("button");
- add.textContent=w()[11];
+ const add=element("button",t[15]);
 
- const total=document.createElement("h2");
- const list=document.createElement("div");
+ const breakdown=element("div");
+ const list=element("div");
 
  function render(){
- list.replaceChildren();
+  summary.replaceChildren();
+  breakdown.replaceChildren();
+  list.replaceChildren();
 
- const sum=expenses.reduce(
- (s,e)=>s+Number(e.amount||0),0
- );
+  const sum=expenses.reduce(
+   (s,e)=>s+Number(e.amount||0),0
+  );
 
- total.textContent=w()[12]+": "+
- sum.toLocaleString()+" KRW";
+  const remaining=budget-sum;
 
- expenses.forEach((item,index)=>{
- const row=document.createElement("div");
- row.className="veloa-phrase";
+  summary.append(
+   element("p",t[0]),
+   element("h2",money(budget)),
+   element("p",t[1]+": "+money(sum)),
+   element("p",t[2])
+  );
 
- const label=document.createElement("p");
- label.textContent=item.name+" · "+
- Number(item.amount).toLocaleString()+" KRW";
+  const balance=element(
+   "h2",budget?money(remaining):t[12]
+  );
 
- const remove=document.createElement("button");
- remove.textContent=w()[13];
+  balance.style.color=
+   budget&&remaining<0?
+   "#ff8585":"#e8c57d";
 
- remove.onclick=()=>{
- const next=expenses.filter((_,i)=>i!==index);
- if(save("veloaExpenses",next)){
- expenses=next;
- render();
+  summary.appendChild(balance);
+
+  if(budget>0){
+
+   const percent=Math.round(sum/budget*100);
+
+   const bar=element("div");
+
+   bar.style.cssText=
+    "height:10px;background:#40516a;"+
+    "border-radius:10px;overflow:hidden;";
+
+   const fill=element("div");
+
+   fill.style.cssText=
+    "height:100%;width:"+
+    Math.min(100,Math.max(0,percent))+
+    "%;background:"+
+    (percent>100?"#ff8585":"#d8b56e")+";";
+
+   bar.appendChild(fill);
+   summary.appendChild(bar);
+
+   summary.appendChild(
+    element("p",t[10]+": "+percent+"%")
+   );
+
+   if(remaining<0){
+    summary.appendChild(
+     element("p",t[11])
+    );
+   }
+  }
+
+  const totals=[0,0,0,0,0,0];
+
+  expenses.forEach(item=>{
+   const index=Number(item.category);
+
+   const valid=
+    Number.isInteger(index)&&
+    index>=0&&index<6?index:5;
+
+   totals[valid]+=Number(item.amount||0);
+  });
+
+  totals.forEach((value,index)=>{
+
+   const row=element("div");
+
+   row.style.cssText=
+    "display:flex;justify-content:space-between;"+
+    "gap:10px;padding:12px 4px;"+
+    "border-bottom:1px solid #40516a;"+
+    "color:#e8c57d;";
+
+   row.append(
+    element("span",t[index+3]),
+    element("strong",money(value))
+   );
+
+   breakdown.appendChild(row);
+  });
+
+  expenses.forEach((item,index)=>{
+
+   const row=element("div");
+   row.className="veloa-phrase";
+
+   const c=Number(item.category);
+
+   const valid=
+    Number.isInteger(c)&&c>=0&&c<6?c:5;
+
+   const label=element(
+    "p",
+    t[valid+3]+" · "+item.name+
+    " · "+money(Number(item.amount))
+   );
+
+   const remove=element("button",t[16]);
+
+   remove.onclick=()=>{
+    const next=expenses.filter(
+     (_,i)=>i!==index
+    );
+
+    if(save("veloaExpenses",next)){
+     expenses=next;
+     render();
+    }
+   };
+
+   row.append(label,remove);
+   list.appendChild(row);
+  });
  }
+
+ saveBudget.onclick=()=>{
+
+  const value=Number(budgetInput.value);
+
+  if(!Number.isSafeInteger(value)||value<0)return;
+
+  try{
+   localStorage.setItem(
+    "veloaBudget",String(value)
+   );
+
+   budget=value;
+   render();
+  }catch(e){
+   alert(t[17]);
+  }
  };
-
- row.append(label,remove);
- list.appendChild(row);
- });
- }
 
  add.onclick=()=>{
- const value=Number(amount.value);
 
- if(!name.value.trim()||
- !Number.isSafeInteger(value)||
- value<=0)return;
+  const value=Number(amount.value);
 
- const next=[...expenses,{
- name:name.value.trim(),
- amount:value
- }];
+  if(!name.value.trim()||
+   !Number.isSafeInteger(value)||
+   value<=0)return;
 
- if(save("veloaExpenses",next)){
- expenses=next;
- name.value="";
- amount.value="";
- render();
- }
+  const next=[...expenses,{
+   name:name.value.trim(),
+   amount:value,
+   category:Number(category.value)
+  }];
+
+  if(save("veloaExpenses",next)){
+   expenses=next;
+   name.value="";
+   amount.value="";
+   render();
+  }
  };
 
- panel.append(name,amount,add,total,list);
+ panel.append(
+  summary,
+  budgetInput,
+  saveBudget,
+  breakdown,
+  category,
+  name,
+  amount,
+  add,
+  list
+ );
+
  render();
 }
 
