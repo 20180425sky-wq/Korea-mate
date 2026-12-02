@@ -1,12 +1,12 @@
 {
-  "name": "Korea Mate",
-  "short_name": "Korea Mate",
-  "description": "Korea Travel Guide",
+  "name": "KOREAVELOA",
+  "short_name": "KOREAVELOA",
+  "description": "Explore Korea Without Limits",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#123b70",
-  "theme_color": "#123b70",
+  "background_color": "#071b3b",
+  "theme_color": "#071b3b",
   "orientation": "portrait",
   "icons": [
     {
