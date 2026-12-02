@@ -723,7 +723,7 @@ function render(){
   <div class="city-info">
   <h2>${c[0]} ${c[n]}</h2>
   <p>${c[1]} · Korea</p>
-  <button onclick="openMap(${i},'${keywords[category]}')">
+  <button onclick="openDestination(${i},${category})">
   ${names[category]}
   </button>
   <button onclick="openMap(${i},'공중화장실')">
@@ -899,6 +899,237 @@ document.getElementById("lang")
 .addEventListener("change",translateBottomNav);
 
 translateBottomNav();
+</script>
+
+<style>
+#destinationPage {
+  position:fixed;
+  inset:0;
+  z-index:10001;
+  background:#071b3b;
+  color:#fff5df;
+  overflow-y:auto;
+  padding:20px;
+  box-sizing:border-box;
+}
+#destinationPage[hidden] {
+  display:none !important;
+}
+.destination-inner {
+  max-width:850px;
+  margin:auto;
+  padding-bottom:40px;
+}
+.destination-photo {
+  width:100%;
+  height:280px;
+  object-fit:cover;
+  border-radius:20px;
+  border:1px solid #c9a45c;
+}
+.destination-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:20px;
+}
+#destinationPage button {
+  background:#102747;
+  color:#e8c57d;
+  border:1px solid #c9a45c;
+  border-radius:12px;
+  padding:15px 6px;
+  cursor:pointer;
+}
+.destination-place {
+  display:block;
+  width:100%;
+  text-align:left;
+  margin:10px 0;
+}
+</style>
+
+<section id="destinationPage" hidden></section>
+
+<script>
+const destinationData = [
+[
+["Where Tradition Meets Tomorrow.","전통과 미래가 만나는 도시.","伝統と未来が出会う街。","传统与未来交汇的城市。"],
+[
+["Gyeongbokgung Palace","경복궁","景福宮","景福宫"],
+["N Seoul Tower","남산서울타워","Nソウルタワー","首尔塔"],
+["Bukchon Hanok Village","북촌한옥마을","北村韓屋村","北村韩屋村"]
+]
+],
+[
+["Discover Korea Beyond the Capital.","수도 너머 한국의 매력을 발견하세요.","首都の先にある韓国の魅力。","探索首都之外的韩国魅力。"],
+[
+["Suwon Hwaseong","수원화성","水原華城","水原华城"],
+["Korean Folk Village","한국민속촌","韓国民俗村","韩国民俗村"],
+["Namhansanseong","남한산성","南漢山城","南汉山城"]
+]
+],
+[
+["A Gateway to New Adventures.","새로운 여행의 시작.","新しい旅への玄関口。","全新旅程的起点。"],
+[
+["Songdo Central Park","송도센트럴파크","松島セントラルパーク","松岛中央公园"],
+["Chinatown","인천차이나타운","仁川中華街","仁川中华街"],
+["Wolmido","월미도","月尾島","月尾岛"]
+]
+],
+[
+["A City Full of Culture and Charm.","문화와 매력이 가득한 도시.","文化と魅力あふれる街。","充满文化与魅力的城市。"],
+[
+["Seomun Market","서문시장","西門市場","西门市场"],
+["Apsan Observatory","앞산전망대","前山展望台","前山观景台"],
+["Donghwasa Temple","동화사","桐華寺","桐华寺"]
+]
+],
+[
+["Where the Ocean Meets the City.","바다와 도시가 만나는 곳.","海と街が出会う場所。","海洋与城市交汇之处。"],
+[
+["Haeundae Beach","해운대해수욕장","海雲台ビーチ","海云台海水浴场"],
+["Gamcheon Culture Village","감천문화마을","甘川文化村","甘川文化村"],
+["Gwangalli Beach","광안리해수욕장","広安里ビーチ","广安里海水浴场"]
+]
+],
+[
+["Discover the Beauty of the Southern Sea.","남해의 아름다움을 만나보세요.","南の海の美しさを発見。","发现南海之美。"],
+[
+["Odongdo Island","오동도","梧桐島","梧桐岛"],
+["Yeosu Cable Car","여수해상케이블카","麗水海上ケーブルカー","丽水海上缆车"],
+["Hyangiram","향일암","向日庵","向日庵"]
+]
+],
+[
+["Between Mountains and the Sea.","산과 바다 사이의 특별한 여행.","山と海の間の特別な旅。","山海之间的特别旅程。"],
+[
+["Seoraksan National Park","설악산국립공원","雪岳山国立公園","雪岳山国家公园"],
+["Sokcho Beach","속초해수욕장","束草ビーチ","束草海水浴场"],
+["Abai Village","아바이마을","アバイ村","阿爸村"]
+]
+],
+[
+["A Sunrise You Will Never Forget.","잊지 못할 일출의 순간.","忘れられない日の出。","令人难忘的日出。"],
+[
+["Jeongdongjin Beach","정동진해변","正東津ビーチ","正东津海滩"],
+["Hourglass Park","모래시계공원","砂時計公園","沙漏公园"],
+["Jeongdongjin Station","정동진역","正東津駅","正东津站"]
+]
+],
+[
+["An Island Beyond Imagination.","상상 그 이상의 섬.","想像を超える島。","超越想象的岛屿。"],
+[
+["Seongsan Ilchulbong","성산일출봉","城山日出峰","城山日出峰"],
+["Hallasan Mountain","한라산","漢拏山","汉拿山"],
+["Hyeopjae Beach","협재해수욕장","挟才ビーチ","挟才海水浴场"]
+]
+]
+];
+
+const destinationLabels = {
+en:["Back","Top Attractions","Food","Hotels","Transport","Photo Spots","Map","Save"],
+ko:["돌아가기","추천 관광명소","맛집","숙박","교통","사진 명소","지도","저장"],
+ja:["戻る","おすすめ観光地","グルメ","宿泊","交通","撮影スポット","地図","保存"],
+zh:["返回","推荐景点","美食","住宿","交通","拍照景点","地图","收藏"]
+};
+
+let previousBodyOverflow = "";
+
+function closeDestination(){
+  document.getElementById("destinationPage").hidden = true;
+  document.body.style.overflow = previousBodyOverflow;
+}
+
+function destinationMap(cityIndex,placeIndex){
+  const name = destinationData[cityIndex][1][placeIndex][1];
+  openMap(cityIndex,name);
+}
+
+function favoriteDestination(index){
+  saveFavorite(index);
+  showDestination(index);
+}
+
+function openDestination(index,category){
+  const keys = {1:"맛집",2:"숙박",3:"체험"};
+  if(category!==0){
+    openMap(index,keys[category] || "관광명소");
+    return;
+  }
+  showDestination(index);
+}
+
+function showDestination(index){
+  const lang = currentLanguage();
+  const n = {en:0,ko:1,ja:2,zh:3}[lang] || 0;
+  const labels = destinationLabels[lang] || destinationLabels.en;
+  const city = cities[index];
+  const data = destinationData[index];
+  const page = document.getElementById("destinationPage");
+
+  if(page.hidden){
+    previousBodyOverflow = document.body.style.overflow;
+  }
+
+  page.innerHTML = `
+  <div class="destination-inner">
+
+  <button onclick="closeDestination()">
+  ← ${labels[0]}
+  </button>
+
+  <div style="margin-top:20px;">
+  <img class="destination-photo" src="./${city[5]}" alt="${city[n+1]}">
+  </div>
+
+  <h1 style="color:#e8c57d;font-family:Georgia,serif;">
+  ${city[n+1]}
+  </h1>
+
+  <p style="font-size:18px;color:#fff5df;">
+  ${data[0][n]}
+  </p>
+
+  <hr style="border:0;border-top:1px solid #c9a45c;">
+
+  <h2 style="color:#e8c57d;">
+  ${labels[1]}
+  </h2>
+
+  ${data[1].map((place,p)=>`
+  <button class="destination-place"
+  onclick="destinationMap(${index},${p})">
+  📍 ${place[n]}　›
+  </button>`).join("")}
+
+  <div class="destination-grid">
+
+  <button onclick="openMap(${index},'맛집')">
+  🍴<br>${labels[2]}</button>
+
+  <button onclick="openMap(${index},'호텔')">
+  🏨<br>${labels[3]}</button>
+
+  <button onclick="openMap(${index},'대중교통')">
+  🚆<br>${labels[4]}</button>
+
+  <button onclick="openMap(${index},'사진명소')">
+  📷<br>${labels[5]}</button>
+
+  <button onclick="openMap(${index},'관광지도')">
+  📍<br>${labels[6]}</button>
+
+  <button onclick="favoriteDestination(${index})">
+  ${favorites.includes(index)?"♥":"♡"}<br>${labels[7]}</button>
+
+  </div>
+  </div>`;
+
+  page.hidden = false;
+  page.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
 </script>
 
 </body>
