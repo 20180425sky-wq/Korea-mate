@@ -6556,7 +6556,44 @@ updateTranslatorLabels();
 updateCount();
 })();
 </script>
-
+<style>
+@media screen and (max-width:600px){
+  #veloaRoutes .route-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  #veloaRoutes .route-card{
+    min-width:0;
+    padding:8px!important;
+    overflow:hidden;
+    border-radius:14px!important;
+    overflow-wrap:anywhere;
+  }
+  #veloaRoutes .route-card img{
+    width:100%!important;
+    height:105px!important;
+    object-fit:cover;
+  }
+  #veloaRoutes .route-card h3{
+    font-size:15px!important;
+    line-height:1.4;
+  }
+  #veloaRoutes .route-card p{
+    font-size:12px!important;
+  }
+  #veloaRoutes .route-day{
+    font-size:12px!important;
+    padding:6px!important;
+    line-height:1.6;
+  }
+  #veloaRoutes button{
+    max-width:100%;
+    font-size:11px!important;
+    padding:9px 4px!important;
+    white-space:normal;
+  }
+}
+</style>
 </body>
 
 </html>
