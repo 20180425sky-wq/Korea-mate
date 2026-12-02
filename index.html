@@ -8554,6 +8554,319 @@ translate();
 })();
 </script>
 
+<style>
+#veloaPlanner{
+ background:#102747;
+ border:1px solid #b99a59;
+ border-radius:16px;
+ padding:15px;
+ margin:12px 0;
+ color:#e8c57d;
+}
+#veloaPlanner select,
+#veloaPlanner button{
+ width:100%;
+ box-sizing:border-box;
+ padding:12px;
+ margin:6px 0;
+ border:1px solid #b99a59;
+ border-radius:10px;
+ background:#071b3b;
+ color:#e8c57d;
+ font-size:14px;
+}
+#veloaPlanner button{
+ cursor:pointer;
+}
+#veloaPlanner .planner-primary{
+ background:#d8b56e;
+ color:#071b3b;
+ font-weight:bold;
+}
+#veloaPlanner label{
+ display:block;
+ margin-top:10px;
+ font-size:13px;
+}
+#veloaPlanner h3{
+ text-align:center;
+ color:#e8c57d;
+}
+#veloaPlannerResult article{
+ background:#071b3b;
+ border-radius:12px;
+ padding:12px;
+ margin-top:10px;
+}
+#veloaPlannerResult p{
+ color:white;
+ font-size:13px;
+ line-height:1.7;
+}
+#veloaPlanner [hidden]{
+ display:none!important;
+}
+</style>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+
+const dashboard=byId("veloaDashboard");
+
+if(!dashboard)return;
+
+const words={
+ko:[
+"맞춤형 여행 플래너",
+"나만의 한국 여행 만들기",
+"여행 지역","여행 기간","여행 스타일",
+"여행 일정 생성","내 여행에 저장",
+"지도에서 보기","일","저장되었습니다.",
+"역사·문화","맛집 탐방","쇼핑",
+"자연·힐링","가족 여행","한류 여행",
+"추천 일정이며 운영시간과 이동 경로는 별도로 확인하세요.",
+"저장하지 못했습니다."
+],
+en:[
+"Smart Trip Planner",
+"Create Your Korea Trip",
+"Region","Duration","Travel Style",
+"Create Itinerary","Save My Trip",
+"View Map","Day","Saved.",
+"History & Culture","Food","Shopping",
+"Nature & Relaxation","Family","K-Culture",
+"Suggested itinerary. Check opening hours and travel routes separately.",
+"Unable to save."
+],
+ja:[
+"旅行プランナー",
+"韓国旅行を計画する",
+"旅行地域","旅行期間","旅行スタイル",
+"旅行日程を作成","旅行を保存",
+"地図を見る","日目","保存しました。",
+"歴史・文化","グルメ","ショッピング",
+"自然・癒し","家族旅行","韓流旅行",
+"おすすめ日程です。営業時間と移動経路をご確認ください。",
+"保存できませんでした。"
+],
+zh:[
+"智能旅行规划",
+"制定韩国旅行计划",
+"旅行地区","旅行时间","旅行风格",
+"生成旅行计划","保存行程",
+"查看地图","天","已保存。",
+"历史文化","美食","购物",
+"自然休闲","家庭旅行","韩流旅行",
+"推荐行程，请另行确认营业时间和交通路线。",
+"保存失败。"
+]
+};
+
+function lang(){
+ return byId("lang").value;
+}
+
+function w(){
+ return words[lang()]||words.en;
+}
+
+function cityIndex(){
+ return {en:1,ko:2,ja:3,zh:4}[lang()]||1;
+}
+
+function placeIndex(){
+ return cityIndex()-1;
+}
+
+const section=document.createElement("section");
+
+section.id="veloaPlanner";
+
+section.innerHTML=`
+<h3>SMART TRIP PLANNER</h3>
+
+<button id="plannerToggle"
+class="planner-primary" type="button"></button>
+
+<div id="plannerForm" hidden>
+
+<label id="plannerCityLabel"></label>
+<select id="plannerCity"></select>
+
+<label id="plannerDaysLabel"></label>
+<select id="plannerDays"></select>
+
+<label id="plannerStyleLabel"></label>
+<select id="plannerStyle"></select>
+
+<button id="plannerCreate"
+class="planner-primary" type="button"></button>
+
+<div id="veloaPlannerResult"></div>
+
+<button id="plannerSave"
+class="planner-primary" type="button" hidden></button>
+
+<p id="plannerNotice"
+style="font-size:12px;line-height:1.6"></p>
+
+</div>
+`;
+
+dashboard.after(section);
+
+let itinerary="";
+
+function addOption(select,value,label){
+ const option=document.createElement("option");
+ option.value=value;
+ option.textContent=label;
+ select.appendChild(option);
+}
+
+function translate(){
+ const t=w();
+
+ byId("plannerToggle").textContent=t[1];
+ byId("plannerCityLabel").textContent=t[2];
+ byId("plannerDaysLabel").textContent=t[3];
+ byId("plannerStyleLabel").textContent=t[4];
+ byId("plannerCreate").textContent=t[5];
+ byId("plannerSave").textContent=t[6];
+ byId("plannerNotice").textContent=t[16];
+
+ const region=byId("plannerCity");
+ const days=byId("plannerDays");
+ const style=byId("plannerStyle");
+
+ const oldRegion=region.value||"0";
+ const oldDays=days.value||"3";
+ const oldStyle=style.value||"0";
+
+ region.innerHTML="";
+ days.innerHTML="";
+ style.innerHTML="";
+
+ cities.forEach((city,index)=>{
+  addOption(region,index,city[cityIndex()]);
+ });
+
+ for(let i=1;i<=7;i++){
+  addOption(days,i,i+" "+t[8]);
+ }
+
+ for(let i=0;i<6;i++){
+  addOption(style,i,t[10+i]);
+ }
+
+ region.value=oldRegion;
+ days.value=oldDays;
+ style.value=oldStyle;
+
+ if(itinerary)createPlan();
+}
+
+function createPlan(){
+ const region=Number(byId("plannerCity").value);
+ const days=Number(byId("plannerDays").value);
+ const style=Number(byId("plannerStyle").value);
+
+ const city=cities[region];
+ const places=destinationData[region][1];
+ const result=byId("veloaPlannerResult");
+ const t=w();
+
+ result.innerHTML="";
+
+ itinerary=city[cityIndex()]+" · "+
+ days+" "+t[8]+" · "+t[10+style]+"\n";
+
+ for(let day=0;day<days;day++){
+
+  const card=document.createElement("article");
+  const title=document.createElement("h4");
+
+  title.textContent=
+   lang()==="en"?
+   t[8]+" "+(day+1):
+   (day+1)+t[8];
+
+  card.appendChild(title);
+
+  itinerary+="\n"+title.textContent+"\n";
+
+  const selected=places.slice(day*2,day*2+2);
+
+  if(!selected.length){
+   const p=document.createElement("p");
+   p.textContent=city[cityIndex()]+" · "+t[10+style];
+   card.appendChild(p);
+
+   itinerary+=p.textContent+"\n";
+  }
+
+  selected.forEach(place=>{
+   const p=document.createElement("p");
+   p.textContent=place[placeIndex()];
+   card.appendChild(p);
+
+   itinerary+=p.textContent+"\n";
+
+   const map=document.createElement("button");
+   map.type="button";
+   map.textContent=t[7];
+
+   map.onclick=()=>{
+    window.open(
+     "https://map.naver.com/p/search/"+
+     encodeURIComponent(city[2]+" "+place[1]),
+     "_blank",
+     "noopener,noreferrer"
+    );
+   };
+
+   card.appendChild(map);
+  });
+
+  result.appendChild(card);
+ }
+
+ byId("plannerSave").hidden=false;
+}
+
+byId("plannerToggle").onclick=()=>{
+ const form=byId("plannerForm");
+ form.hidden=!form.hidden;
+};
+
+byId("plannerCreate").onclick=createPlan;
+
+byId("plannerSave").onclick=()=>{
+ if(!itinerary)return;
+
+ try{
+  const old=localStorage.getItem("veloaTrip")||"";
+
+  if(!old.includes(itinerary)){
+   localStorage.setItem(
+    "veloaTrip",
+    old?old+"\n\n"+itinerary:itinerary
+   );
+  }
+
+  alert(w()[9]);
+ }catch(e){
+  alert(w()[17]);
+ }
+};
+
+byId("lang").addEventListener("change",translate);
+
+translate();
+})();
+</script>
+
 </body>
 
 </html>
