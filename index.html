@@ -8372,7 +8372,7 @@ function coordinates(){
 }
 
 function mapURL(){
- return "https://www.google.com/maps/search/?api=1&query="+
+  return "https://map.naver.com/p/search/"+
  encodeURIComponent(coordinates());
 }
 
@@ -8433,12 +8433,11 @@ function directions(mode){
 
  const origin=start||coordinates();
 
- const url=
- "https://www.google.com/maps/dir/?api=1"+
- "&origin="+encodeURIComponent(origin)+
- "&destination="+encodeURIComponent(destination)+
- "&travelmode="+mode;
-
+  const url=
+ "https://map.naver.com/p/search/"+
+ encodeURIComponent(destination)+
+ (position&&!start?
+ "?c="+position.longitude+","+position.latitude+",15,0,0,0,dh":"");
  window.open(
  url,
  "_blank",
