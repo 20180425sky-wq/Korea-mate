@@ -690,7 +690,29 @@ function selectCategory(index){
       document.getElementById("tripNote").value =
       localStorage.getItem("veloaTrip") || "";
     } catch(e) {}
+const tripInput = document.getElementById("tripNote");
+const tripSaveButton = document.getElementById("saveTrip");
 
+const tripSaveErrors = {
+  en: "Unable to save your travel plan.",
+  ko: "여행 일정을 저장할 수 없습니다.",
+  ja: "旅行計画を保存できません。",
+  zh: "无法保存旅行计划。"
+};
+
+tripInput.addEventListener("input", function(){
+  tripSaveButton.textContent = labels[1];
+});
+
+tripSaveButton.onclick = function(){
+  try {
+    localStorage.setItem("veloaTrip", tripInput.value);
+    this.textContent = "✓ " + labels[1];
+  } catch(e) {
+    this.textContent = labels[1];
+    alert(tripSaveErrors[currentLanguage()] || tripSaveErrors.en);
+  }
+};
         panel.scrollIntoView({behavior:"smooth"});
     return;
   }
