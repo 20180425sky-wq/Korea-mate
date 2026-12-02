@@ -2712,6 +2712,334 @@ render();
 
 </script>
 
+<style>
+#veloaRoutes {
+  max-width:1200px;
+  margin:30px auto;
+  padding:20px 16px;
+}
+
+.route-heading {
+  color:#e8c57d;
+  text-align:center;
+  font-family:Georgia,serif;
+}
+
+.route-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+}
+
+.route-card {
+  background:linear-gradient(145deg,#183658,#071b3b);
+  border:1px solid #b99a60;
+  border-radius:18px;
+  padding:18px;
+  min-width:0;
+}
+
+.route-card img {
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+.route-card h3 {
+  color:#e8c57d;
+}
+
+.route-day {
+  color:#e8c57d;
+  margin-top:18px;
+  font-weight:bold;
+}
+
+.route-stop {
+  display:block;
+  color:#fff5df;
+  padding:12px 5px;
+  text-decoration:none;
+  border-bottom:1px solid #b99a6040;
+}
+
+.route-save {
+  margin-top:18px;
+  background:linear-gradient(135deg,#e8c57d,#b38b42);
+  color:#071b3b;
+  font-weight:bold;
+}
+
+@media(max-width:700px){
+  .route-grid {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+<section id="veloaRoutes"></section>
+
+<script>
+const extraAttractions = [
+[
+["Insadong","인사동","仁寺洞","仁寺洞"],
+["Cheonggyecheon","청계천","清渓川","清溪川"],
+["Dongdaemun Design Plaza","동대문디자인플라자","東大門デザインプラザ","东大门设计广场"]
+],
+[
+["Everland","에버랜드","エバーランド","爱宝乐园"],
+["Garden of Morning Calm","아침고요수목원","アチムゴヨ樹木園","晨静树木园"],
+["Imjingak","임진각","臨津閣","临津阁"]
+],
+[
+["Eurwangni Beach","을왕리해수욕장","乙旺里ビーチ","乙旺里海水浴场"],
+["Sorae Port","소래포구","蘇莱浦口","苏莱浦口"],
+["Incheon Grand Park","인천대공원","仁川大公園","仁川大公园"]
+],
+[
+["Suseong Lake","수성못","寿城池","寿城池"],
+["Kim Gwangseok Street","김광석거리","キムグァンソク通り","金光石街"],
+["E-World","이월드","イーワールド","E世界"]
+],
+[
+["Jagalchi Market","자갈치시장","チャガルチ市場","札嘎其市场"],
+["Haedong Yonggungsa","해동용궁사","海東龍宮寺","海东龙宫寺"],
+["Taejongdae","태종대","太宗台","太宗台"]
+],
+[
+["Dolsan Park","돌산공원","突山公園","突山公园"],
+["Yi Sun-sin Square","이순신광장","李舜臣広場","李舜臣广场"],
+["Aqua Planet Yeosu","아쿠아플라넷 여수","アクアプラネット麗水","丽水海洋馆"]
+],
+[
+["Yeonggeumjeong","영금정","霊琴亭","灵琴亭"],
+["Sokcho Central Market","속초관광수산시장","束草観光水産市場","束草观光水产市场"],
+["Cheongcho Lake","청초호","青草湖","青草湖"]
+],
+[
+["Haslla Art World","하슬라아트월드","ハスラアートワールド","哈斯拉艺术世界"],
+["Deungmyeong Beach","등명해변","登明ビーチ","登明海滩"],
+["Jeongdong Simgok Coastal Trail","정동심곡 바다부채길","正東深谷海岸散策路","正东深谷海岸步道"]
+],
+[
+["Seopjikoji","섭지코지","ソプチコジ","涉地可支"],
+["Hamdeok Beach","함덕해수욕장","咸徳ビーチ","咸德海水浴场"],
+["Cheonjiyeon Falls","천지연폭포","天地淵瀑布","天地渊瀑布"]
+],
+[
+["Gyejoksan","계족산","鶏足山","鸡足山"],
+["National Science Museum","국립중앙과학관","国立中央科学館","国立中央科学馆"],
+["Daecheong Lake","대청호","大清湖","大清湖"]
+],
+[
+["May 18 Memorial Park","5·18기념공원","5・18記念公園","5·18纪念公园"],
+["Chungjang-ro","충장로","忠壮路","忠壮路"],
+["Gwangju Lake Eco Park","광주호호수생태원","光州湖生態公園","光州湖生态园"]
+],
+[
+["Jangsaengpo","장생포","長生浦","长生浦"],
+["Ilsan Beach","일산해수욕장","日山ビーチ","日山海水浴场"],
+["Ulsan Grand Park","울산대공원","蔚山大公園","蔚山大公园"]
+],
+[
+["Sejong Central Park","세종중앙공원","世宗中央公園","世宗中央公园"],
+["Bear Tree Park","베어트리파크","ベアツリーパーク","熊树公园"],
+["Sejong Traditional Market","세종전통시장","世宗伝統市場","世宗传统市场"]
+],
+[
+["Mancheonha Skywalk","만천하스카이워크","マンチョナスカイウォーク","满天下天空步道"],
+["Uirimji Reservoir","의림지","義林池","义林池"],
+["Cheongnamdae","청남대","青南台","青南台"]
+],
+[
+["Gungnamji Pond","궁남지","宮南池","宫南池"],
+["Kkotji Beach","꽃지해수욕장","コッチビーチ","花地海水浴场"],
+["Hyeonchungsa","현충사","顕忠祠","显忠祠"]
+],
+[
+["Maisan","마이산","馬耳山","马耳山"],
+["Seonyudo Island","선유도","仙遊島","仙游岛"],
+["Gyeonggijeon","경기전","慶基殿","庆基殿"]
+],
+[
+["Suncheon Bay Wetland","순천만습지","順天湾湿地","顺天湾湿地"],
+["Mokpo Marine Cable Car","목포해상케이블카","木浦海上ケーブルカー","木浦海上缆车"],
+["Naganeupseong","낙안읍성","楽安邑城","乐安邑城"]
+],
+[
+["Cheomseongdae","첨성대","瞻星台","瞻星台"],
+["Donggung and Wolji","동궁과 월지","東宮と月池","东宫与月池"],
+["Homigot","호미곶","虎尾串","虎尾串"]
+],
+[
+["Oedo Botania","외도 보타니아","外島ボタニア","外岛植物园"],
+["German Village","독일마을","ドイツ村","德国村"],
+["Jinjuseong Fortress","진주성","晋州城","晋州城"]
+],
+[
+["Gyeongpo Beach","경포해변","鏡浦ビーチ","镜浦海滩"],
+["Soyanggang Skywalk","소양강스카이워크","昭陽江スカイウォーク","昭阳江天空步道"],
+["Woljeongsa Temple","월정사","月精寺","月精寺"]
+]
+];
+
+extraAttractions.forEach((places,i)=>{
+  if(destinationData[i]){
+    destinationData[i][1].push(...places);
+  }
+});
+
+const routeWords = {
+en:["RECOMMENDED TRIPS","Discover your perfect Korean journey.","Day","Save to My Trip","Saved","Unable to save"],
+ko:["추천 여행 코스","나에게 맞는 한국 여행을 발견하세요.","일차","나의 여행 일정에 저장","저장 완료","저장할 수 없습니다"],
+ja:["おすすめ旅行コース","韓国の魅力を発見しましょう。","日目","旅行計画に保存","保存完了","保存できません"],
+zh:["推荐旅游路线","探索适合您的韩国之旅。","天","保存到我的旅行计划","保存成功","无法保存"]
+};
+
+const veloaTrips = [
+{
+city:0,
+title:["Seoul Heritage Trip","서울 역사·문화 여행","ソウル歴史文化旅行","首尔历史文化之旅"],
+duration:["Day Trip","당일치기","日帰り","一日游"],
+days:[[0,2,3,1]]
+},
+{
+city:4,
+title:["Busan Ocean Trip","부산 바다 여행","釜山海の旅","釜山海滨之旅"],
+duration:["2 Days / 1 Night","1박 2일","1泊2日","两天一夜"],
+days:[[0,2],[1,3]]
+},
+{
+city:8,
+title:["Jeju Island Escape","제주 힐링 여행","済州癒しの旅","济州休闲之旅"],
+duration:["3 Days / 2 Nights","2박 3일","2泊3日","三天两夜"],
+days:[[0,3],[4],[2,5]]
+}
+];
+
+function renderVeloaRoutes(){
+
+  const lang = currentLanguage();
+
+  const n = {en:0,ko:1,ja:2,zh:3}[lang] || 0;
+
+  const t = routeWords[lang] || routeWords.en;
+
+  document.getElementById("veloaRoutes").innerHTML = `
+
+  <h2 class="route-heading">${t[0]}</h2>
+
+  <p style="text-align:center;color:#e8c57d;">
+    ${t[1]}
+  </p>
+
+  <div class="route-grid">
+
+  ${veloaTrips.map((trip,i)=>`
+
+    <article class="route-card">
+
+      <img src="${cities[trip.city][5]}"
+      alt="${trip.title[n]}" loading="lazy">
+
+      <h3>${trip.title[n]}</h3>
+
+      <p style="color:#fff5df;">
+        ${trip.duration[n]}
+      </p>
+
+      ${trip.days.map((day,d)=>`
+
+        <div class="route-day">
+          ${lang==="en"?t[2]+" "+(d+1):(d+1)+" "+t[2]}
+        </div>
+
+        ${day.map(p=>`
+
+          <a class="route-stop"
+          href="https://map.naver.com/p/search/${encodeURIComponent(destinationData[trip.city][1][p][1])}"
+          target="_blank" rel="noopener noreferrer">
+
+          📍 ${destinationData[trip.city][1][p][n]}
+
+          </a>
+
+        `).join("")}
+
+      `).join("")}
+
+      <button class="route-save"
+      onclick="saveVeloaRoute(${i},this)">
+
+      ${t[3]}
+
+      </button>
+
+    </article>
+
+  `).join("")}
+
+  </div>`;
+}
+
+function saveVeloaRoute(index,button){
+
+  const lang = currentLanguage();
+
+  const n = {en:0,ko:1,ja:2,zh:3}[lang] || 0;
+
+  const t = routeWords[lang] || routeWords.en;
+
+  const trip = veloaTrips[index];
+
+  const note =
+    trip.title[n]+"\n"+
+    trip.duration[n]+"\n\n"+
+    trip.days.map((day,d)=>
+      (lang==="en"?t[2]+" "+(d+1):(d+1)+" "+t[2])+"\n"+
+      day.map(p=>
+        destinationData[trip.city][1][p][n]
+      ).join("\n")
+    ).join("\n\n");
+
+  try{
+
+    const old =
+      localStorage.getItem("veloaTrip") || "";
+
+    if(!old.includes(note)){
+      localStorage.setItem(
+        "veloaTrip",
+        old ? old+"\n\n"+note : note
+      );
+    }
+
+    button.textContent = "✓ "+t[4];
+
+  }catch(e){
+    button.textContent = t[5];
+  }
+}
+
+const routeSection =
+  document.getElementById("veloaRoutes");
+
+const smartTravelSection =
+  document.getElementById("smartTravel");
+
+if(smartTravelSection){
+  smartTravelSection.before(routeSection);
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderVeloaRoutes);
+
+renderVeloaRoutes();
+render();
+
+</script>
+
 </body>
 
 </html>
