@@ -1098,7 +1098,7 @@ function showDestination(index){
 
   ${data[1].map((place,p)=>`
   <button class="destination-place"
-  onclick="destinationMap(${index},${p})">
+  onclick="showAttractionDetail(${index},${p})">
   📍 ${place[n]}　›
   </button>`).join("")}
 
@@ -4564,6 +4564,329 @@ document.getElementById("lang")
 
 renderVeloaWeather();
 loadVeloaWeather();
+
+</script>
+
+<style>
+#attractionDetailPage{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ overflow-y:auto;
+ background:#071b3b;
+ color:#e8c57d;
+ padding:20px 16px 40px;
+}
+#attractionDetailPage[hidden]{
+ display:none!important;
+}
+.attraction-detail-inner{
+ max-width:850px;
+ margin:auto;
+}
+.attraction-detail-inner h1{
+ color:#e8c57d;
+ font-family:Georgia,serif;
+ font-size:30px;
+}
+.attraction-detail-inner button{
+ background:#e8c57d;
+ color:#071b3b;
+ border:0;
+ border-radius:12px;
+ padding:13px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.attraction-detail-photo{
+ width:100%;
+ height:240px;
+ object-fit:cover;
+ border-radius:18px;
+ border:1px solid #b99a60;
+}
+.attraction-detail-row{
+ display:block;
+ width:100%;
+ box-sizing:border-box;
+ background:#142e50!important;
+ color:#e8c57d!important;
+ border:1px solid #8d754c!important;
+ margin:10px 0;
+ padding:17px!important;
+ text-align:left;
+ text-decoration:none;
+ border-radius:12px;
+}
+.attraction-detail-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin-top:20px;
+}
+.attraction-detail-grid button{
+ min-height:90px;
+ background:#142e50;
+ color:#e8c57d;
+ border:1px solid #b99a60;
+}
+.attraction-detail-note{
+ font-size:12px;
+ line-height:1.7;
+ color:#d5c6a6;
+}
+</style>
+
+<section id="attractionDetailPage" hidden></section>
+
+<script>
+const attractionDetailWords={
+ en:[
+ "Back","Regional photo","About this attraction",
+ "Opening hours & holidays","Admission fees",
+ "Recommended visit duration","View photos",
+ "Nearby restaurants","Nearby hotels",
+ "Transport","Map","Official information search",
+ "Save attraction","Saved attraction",
+ "Confirm current information with the operator.",
+ "Remove favorite"
+ ],
+ ko:[
+ "뒤로가기","지역 대표 사진","관광지 소개",
+ "운영시간 및 휴무일","입장료 확인",
+ "추천 관람 시간","관광지 사진 보기",
+ "주변 맛집","주변 숙소",
+ "교통정보","지도 보기","공식 정보 검색",
+ "관광지 저장","저장된 관광지",
+ "정확한 최신 정보는 관광지 운영기관에서 확인하세요.",
+ "즐겨찾기 해제"
+ ],
+ ja:[
+ "戻る","地域の代表写真","観光地紹介",
+ "営業時間・休館日","入場料金",
+ "おすすめ滞在時間","写真を見る",
+ "周辺の飲食店","周辺のホテル",
+ "交通情報","地図","公式情報検索",
+ "お気に入り登録","登録済み",
+ "最新情報は施設の公式案内をご確認ください。",
+ "お気に入り解除"
+ ],
+ zh:[
+ "返回","地区代表照片","景点介绍",
+ "开放时间及休息日","门票价格",
+ "推荐游览时间","查看照片",
+ "附近美食","附近酒店",
+ "交通信息","地图","搜索官方信息",
+ "收藏景点","已收藏",
+ "最新信息请以景点官方公告为准。",
+ "取消收藏"
+ ]
+};
+
+let activeAttractionCity=0;
+let activeAttractionPlace=0;
+
+let savedVeloaAttractions=[];
+
+try{
+ savedVeloaAttractions=JSON.parse(
+ localStorage.getItem("veloaAttractions")||"[]"
+ );
+ if(!Array.isArray(savedVeloaAttractions)){
+ savedVeloaAttractions=[];
+ }
+}catch(error){
+ savedVeloaAttractions=[];
+}
+
+function closeAttractionDetail(){
+ document.getElementById("attractionDetailPage")
+ .hidden=true;
+}
+
+function searchAttractionInfo(keyword){
+ const place=
+ destinationData[activeAttractionCity][1]
+ [activeAttractionPlace][1];
+
+ window.open(
+ "https://www.google.com/search?q="+
+ encodeURIComponent(place+" "+keyword),
+ "_blank","noopener"
+ );
+}
+
+function searchAttractionPhotos(){
+ const place=
+ destinationData[activeAttractionCity][1]
+ [activeAttractionPlace][1];
+
+ window.open(
+ "https://www.google.com/search?tbm=isch&q="+
+ encodeURIComponent(place),
+ "_blank","noopener"
+ );
+}
+
+function searchAttractionNearby(keyword){
+ const place=
+ destinationData[activeAttractionCity][1]
+ [activeAttractionPlace][1];
+
+ window.open(
+ "https://map.naver.com/p/search/"+
+ encodeURIComponent(place+" "+keyword),
+ "_blank","noopener"
+ );
+}
+
+function toggleAttractionFavorite(){
+ const key=activeAttractionCity+":"+
+ activeAttractionPlace;
+
+ if(savedVeloaAttractions.includes(key)){
+ savedVeloaAttractions=
+ savedVeloaAttractions.filter(v=>v!==key);
+ }else{
+ savedVeloaAttractions.push(key);
+ }
+
+ try{
+ localStorage.setItem(
+ "veloaAttractions",
+ JSON.stringify(savedVeloaAttractions)
+ );
+ }catch(error){
+ alert("Storage unavailable");
+ }
+
+ showAttractionDetail(
+ activeAttractionCity,
+ activeAttractionPlace
+ );
+}
+
+function showAttractionDetail(cityIndex,placeIndex){
+ activeAttractionCity=cityIndex;
+ activeAttractionPlace=placeIndex;
+
+ const lang=currentLanguage();
+ const n={en:0,ko:1,ja:2,zh:3}[lang]??0;
+ const w=attractionDetailWords[lang]||
+ attractionDetailWords.en;
+
+ const city=cities[cityIndex];
+ const place=destinationData[cityIndex][1][placeIndex];
+
+ const key=cityIndex+":"+placeIndex;
+ const saved=savedVeloaAttractions.includes(key);
+
+ const page=document.getElementById(
+ "attractionDetailPage"
+ );
+
+ page.innerHTML=`
+ <div class="attraction-detail-inner">
+
+ <button onclick="closeAttractionDetail()">
+ ← ${w[0]}
+ </button>
+
+ <p style="text-align:center;
+ letter-spacing:3px;">
+ KOREAVELOA
+ </p>
+
+ <img class="attraction-detail-photo"
+ src="${city[5]}"
+ alt="${city[n+1]}">
+
+ <p class="attraction-detail-note">
+ ${w[1]} · ${city[n+1]}
+ </p>
+
+ <h1>${place[n]}</h1>
+
+ <p>${place[0]} · ${city[1]}</p>
+
+ <button class="attraction-detail-row"
+ onclick="searchAttractionInfo('관광지 소개 공식')">
+ 📖 ${w[2]}　›
+ </button>
+
+ <button class="attraction-detail-row"
+ onclick="searchAttractionInfo('공식 운영시간 휴무일')">
+ 🕒 ${w[3]}　›
+ </button>
+
+ <button class="attraction-detail-row"
+ onclick="searchAttractionInfo('공식 입장료')">
+ 🎫 ${w[4]}　›
+ </button>
+
+ <button class="attraction-detail-row"
+ onclick="searchAttractionInfo('추천 관람 소요시간')">
+ ⏳ ${w[5]}　›
+ </button>
+
+ <button class="attraction-detail-row"
+ onclick="searchAttractionPhotos()">
+ 📷 ${w[6]}　›
+ </button>
+
+ <div class="attraction-detail-grid">
+
+ <button onclick="searchAttractionNearby('맛집')">
+ 🍴<br>${w[7]}
+ </button>
+
+ <button onclick="searchAttractionNearby('호텔')">
+ 🏨<br>${w[8]}
+ </button>
+
+ <button onclick="searchAttractionNearby('대중교통')">
+ 🚆<br>${w[9]}
+ </button>
+
+ <button onclick="destinationMap(${cityIndex},${placeIndex})">
+ 📍<br>${w[10]}
+ </button>
+
+ <button onclick="searchAttractionInfo('공식 홈페이지')">
+ 🌐<br>${w[11]}
+ </button>
+
+ <button onclick="toggleAttractionFavorite()">
+ ${saved?"♥":"♡"}<br>
+ ${saved?w[15]:w[12]}
+ </button>
+
+ </div>
+
+ <p class="attraction-detail-note">
+ ${w[14]}
+ </p>
+
+ </div>
+ `;
+
+ page.hidden=false;
+ page.scrollTop=0;
+}
+
+document.getElementById("lang")
+.addEventListener("change",()=>{
+ const page=document.getElementById(
+ "attractionDetailPage"
+ );
+
+ if(!page.hidden){
+ showAttractionDetail(
+ activeAttractionCity,
+ activeAttractionPlace
+ );
+ }
+});
 
 </script>
 
