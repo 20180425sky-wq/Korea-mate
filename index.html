@@ -296,7 +296,7 @@ const travelSlides = [
 [2,"GYEONGGI","경기도","京畿道","京畿道"],
 [3,"INCHEON","인천","仁川","仁川"],
 [4,"DAEGU","대구","大邱","大邱"],
-[5,"BUSAN","부산","釜山","釜山"],
+["busan.jpg.jpg","BUSAN","부산","釜山","釜山"],
 [7,"YEOSU","여수","麗水","丽水"],
 [8,"SOKCHO","속초","束草","束草"],
 [9,"JEONGDONGJIN","정동진","正東津","正东津"],
@@ -318,7 +318,9 @@ const col = {en:1,ko:2,ja:3,zh:4}[lang] || 1;
 const item = travelSlides[slideIndex];
 const words = slideWords[lang] || slideWords.en;
 
-document.getElementById("tourBanner").src = "./" + item[0] + ".jpg";
+
+document.getElementById("tourBanner").src = "./" + (typeof item[0] === "number" ? item[0] + ".jpg" : item[0]);
+
 document.getElementById("slideHeading").textContent = words[0];
 document.getElementById("slideCity").textContent = item[col];
 document.getElementById("slideStory").textContent = words[1];
