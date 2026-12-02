@@ -6366,6 +6366,197 @@ and (max-height:500px){
 }
 </style>
 
+<style>
+#veloaTranslator{
+  background:#071b3b!important;
+  border:1px solid #c9a45c!important;
+  border-radius:22px!important;
+  padding:16px!important;
+}
+#translateTitle{
+  color:#e8c57d!important;
+  font-size:22px!important;
+  text-align:center;
+}
+#translateInput,#translateOutput{
+  background:#142c4e!important;
+  color:#fff5df!important;
+  border:1px solid #8d7549!important;
+  border-radius:16px!important;
+  min-height:130px;
+  padding:15px!important;
+  font-size:17px!important;
+  box-sizing:border-box;
+  width:100%;
+}
+#translateNow{
+  background:#c9a45c!important;
+  color:#071b3b!important;
+  border-radius:14px!important;
+  width:100%;
+  min-height:48px;
+  font-weight:bold;
+}
+.veloa-new-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin:8px 0 12px;
+}
+.veloa-new-tools button{
+  background:#142c4e;
+  color:#e8c57d;
+  border:1px solid #c9a45c;
+  border-radius:10px;
+  padding:10px;
+  cursor:pointer;
+}
+#veloaCharCount{
+  color:#e8c57d;
+  font-size:12px;
+  margin-left:auto;
+}
+#veloaPapagoLink{
+  display:block;
+  text-align:center;
+  color:#e8c57d;
+  border:1px solid #c9a45c;
+  border-radius:12px;
+  padding:12px;
+  margin:12px 0;
+  text-decoration:none;
+}
+</style>
+
+<script>
+(()=>{
+const input=document.getElementById("translateInput");
+const from=document.getElementById("translateFrom");
+const to=document.getElementById("translateTo");
+const output=document.getElementById("translateOutput");
+const section=document.getElementById("veloaTranslator");
+const status=document.getElementById("translateStatus");
+
+const tools=document.createElement("div");
+tools.className="veloa-new-tools";
+tools.innerHTML=`
+<button id="veloaInputSpeak">🔊</button>
+<button id="veloaClearText">✕</button>
+<span id="veloaCharCount">0 / 150</span>
+`;
+input.after(tools);
+
+const shareTools=document.createElement("div");
+shareTools.className="veloa-new-tools";
+shareTools.innerHTML=`
+<button id="veloaShareText">Share</button>
+`;
+output.after(shareTools);
+
+const fallback=document.createElement("a");
+fallback.id="veloaPapagoLink";
+fallback.href="https://papago.naver.com/";
+fallback.target="_blank";
+fallback.rel="noopener noreferrer";
+section.appendChild(fallback);
+
+const auto=document.createElement("option");
+auto.value="auto";
+from.prepend(auto);
+
+function updateTranslatorLabels(){
+ const lang=document.getElementById("lang").value;
+ const labels={
+ en:["Auto detect","Clear","Share","Open Papago","Listen"],
+ ko:["자동 감지","지우기","공유하기","파파고 열기","음성 듣기"],
+ ja:["自動検出","クリア","共有","Papagoを開く","音声"],
+ zh:["自动检测","清除","分享","打开Papago","朗读"]
+ };
+ const w=labels[lang]||labels.en;
+ auto.textContent=w[0];
+ document.getElementById("veloaClearText").textContent="✕ "+w[1];
+ document.getElementById("veloaShareText").textContent="↗ "+w[2];
+ document.getElementById("veloaInputSpeak").textContent="🔊 "+w[4];
+ fallback.textContent=w[3];
+ document.getElementById("translateTitle").textContent="KOREAVELOA TRANSLATE";
+}
+
+function detectLanguage(text){
+ if(/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(text))return "ko";
+ if(/[ぁ-ゖァ-ヺ]/.test(text))return "ja";
+ if(/[\u4e00-\u9fff]/.test(text))return "zh-CN";
+ return "en";
+}
+
+function updateCount(){
+ document.getElementById("veloaCharCount").textContent=
+ input.value.length+" / 150";
+}
+
+input.addEventListener("input",updateCount);
+
+document.getElementById("veloaClearText").onclick=()=>{
+ input.value="";
+ output.textContent="—";
+ status.textContent="";
+ veloaTranslatedText="";
+ updateCount();
+ input.focus();
+};
+
+document.getElementById("veloaInputSpeak").onclick=()=>{
+ if(!input.value.trim()||!("speechSynthesis" in window))return;
+ const voice=new SpeechSynthesisUtterance(input.value);
+ const lang=from.value==="auto"?detectLanguage(input.value):from.value;
+ voice.lang=({ko:"ko-KR",en:"en-US",ja:"ja-JP","zh-CN":"zh-CN"})[lang];
+ speechSynthesis.cancel();
+ speechSynthesis.speak(voice);
+};
+
+document.getElementById("veloaShareText").onclick=async()=>{
+ if(!veloaTranslatedText)return;
+ try{
+ if(navigator.share){
+ await navigator.share({text:veloaTranslatedText});
+ }else{
+ await copyVeloaTranslation();
+ }
+ }catch(error){}
+};
+
+const oldSwap=swapVeloaLanguages;
+swapVeloaLanguages=function(){
+ if(from.value==="auto"){
+ from.value=detectLanguage(input.value);
+ }
+ oldSwap();
+};
+
+const oldTranslate=runVeloaTranslation;
+let translating=false;
+
+runVeloaTranslation=async function(){
+ if(translating)return;
+ translating=true;
+ const automatic=from.value==="auto";
+ if(automatic)from.value=detectLanguage(input.value);
+ try{
+ await oldTranslate();
+ }finally{
+ if(automatic)from.value="auto";
+ translating=false;
+ }
+};
+
+document.getElementById("lang")
+.addEventListener("change",updateTranslatorLabels);
+
+updateTranslatorLabels();
+updateCount();
+})();
+</script>
+
 </body>
 
 </html>
