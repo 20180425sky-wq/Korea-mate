@@ -7466,6 +7466,256 @@ home();
 })();
 </script>
 
+<style>
+#veloaSwipeHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin:5px 0 15px;
+}
+#veloaSwipeHeader h3{
+ flex:1;
+ text-align:center;
+ color:#e8c57d;
+ margin:0!important;
+ font-size:16px;
+}
+.veloa-swipe-arrow{
+ background:#142c4e;
+ color:#e8c57d;
+ border:1px solid #b99a59;
+ border-radius:10px;
+ width:36px;
+ height:36px;
+ padding:0;
+ font-size:24px;
+ cursor:pointer;
+}
+.veloa-swipe-arrow:disabled{
+ opacity:.3;
+}
+#veloaSwipeTrack{
+ display:flex;
+ overflow-x:auto;
+ scroll-snap-type:x mandatory;
+ scrollbar-width:none;
+ overscroll-behavior-x:contain;
+}
+#veloaSwipeTrack::-webkit-scrollbar{
+ display:none;
+}
+.veloa-swipe-page{
+ flex:0 0 100%;
+ min-width:0;
+ scroll-snap-align:start;
+ scroll-snap-stop:always;
+ box-sizing:border-box;
+ padding:2px;
+}
+#veloaSwipeDots{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:5px;
+ margin:10px 0;
+}
+#veloaSwipeDots button{
+ border:0;
+ background:transparent;
+ width:30px;
+ height:30px;
+ padding:0;
+ display:grid;
+ place-items:center;
+ cursor:pointer;
+}
+#veloaSwipeDots button::after{
+ content:"";
+ width:8px;
+ height:8px;
+ background:#40516a;
+ border-radius:20px;
+}
+#veloaSwipeDots button.active::after{
+ width:22px;
+ background:#e8c57d;
+}
+#veloaSwipeHint{
+ text-align:center;
+ color:#e8c57d;
+ font-size:11px;
+}
+#dashboardTransport{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+}
+@media(max-width:600px){
+ #places:not(.veloa-preview),
+ #veloaRoutes .route-grid{
+ display:grid!important;
+ grid-auto-flow:column;
+ grid-auto-columns:calc((100% - 8px)/2);
+ grid-template-columns:none!important;
+ overflow-x:auto;
+ scroll-snap-type:x mandatory;
+ overscroll-behavior-x:contain;
+ padding-bottom:8px;
+ }
+ #places:not(.veloa-preview)>article,
+ #veloaRoutes .route-card{
+ scroll-snap-align:start;
+ min-width:0;
+ }
+}
+</style>
+
+<script>
+(()=>{
+const byId=id=>document.getElementById(id);
+const dashboard=byId("veloaDashboard");
+const travel=byId("dashboardTravel");
+const tools=byId("dashboardTools");
+
+const words={
+ ko:["한국 여행 탐색","스마트 여행 도구","한국 교통 가이드","좌우로 밀어서 메뉴 이동","이전","다음"],
+ en:["Explore Korea","Smart Travel Tools","Korea Transport","Swipe to explore","Previous","Next"],
+ ja:["韓国旅行","旅行ツール","韓国交通ガイド","左右にスワイプ","前へ","次へ"],
+ zh:["探索韩国","智能旅行工具","韩国交通指南","左右滑动切换菜单","上一页","下一页"]
+};
+
+const header=document.createElement("div");
+header.id="veloaSwipeHeader";
+header.innerHTML=`
+<button class="veloa-swipe-arrow" id="veloaPrev" type="button">‹</button>
+<h3 id="veloaSwipeTitle"></h3>
+<button class="veloa-swipe-arrow" id="veloaNext" type="button">›</button>
+`;
+
+const track=document.createElement("div");
+track.id="veloaSwipeTrack";
+
+const transport=document.createElement("div");
+transport.id="dashboardTransport";
+transport.className="veloa-dashboard-grid";
+
+const pages=[travel,tools,transport];
+
+pages.forEach(grid=>{
+ const page=document.createElement("div");
+ page.className="veloa-swipe-page";
+ page.appendChild(grid);
+ track.appendChild(page);
+});
+
+const dots=document.createElement("div");
+dots.id="veloaSwipeDots";
+
+const hint=document.createElement("p");
+hint.id="veloaSwipeHint";
+
+dashboard.prepend(header,track,dots,hint);
+
+byId("dashboardExplore").style.display="none";
+byId("dashboardToolsTitle").style.display="none";
+
+let currentPage=0;
+
+function languageWords(){
+ return words[byId("lang").value]||words.en;
+}
+
+function updatePage(index){
+ currentPage=Math.max(0,Math.min(2,index));
+ const w=languageWords();
+
+ byId("veloaSwipeTitle").textContent=w[currentPage];
+ byId("veloaSwipeHint").textContent=w[3];
+
+ byId("veloaPrev").disabled=currentPage===0;
+ byId("veloaNext").disabled=currentPage===2;
+
+ byId("veloaPrev").setAttribute("aria-label",w[4]);
+ byId("veloaNext").setAttribute("aria-label",w[5]);
+
+ Array.from(dots.children).forEach((button,i)=>{
+ button.classList.toggle("active",i===currentPage);
+ button.setAttribute("aria-label",w[i]);
+ button.setAttribute("aria-current",i===currentPage?"true":"false");
+ });
+}
+
+function movePage(index){
+ index=Math.max(0,Math.min(2,index));
+ track.scrollTo({
+ left:track.clientWidth*index,
+ behavior:"smooth"
+ });
+ updatePage(index);
+}
+
+for(let i=0;i<3;i++){
+ const dot=document.createElement("button");
+ dot.type="button";
+ dot.onclick=()=>movePage(i);
+ dots.appendChild(dot);
+}
+
+byId("veloaPrev").onclick=()=>{
+ movePage(currentPage-1);
+};
+
+byId("veloaNext").onclick=()=>{
+ movePage(currentPage+1);
+};
+
+track.addEventListener("scroll",()=>{
+ if(!track.clientWidth)return;
+ updatePage(Math.round(track.scrollLeft/track.clientWidth));
+},{passive:true});
+
+function renderTransportPage(){
+ transport.innerHTML="";
+
+ const buttons=byId("transportGrid").querySelectorAll("button");
+
+ buttons.forEach((original,index)=>{
+ const button=original.cloneNode(true);
+ button.type="button";
+
+ button.onclick=()=>{
+ const mainTransportButton=
+ byId("dashboardTools").querySelectorAll("button")[3];
+
+ if(mainTransportButton){
+ mainTransportButton.click();
+ }
+
+ const target=
+ byId("transportGrid").querySelectorAll("button")[index];
+
+ if(target)target.click();
+ };
+
+ transport.appendChild(button);
+ });
+}
+
+byId("lang").addEventListener("change",()=>{
+ renderTransportPage();
+ updatePage(currentPage);
+});
+
+window.addEventListener("resize",()=>{
+ track.scrollLeft=track.clientWidth*currentPage;
+});
+
+renderTransportPage();
+updatePage(0);
+})();
+</script>
+
 </body>
 
 </html>
