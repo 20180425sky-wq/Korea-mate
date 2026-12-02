@@ -155,6 +155,51 @@ setInterval(() => {
 }, 3000);
 </script><main>
 
+<div style="margin:15px 0;text-align:center;">
+<button onclick="findMyLocation()" style="width:100%;padding:20px;background:#123b70;color:#e8cd94;border:1px solid #c8aa70;border-radius:18px;font-size:18px;">
+◎ My Location
+<br>
+내 현재 위치 찾기
+</button>
+<p id="km-location"></p>
+</div>
+
+<script>
+function findMyLocation(){
+  const result = document.getElementById("km-location");
+
+  if(!navigator.geolocation){
+    result.textContent = "GPS를 지원하지 않는 기기입니다.";
+    return;
+  }
+
+  result.textContent = "위치를 확인하고 있습니다...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      result.textContent = "현재 위치 확인 완료";
+
+      const link = document.createElement("a");
+      link.href = "https://map.naver.com/p?c=" + lng + "," + lat + ",15,0,0,0,dh";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "네이버 지도에서 내 위치 보기";
+
+      result.appendChild(document.createElement("br"));
+      result.appendChild(link);
+    },
+    function(){
+      result.textContent = "브라우저의 위치 사용 권한을 허용해주세요.";
+    },
+    {enableHighAccuracy:true,timeout:15000}
+  );
+}
+</script>
+  
+
 <style>
 .km-menu {
   display:grid;
