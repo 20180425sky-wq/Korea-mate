@@ -6910,6 +6910,226 @@ renderTransport();
 })();
 </script>
 
+<style>
+.veloa-gold-icon{
+ width:1.25em;
+ height:1.25em;
+ display:inline-block;
+ vertical-align:-0.23em;
+ color:#e8c57d;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.65;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+ flex-shrink:0;
+}
+.transport-icon .veloa-gold-icon{
+ width:34px;
+ height:34px;
+}
+button .veloa-gold-icon{
+ margin-right:3px;
+}
+#transportGrid button{
+ background:linear-gradient(145deg,#173657,#0b203e);
+ border:1px solid #b99a59;
+}
+</style>
+
+<script>
+(()=>{
+const shapes={
+train:'<rect x="5" y="3" width="14" height="16" rx="4"/><path d="M5 11h14M12 3v8M8 19l-2 3m10-3 2 3"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/>',
+bus:'<rect x="4" y="3" width="16" height="17" rx="3"/><path d="M4 11h16M8 20v2m8-2v2M12 3v8"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/>',
+car:'<path d="m3 11 3-7h12l3 7v8H3zM3 11h18M6 19v2m12-2v2"/><circle cx="7" cy="15" r="1"/><circle cx="17" cy="15" r="1"/>',
+plane:'<path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/>',
+card:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h5"/>',
+map:'<path d="m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
+coins:'<ellipse cx="10" cy="6" rx="7" ry="3"/><path d="M3 6v5c0 4 14 4 14 0V6M3 11v5c0 3 8 4 12 2"/><circle cx="18" cy="17" r="4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+cloud:'<path d="M6 19a4 4 0 0 1-1-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10Z"/>',
+rain:'<path d="M5 15a4 4 0 0 1 0-8 7 7 0 0 1 13 0 4 4 0 0 1 0 8ZM8 18l-2 4m7-4-2 4m7-4-2 4"/>',
+snow:'<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18M7 15h3m4 0h3m-10 3h3"/>',
+building:'<path d="M3 22V8h8v14M11 22V2h10v20M1 22h22M6 12h2m-2 4h2m6-10h4m-4 4h4m-4 4h4m-4 4h4"/>',
+mountain:'<path d="m2 21 8-15 5 9 3-5 4 11zM7 12l3 2 3-2"/>',
+waves:'<path d="M2 6c3-4 7 4 10 0s7 4 10 0M2 12c3-4 7 4 10 0s7 4 10 0M2 18c3-4 7 4 10 0s7 4 10 0"/>',
+tree:'<path d="m12 2-7 9h4l-6 7h18l-6-7h4zM12 18v4"/>',
+temple:'<path d="m2 8 10-6 10 6zM4 11h16M6 11v8m6-8v8m6-8v8M3 19h18v3H3z"/>',
+house:'<path d="m2 11 10-9 10 9M5 9v13h14V9M10 22v-8h4v8"/>',
+food:'<path d="M4 2v7c0 5 8 5 8 0V2M8 2v20M19 2c-4 5-4 10 0 11h2M21 2v20"/>',
+hotel:'<path d="M2 4v18M2 17h20v5M2 13h20v4M7 13V8h12a3 3 0 0 1 3 3v2"/><circle cx="5" cy="10" r="2"/>',
+camera:'<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="4"/>',
+heart:'<path d="M12 21 3 12C-3 5 7-2 12 6c5-8 15-1 9 6Z"/>',
+mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 5 10 8L22 5"/>',
+copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/>',
+sound:'<path d="M3 9h4l6-5v16l-6-5H3zM17 8a6 6 0 0 1 0 8M20 4a11 11 0 0 1 0 16"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 5v7l5 3"/>',
+ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 5v14"/>',
+flower:'<circle cx="12" cy="12" r="3"/><path d="M12 9C3 1 21 1 12 9M15 12c8-9 8 9 0 0M12 15c9 8-9 8 0 0M9 12c-8 9-8-9 0 0"/>',
+drop:'<path d="M12 2S5 11 5 15a7 7 0 0 0 14 0c0-4-7-13-7-13Z"/>',
+wind:'<path d="M2 8h14a3 3 0 1 0-3-3M2 12h18a2 2 0 1 1-2 2M2 17h10a3 3 0 1 1-3 3"/>',
+book:'<path d="M12 5C8 2 4 2 2 4v16c4-2 7-2 10 0 3-2 6-2 10 0V4c-4-2-7-2-10 1Zm0 0v15"/>',
+download:'<path d="M12 2v14m-6-6 6 6 6-6M3 17v5h18v-5"/>',
+share:'<path d="M7 17 20 4M10 4h10v10M4 9v11h11"/>',
+toilet:'<circle cx="8" cy="4" r="2"/><circle cx="17" cy="4" r="2"/><path d="M8 8v14M4 13V8h8v5M17 8l-4 9h8l-4-9m-2 9v5m4-5v5"/>',
+star:'<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/>'
+};
+
+const groups={
+train:"🚇 🚄 🚆",
+bus:"🚌",
+car:"🚕",
+plane:"✈",
+card:"💳",
+map:"🗺",
+pin:"📍",
+globe:"🌐",
+coins:"💱 💰",
+sun:"☀ 🌤 🌅",
+cloud:"☁ 🌫",
+rain:"🌧 ⛈ ☔",
+snow:"❄",
+calendar:"🎉 🎆 🎭 🎎 🏮 🎵",
+building:"🏙",
+mountain:"🏞 ⛰ 🏔",
+waves:"🌊 🚢",
+tree:"🌳 🌴 🌿",
+temple:"🏯 🏛",
+house:"🏡",
+food:"🍴",
+hotel:"🏨",
+camera:"📷",
+heart:"♥ ♡",
+mail:"✉",
+copy:"📋",
+sound:"🔊",
+clock:"🕒 ⏳",
+ticket:"🎫",
+flower:"🌸 🌺 🌼 🪷",
+drop:"💧",
+wind:"💨",
+book:"📖",
+download:"⬇",
+share:"↗",
+toilet:"🚻",
+star:"🎨"
+};
+
+const lookup={};
+
+Object.entries(groups).forEach(([name,list])=>{
+ list.split(" ").forEach(symbol=>{
+ lookup[symbol]=name;
+ });
+});
+
+const pattern=new RegExp(
+ Object.keys(lookup).join("|")+
+ "\uFE0F?",
+ "gu"
+);
+
+function createIcon(name){
+ const svg=document.createElementNS(
+ "http://www.w3.org/2000/svg","svg"
+ );
+ svg.setAttribute("viewBox","0 0 24 24");
+ svg.setAttribute("class","veloa-gold-icon");
+ svg.setAttribute("aria-hidden","true");
+ svg.innerHTML=shapes[name];
+ return svg;
+}
+
+function replaceIcons(root){
+ if(!root)return;
+
+ const walker=document.createTreeWalker(
+ root,NodeFilter.SHOW_TEXT
+ );
+
+ const nodes=[];
+ let node;
+
+ while(node=walker.nextNode()){
+ const parent=node.parentElement;
+
+ if(!parent||parent.closest(
+ "script,style,svg,textarea,input,select,option,[contenteditable],#translateOutput,#tripInput,#veloaFavoriteCollection"
+ ))continue;
+
+ pattern.lastIndex=0;
+
+ if(pattern.test(node.nodeValue)){
+ nodes.push(node);
+ }
+ }
+
+ nodes.forEach(node=>{
+ const value=node.nodeValue;
+ const fragment=document.createDocumentFragment();
+ let last=0;
+
+ pattern.lastIndex=0;
+
+ for(const match of value.matchAll(pattern)){
+ fragment.append(
+ document.createTextNode(
+ value.slice(last,match.index)
+ )
+ );
+
+ const symbol=match[0].replace(/\uFE0F/g,"");
+ const name=lookup[symbol];
+
+ if(name){
+ fragment.append(createIcon(name));
+ }else{
+ fragment.append(document.createTextNode(match[0]));
+ }
+
+ last=match.index+match[0].length;
+ }
+
+ fragment.append(
+ document.createTextNode(value.slice(last))
+ );
+
+ node.replaceWith(fragment);
+ });
+}
+
+replaceIcons(document.body);
+
+let pending=false;
+
+const observer=new MutationObserver(()=>{
+ if(pending)return;
+ pending=true;
+
+ requestAnimationFrame(()=>{
+ observer.disconnect();
+ replaceIcons(document.body);
+ observer.observe(document.body,{
+ childList:true,
+ subtree:true,
+ characterData:true
+ });
+ pending=false;
+ });
+});
+
+observer.observe(document.body,{
+ childList:true,
+ subtree:true,
+ characterData:true
+});
+})();
+</script>
+
 </body>
 
 </html>
