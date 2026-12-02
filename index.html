@@ -719,7 +719,7 @@ function render(){
   document.getElementById("places").innerHTML =
   list.map(({c,i})=>`
   <article>
-  <img src="./${c[5]}" alt="${c[n]}" loading="lazy">
+  <img src="${c[5]}" alt="${c[n]}" loading="lazy">
   <div class="city-info">
   <h2>${c[0]} ${c[n]}</h2>
   <p>${c[1]} · Korea</p>
@@ -1079,7 +1079,7 @@ function showDestination(index){
   </button>
 
   <div style="margin-top:20px;">
-  <img class="destination-photo" src="./${city[5]}" alt="${city[n+1]}">
+  <img class="destination-photo" src="${city[5]}" alt="${city[n+1]}">
   </div>
 
   <h1 style="color:#e8c57d;font-family:Georgia,serif;">
