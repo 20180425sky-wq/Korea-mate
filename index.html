@@ -6594,6 +6594,322 @@ updateCount();
   }
 }
 </style>
+
+<style>
+#veloaTransport{
+ margin:20px 14px;
+ padding:18px;
+ background:#071b3b;
+ color:#fff5df;
+ border:1px solid #c9a45c;
+ border-radius:22px;
+}
+#veloaTransport h2{
+ color:#e8c57d;
+ text-align:center;
+ font-size:24px;
+}
+#transportSubtitle{
+ text-align:center;
+ color:#e8c57d;
+ font-size:13px;
+}
+#transportGrid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:10px;
+ margin:18px 0;
+}
+#transportGrid button{
+ background:linear-gradient(145deg,#173657,#0b203e);
+ color:#e8c57d;
+ border:1px solid #c9a45c;
+ border-radius:15px;
+ min-height:105px;
+ padding:12px 6px;
+ font-size:14px;
+ cursor:pointer;
+}
+.transport-icon{
+ display:block;
+ font-size:30px;
+ margin-bottom:10px;
+}
+#transportInfo,#transportRoute{
+ background:#142c4e;
+ border:1px solid #8d7549;
+ border-radius:15px;
+ padding:15px;
+ margin-top:12px;
+ line-height:1.7;
+}
+#transportInfo h3,#transportRoute h3{
+ color:#e8c57d;
+ margin-top:0;
+}
+#transportInfo a,#transportRoute button{
+ display:block;
+ background:#c9a45c;
+ color:#071b3b;
+ border:0;
+ border-radius:10px;
+ padding:12px;
+ margin-top:10px;
+ text-align:center;
+ text-decoration:none;
+ font-weight:bold;
+}
+#transportRoute input{
+ display:block;
+ width:100%;
+ box-sizing:border-box;
+ background:#071b3b;
+ color:#fff5df;
+ border:1px solid #8d7549;
+ border-radius:10px;
+ padding:12px;
+ margin:10px 0;
+ font-size:16px;
+}
+#transportRoute button{
+ width:100%;
+ cursor:pointer;
+}
+@media(max-width:600px){
+ #transportGrid{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ }
+}
+</style>
+
+<section id="veloaTransport">
+<h2>KOREA TRANSPORT</h2>
+<p id="transportSubtitle"></p>
+<div id="transportGrid"></div>
+<div id="transportInfo" hidden></div>
+
+<div id="transportRoute">
+<h3 id="transportRouteTitle"></h3>
+<input id="transportStart" type="text">
+<input id="transportEnd" type="text">
+<button id="transportSearch"></button>
+<p id="transportMessage"></p>
+</div>
+</section>
+
+<script>
+(()=>{
+const transportIcons=[
+ "🚇","🚌","🚄","✈️",
+ "🚕","💳","🗺️","📍"
+];
+
+const transportLinks=[
+ "https://www.seoulmetro.co.kr/",
+ "https://map.naver.com/",
+ "https://www.letskorail.com/",
+ "https://www.airport.kr/",
+ "https://www.kakaomobility.com/",
+ "https://www.t-money.co.kr/",
+ "https://map.naver.com/",
+ "https://map.naver.com/"
+];
+
+const transportData={
+ko:{
+ subtitle:"편리하고 안전한 한국 여행",
+ names:[
+ "지하철","시내버스","KTX · SRT",
+ "공항 교통","택시","교통카드",
+ "지하철 노선도","목적지 길찾기"
+ ],
+ info:[
+ "교통카드 또는 1회용 승차권을 이용하세요. 노선 번호와 방향을 확인하고 환승 표지판을 따라 이동하세요.",
+ "버스 번호와 목적지를 확인하세요. 승차할 때와 하차할 때 교통카드를 단말기에 태그하세요.",
+ "KTX와 SRT는 주요 도시를 연결하는 고속철도입니다. 출발역, 도착역, 날짜를 확인하고 좌석을 예매하세요.",
+ "인천공항에서는 공항철도, 공항버스, 택시 등을 이용할 수 있습니다. 터미널과 목적지를 확인하세요.",
+ "택시 승차 후 목적지의 한국어 주소를 보여주세요. 결제 가능 수단과 예상 요금을 확인하세요.",
+ "티머니 교통카드는 일부 편의점과 지하철역에서 구매하거나 충전할 수 있습니다. 교통수단별 사용 가능 여부를 확인하세요.",
+ "지역별 지하철 노선과 환승역을 지도에서 확인하세요.",
+ "출발지와 목적지를 확인하고 지도 서비스에서 대중교통 경로를 검색하세요."
+ ],
+ open:"관련 사이트 열기",
+ start:"출발지 입력",
+ end:"목적지 입력",
+ search:"지도에서 검색",
+ error:"출발지와 목적지를 입력하세요."
+},
+en:{
+ subtitle:"Travel Korea with Confidence",
+ names:[
+ "Subway","City Bus","KTX · SRT",
+ "Airport Transfer","Taxi","T-money",
+ "Subway Map","Find My Route"
+ ],
+ info:[
+ "Use a transport card or single-use ticket. Check the line number and direction, and follow transfer signs.",
+ "Check the bus number and destination. Tap your transport card when boarding and exiting.",
+ "KTX and SRT connect major cities. Check your stations and travel date before booking a seat.",
+ "Airport trains, buses and taxis are available at Incheon Airport. Check your terminal and destination.",
+ "Show the driver your destination in Korean. Check payment options and the estimated fare.",
+ "Buy or recharge T-money at participating convenience stores and subway stations. Check where it is accepted.",
+ "Check regional subway lines and transfer stations on the map.",
+ "Enter your departure point and destination, then check public transport directions on the map."
+ ],
+ open:"Open related website",
+ start:"Enter departure point",
+ end:"Enter destination",
+ search:"Search on map",
+ error:"Enter both departure and destination."
+},
+ja:{
+ subtitle:"安心で便利な韓国旅行",
+ names:[
+ "地下鉄","市内バス","KTX · SRT",
+ "空港交通","タクシー","交通カード",
+ "地下鉄路線図","経路検索"
+ ],
+ info:[
+ "交通カードまたは一回用乗車券を利用し、路線番号と方向を確認してください。",
+ "バス番号と行き先を確認し、乗車時と降車時に交通カードをタッチしてください。",
+ "KTXとSRTは主要都市を結ぶ高速鉄道です。駅と日付を確認して予約してください。",
+ "仁川空港から空港鉄道、バス、タクシーなどを利用できます。",
+ "運転手に韓国語の住所を見せ、料金と支払い方法を確認してください。",
+ "対応するコンビニや地下鉄駅でT-moneyを購入・チャージできます。",
+ "地域別の地下鉄路線と乗換駅を地図で確認してください。",
+ "出発地と目的地を入力し、地図で公共交通の経路を検索してください。"
+ ],
+ open:"関連サイトを開く",
+ start:"出発地を入力",
+ end:"目的地を入力",
+ search:"地図で検索",
+ error:"出発地と目的地を入力してください。"
+},
+zh:{
+ subtitle:"安心便捷的韩国旅行",
+ names:[
+ "地铁","市内公交","KTX · SRT",
+ "机场交通","出租车","交通卡",
+ "地铁线路图","路线查询"
+ ],
+ info:[
+ "使用交通卡或单程票，确认线路编号、方向及换乘标志。",
+ "确认公交车编号和目的地，上下车时请刷交通卡。",
+ "KTX和SRT连接主要城市，请确认车站和日期后预订座位。",
+ "仁川机场提供机场铁路、机场巴士和出租车等交通服务。",
+ "向司机出示韩文地址，并确认费用和付款方式。",
+ "可在指定便利店和地铁站购买或充值T-money交通卡。",
+ "在地图上查看各地区地铁线路和换乘车站。",
+ "输入出发地和目的地，在地图上查询公共交通路线。"
+ ],
+ open:"打开相关网站",
+ start:"输入出发地",
+ end:"输入目的地",
+ search:"地图查询",
+ error:"请输入出发地和目的地。"
+}
+};
+
+let selectedTransport=-1;
+
+function currentTransportWords(){
+ const lang=document.getElementById("lang").value;
+ return transportData[lang]||transportData.en;
+}
+
+function showTransport(index){
+ selectedTransport=index;
+ const w=currentTransportWords();
+ const info=document.getElementById("transportInfo");
+
+ info.hidden=false;
+ info.innerHTML=`
+ <h3>${transportIcons[index]} ${w.names[index]}</h3>
+ <p>${w.info[index]}</p>
+ <a href="${transportLinks[index]}"
+ target="_blank"
+ rel="noopener noreferrer">${w.open}</a>
+ `;
+
+ if(index===7){
+ document.getElementById("transportRoute")
+ .scrollIntoView({behavior:"smooth"});
+ }
+}
+
+function renderTransport(){
+ const w=currentTransportWords();
+
+ document.getElementById("transportSubtitle")
+ .textContent=w.subtitle;
+
+ const grid=document.getElementById("transportGrid");
+ grid.innerHTML="";
+
+ w.names.forEach((name,index)=>{
+ const button=document.createElement("button");
+ button.type="button";
+ button.innerHTML=`
+ <span class="transport-icon">${transportIcons[index]}</span>
+ ${name}
+ `;
+ button.onclick=()=>showTransport(index);
+ grid.appendChild(button);
+ });
+
+ document.getElementById("transportRouteTitle")
+ .textContent=w.names[7];
+
+ document.getElementById("transportStart")
+ .placeholder=w.start;
+
+ document.getElementById("transportEnd")
+ .placeholder=w.end;
+
+ document.getElementById("transportSearch")
+ .textContent=w.search;
+
+ document.getElementById("transportMessage")
+ .textContent="";
+
+ if(selectedTransport>=0){
+ showTransport(selectedTransport);
+ }
+}
+
+document.getElementById("transportSearch").onclick=()=>{
+ const start=document.getElementById("transportStart").value.trim();
+ const end=document.getElementById("transportEnd").value.trim();
+
+ if(!start||!end){
+ document.getElementById("transportMessage").textContent=
+ currentTransportWords().error;
+ return;
+ }
+
+ const query=encodeURIComponent(start+" → "+end);
+
+ window.open(
+ "https://map.naver.com/p/search/"+query,
+ "_blank",
+ "noopener,noreferrer"
+ );
+};
+
+const section=document.getElementById("veloaTransport");
+const smart=document.getElementById("smartTravel");
+
+if(smart){
+ smart.after(section);
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderTransport);
+
+renderTransport();
+})();
+</script>
+
 </body>
 
 </html>
