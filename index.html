@@ -5064,6 +5064,450 @@ renderVeloaQuickAccess();
 
 </script>
 
+<style>
+#veloaFavoriteCollection{
+ margin:20px 14px;
+ padding:20px;
+ background:linear-gradient(145deg,#071b3b,#142e50);
+ border:1px solid #c9a45c;
+ border-radius:22px;
+ color:#e8c57d;
+}
+#veloaFavoriteCollection[hidden]{
+ display:none!important;
+}
+#veloaFavoriteCollection h2{
+ color:#e8c57d;
+ text-align:center;
+}
+.favorite-summary{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:18px 0;
+}
+.favorite-count{
+ background:#102747;
+ border:1px solid #8d754c;
+ border-radius:14px;
+ padding:16px;
+ text-align:center;
+}
+.favorite-count strong{
+ display:block;
+ font-size:30px;
+ color:#e8c57d;
+}
+.veloa-favorite-card{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ background:#102747;
+ border:1px solid #8d754c;
+ border-radius:16px;
+ padding:12px;
+ margin:12px 0;
+}
+.veloa-favorite-card img{
+ width:105px;
+ height:110px;
+ object-fit:cover;
+ border-radius:12px;
+}
+.favorite-card-info{
+ flex:1;
+ min-width:0;
+}
+.favorite-card-info h3{
+ color:#e8c57d;
+ margin:4px 0;
+ overflow-wrap:anywhere;
+}
+.favorite-card-info p{
+ color:#d5c6a6;
+ font-size:12px;
+}
+.favorite-card-buttons{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+}
+.favorite-card-buttons button{
+ background:#e8c57d;
+ color:#071b3b;
+ border:0;
+ border-radius:8px;
+ padding:9px;
+ font-size:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#favoriteCollectionStatus{
+ text-align:center;
+ font-size:13px;
+}
+@media(max-width:380px){
+ .veloa-favorite-card img{
+ width:75px;
+ height:100px;
+ }
+}
+</style>
+
+<section id="veloaFavoriteCollection" hidden>
+
+<h2 id="favoriteCollectionTitle">
+My Favorites
+</h2>
+
+<div class="favorite-summary">
+
+<div class="favorite-count">
+<strong id="favoriteRegionCount">0</strong>
+<span id="favoriteRegionLabel"></span>
+</div>
+
+<div class="favorite-count">
+<strong id="favoritePlaceCount">0</strong>
+<span id="favoritePlaceLabel"></span>
+</div>
+
+</div>
+
+<div id="favoriteRegionList"></div>
+
+<div id="favoritePlaceList"></div>
+
+<p id="favoriteCollectionStatus"
+aria-live="polite"></p>
+
+</section>
+
+<script>
+const favoriteCollectionWords={
+ en:[
+ "My Favorites",
+ "Saved Regions",
+ "Saved Attractions",
+ "Details","Map","Add to Trip",
+ "Remove","No saved favorites.",
+ "Added to your trip.",
+ "Already in your trip.",
+ "Unable to save.",
+ "Regional photo"
+ ],
+ ko:[
+ "나의 즐겨찾기",
+ "저장한 여행 지역",
+ "저장한 관광명소",
+ "상세정보","지도","일정 추가",
+ "삭제","저장한 즐겨찾기가 없습니다.",
+ "여행 일정에 추가되었습니다.",
+ "이미 여행 일정에 있습니다.",
+ "저장하지 못했습니다.",
+ "지역 대표 사진"
+ ],
+ ja:[
+ "お気に入り",
+ "保存した地域",
+ "保存した観光地",
+ "詳細","地図","旅行計画に追加",
+ "削除","お気に入りがありません。",
+ "旅行計画に追加しました。",
+ "すでに追加されています。",
+ "保存できません。",
+ "地域の代表写真"
+ ],
+ zh:[
+ "我的收藏",
+ "收藏地区",
+ "收藏景点",
+ "详情","地图","添加行程",
+ "删除","暂无收藏。",
+ "已添加到旅行计划。",
+ "已在旅行计划中。",
+ "无法保存。",
+ "地区代表照片"
+ ]
+};
+
+function getFavoriteCollectionWords(){
+ return favoriteCollectionWords[currentLanguage()]
+ ||favoriteCollectionWords.en;
+}
+
+function removeSavedAttraction(cityIndex,placeIndex){
+
+ const key=cityIndex+":"+placeIndex;
+
+ const updated=savedVeloaAttractions.filter(
+ value=>value!==key
+ );
+
+ try{
+ localStorage.setItem(
+ "veloaAttractions",
+ JSON.stringify(updated)
+ );
+
+ savedVeloaAttractions=updated;
+
+ render();
+
+ }catch(error){
+ document.getElementById(
+ "favoriteCollectionStatus"
+ ).textContent=getFavoriteCollectionWords()[10];
+ }
+}
+
+function addFavoriteToTrip(cityIndex,placeIndex){
+
+ const w=getFavoriteCollectionWords();
+
+ const lang=currentLanguage();
+
+ const n={en:0,ko:1,ja:2,zh:3}[lang]??0;
+
+ const city=cities[cityIndex];
+
+ const name=placeIndex===-1
+ ?city[n+1]
+ :destinationData[cityIndex][1][placeIndex][n];
+
+ const note="📍 "+name+" · "+city[1];
+
+ const status=document.getElementById(
+ "favoriteCollectionStatus"
+ );
+
+ try{
+
+ const previous=localStorage.getItem(
+ "veloaTrip"
+ )||"";
+
+ if(previous.split("\n").includes(note)){
+ status.textContent=w[9];
+ return;
+ }
+
+ localStorage.setItem(
+ "veloaTrip",
+ previous?previous+"\n"+note:note
+ );
+
+ status.textContent=w[8];
+
+ }catch(error){
+ status.textContent=w[10];
+ }
+}
+
+function openFavoriteAttraction(cityIndex,placeIndex){
+
+ showDestination(cityIndex);
+
+ showAttractionDetail(cityIndex,placeIndex);
+}
+
+function renderFavoriteCollection(){
+
+ const section=document.getElementById(
+ "veloaFavoriteCollection"
+ );
+
+ section.hidden=activeCategory!==7;
+
+ if(section.hidden)return;
+
+ const lang=currentLanguage();
+
+ const n={en:0,ko:1,ja:2,zh:3}[lang]??0;
+
+ const w=getFavoriteCollectionWords();
+
+ const query=document.getElementById(
+ "travelSearch"
+ ).value.trim().toLowerCase();
+
+ const regions=[...new Set(favorites)]
+ .filter(i=>cities[i]);
+
+ const attractions=[...new Set(savedVeloaAttractions)]
+ .map(key=>String(key).split(":").map(Number))
+ .filter(([c,p])=>
+ Number.isInteger(c)&&Number.isInteger(p)&&
+ destinationData[c]?.[1]?.[p]
+ );
+
+ document.getElementById(
+ "favoriteCollectionTitle"
+ ).textContent="♥ "+w[0];
+
+ document.getElementById(
+ "favoriteRegionCount"
+ ).textContent=regions.length;
+
+ document.getElementById(
+ "favoritePlaceCount"
+ ).textContent=attractions.length;
+
+ document.getElementById(
+ "favoriteRegionLabel"
+ ).textContent=w[1];
+
+ document.getElementById(
+ "favoritePlaceLabel"
+ ).textContent=w[2];
+
+ const visibleRegions=regions.filter(i=>
+ cities[i].slice(1,5).some(
+ name=>name.toLowerCase().includes(query)
+ )
+ );
+
+ const visibleAttractions=attractions.filter(([c,p])=>
+ destinationData[c][1][p].some(
+ name=>name.toLowerCase().includes(query)
+ )||
+ cities[c].slice(1,5).some(
+ name=>name.toLowerCase().includes(query)
+ )
+ );
+
+ document.getElementById(
+ "favoriteRegionList"
+ ).innerHTML=visibleRegions.map(i=>{
+
+ const city=cities[i];
+
+ return `
+ <article class="veloa-favorite-card">
+
+ <img src="${city[5]}"
+ alt="${city[n+1]}"
+ loading="lazy">
+
+ <div class="favorite-card-info">
+
+ <h3>${city[n+1]}</h3>
+ <p>${city[1]} · Korea</p>
+
+ <div class="favorite-card-buttons">
+
+ <button onclick="showDestination(${i})">
+ ${w[3]}
+ </button>
+
+ <button onclick="openMap(${i},'관광명소')">
+ 📍 ${w[4]}
+ </button>
+
+ <button onclick="addFavoriteToTrip(${i},-1)">
+ ＋ ${w[5]}
+ </button>
+
+ <button onclick="saveFavorite(${i})">
+ ${w[6]}
+ </button>
+
+ </div>
+ </div>
+ </article>
+ `;
+ }).join("");
+
+ document.getElementById(
+ "favoritePlaceList"
+ ).innerHTML=visibleAttractions.map(([c,p])=>{
+
+ const city=cities[c];
+
+ const place=destinationData[c][1][p];
+
+ return `
+ <article class="veloa-favorite-card">
+
+ <img src="${city[5]}"
+ alt="${city[n+1]}"
+ loading="lazy">
+
+ <div class="favorite-card-info">
+
+ <h3>${place[n]}</h3>
+
+ <p>${city[n+1]} · ${w[11]}</p>
+
+ <div class="favorite-card-buttons">
+
+ <button onclick="openFavoriteAttraction(${c},${p})">
+ ${w[3]}
+ </button>
+
+ <button onclick="destinationMap(${c},${p})">
+ 📍 ${w[4]}
+ </button>
+
+ <button onclick="addFavoriteToTrip(${c},${p})">
+ ＋ ${w[5]}
+ </button>
+
+ <button onclick="removeSavedAttraction(${c},${p})">
+ ${w[6]}
+ </button>
+
+ </div>
+ </div>
+ </article>
+ `;
+ }).join("");
+
+ document.getElementById(
+ "favoriteCollectionStatus"
+ ).textContent=
+ visibleRegions.length||visibleAttractions.length
+ ?""
+ :w[7];
+}
+
+const collectionSection=document.getElementById(
+ "veloaFavoriteCollection"
+ );
+
+const originalPlaces=document.getElementById(
+ "places"
+ );
+
+originalPlaces.before(collectionSection);
+
+const renderBeforeFavorites=render;
+
+render=function(){
+
+ renderBeforeFavorites();
+
+ originalPlaces.hidden=activeCategory===7;
+
+ originalPlaces.style.display=
+ activeCategory===7?"none":"";
+
+ renderFavoriteCollection();
+};
+
+const toggleBeforeCollection=toggleAttractionFavorite;
+
+toggleAttractionFavorite=function(){
+
+ toggleBeforeCollection();
+
+ render();
+};
+
+render();
+
+</script>
+
 </body>
 
 </html>
