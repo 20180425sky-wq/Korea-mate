@@ -10286,6 +10286,46 @@ translateMessage();
 
 
 
+<style>
+#places.veloa-preview:not(.veloa-compact-hidden){
+  display:grid !important;
+  grid-auto-flow:column !important;
+  grid-auto-columns:calc((100% - 10px)/2) !important;
+  grid-template-columns:none !important;
+  grid-template-rows:1fr !important;
+  gap:10px !important;
+  overflow-x:auto !important;
+  scroll-snap-type:x mandatory;
+  padding-bottom:10px;
+  -webkit-overflow-scrolling:touch;
+}
+
+#places.veloa-preview:not(.veloa-compact-hidden)>*{
+  display:block !important;
+  min-width:0;
+  scroll-snap-align:start;
+}
+
+#places.veloa-preview::-webkit-scrollbar{
+  height:5px;
+}
+
+#places.veloa-preview::-webkit-scrollbar-thumb{
+  background:#b99b60;
+  border-radius:10px;
+}
+
+#veloaShowAll{
+  display:none !important;
+}
+
+@media(min-width:900px){
+  #places.veloa-preview:not(.veloa-compact-hidden){
+    grid-auto-columns:calc((100% - 20px)/3) !important;
+  }
+}
+</style>
+
 </body>
 </html>
 
