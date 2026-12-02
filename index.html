@@ -10209,6 +10209,79 @@ translateMessage();
 })();
 </script>
 
-</body>
+</body> 
+<script>
+(function(){
+  const lang = document.getElementById("lang");
+  if(!lang) return;
+
+  const labels = {
+    ko:"지도 서비스",
+    en:"Map service",
+    ja:"地図サービス",
+    zh:"地图服务",
+    "zh-TW":"地圖服務",
+    vi:"Dịch vụ bản đồ",
+    th:"บริการแผนที่",
+    fil:"Serbisyo ng mapa",
+    id:"Layanan peta",
+    es:"Servicio de mapas"
+  };
+
+  const box = document.createElement("div");
+  box.style.cssText =
+    "display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;color:#e8c57d;background:#071b3b;border:1px solid #b99b60;border-radius:12px;margin:12px;";
+
+  const label = document.createElement("label");
+  label.htmlFor = "veloaMapProvider";
+
+  const select = document.createElement("select");
+  select.id = "veloaMapProvider";
+  select.style.cssText =
+    "background:#071b3b;color:#e8c57d;padding:8px;border:1px solid #b99b60;border-radius:8px;";
+
+  select.innerHTML =
+    '<option value="auto">AUTO</option>'+
+    '<option value="naver">NAVER MAP</option>'+
+    '<option value="google">GOOGLE MAPS</option>';
+
+  try{
+    select.value =
+      localStorage.getItem("veloaMapProvider") || "auto";
+  }catch(e){}
+
+  if(!select.value) select.value = "auto";
+
+  select.addEventListener("change",function(){
+    try{
+      localStorage.setItem("veloaMapProvider",select.value);
+    }catch(e){}
+  });
+
+  function update(){
+    label.textContent = labels[lang.value] || labels.en;
+  }
+
+  window.veloaPreferredMap = function(){
+    if(select.value !== "auto") return select.value;
+    return ["ko","en","ja","zh"].includes(lang.value)
+      ? "naver" : "google";
+  };
+
+  box.append(label,select);
+
+  const dashboard = document.getElementById("veloaDashboard");
+
+  if(dashboard){
+    dashboard.before(box);
+  }else{
+    document.body.prepend(box);
+  }
+
+  lang.addEventListener("change",update);
+  update();
+})();
+</script>
+
 
 </html>
