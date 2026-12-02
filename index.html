@@ -6339,7 +6339,31 @@ and (max-height:500px){
  }
 
 }
-
+@media screen and (max-width:600px){
+  #places{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  #places article img{
+    height:105px!important;
+    object-fit:cover;
+  }
+  #places .city-info{
+    padding:8px!important;
+  }
+  #places h2{
+    font-size:15px!important;
+    margin:5px 0!important;
+  }
+  #places p{
+    font-size:11px!important;
+  }
+  #places button{
+    font-size:12px!important;
+    padding:9px 4px!important;
+    margin:3px 0!important;
+  }
+}
 </style>
 
 </body>
