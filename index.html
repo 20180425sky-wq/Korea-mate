@@ -256,34 +256,78 @@ function translateBrand() {
 <option value="zh">🇨🇳 中文</option>
 </select>
 </header>
-<div style="position:relative;
-width:100%;height:320px;
-overflow:hidden;border-radius:18px;
-margin:15px auto;max-width:600px;">
-<img id="tourBanner" src="./1.jpg"
-style="width:100%;height:100%;
-object-fit:contain;transition:opacity 0.5s;">
+<div style="max-width:1000px;margin:25px auto;padding:0 15px;">
+
+<h2 id="slideHeading" style="color:#e8c57d;text-align:center;font-family:Georgia,serif;font-size:21px;letter-spacing:2px;">
+DISCOVER BEAUTIFUL KOREA
+</h2>
+
+<div style="position:relative;height:340px;overflow:hidden;border-radius:22px;border:1px solid #c9a45c;box-shadow:0 8px 25px #0005;">
+
+<img id="tourBanner" src="./1.jpg" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.5s;">
+
+<div style="position:absolute;inset:0;background:linear-gradient(transparent 35%,#071b3bee);"></div>
+
+<div style="position:absolute;bottom:35px;left:25px;right:20px;">
+<div id="slideCity" style="font-family:Georgia,serif;font-size:30px;font-weight:bold;color:#f3d38b;">SEOUL</div>
+<div id="slideStory" style="font-size:15px;color:white;margin-top:8px;">Where Tradition Meets Tomorrow.</div>
+</div>
+
+<div id="slideDots" style="position:absolute;bottom:12px;width:100%;text-align:center;color:#e8c57d;font-size:12px;letter-spacing:5px;"></div>
+
+</div>
 </div>
 
 <script>
-const photos = [
-  1,2,3,4,5,7,8,9,10,11,12,13
-].map(n => "./" + n + ".jpg");
+const travelSlides = [
+[1,"SEOUL","서울","ソウル","首尔"],
+[2,"GYEONGGI","경기도","京畿道","京畿道"],
+[3,"INCHEON","인천","仁川","仁川"],
+[4,"DAEGU","대구","大邱","大邱"],
+[5,"BUSAN","부산","釜山","釜山"],
+[7,"YEOSU","여수","麗水","丽水"],
+[8,"SOKCHO","속초","束草","束草"],
+[9,"JEONGDONGJIN","정동진","正東津","正东津"],
+[10,"JEJU ISLAND","제주도","済州島","济州岛"]
+];
 
-const banner = document.getElementById("tourBanner");
-let i = 0;
-banner.src = photos[0];
+const slideWords = {
+en:["DISCOVER BEAUTIFUL KOREA","Discover a New Side of Korea."],
+ko:["아름다운 한국을 발견하세요","한국의 새로운 매력을 만나보세요."],
+ja:["美しい韓国を発見","韓国の新しい魅力を見つけよう。"],
+zh:["发现美丽韩国","探索韩国的全新魅力。"]
+};
 
-setInterval(() => {
-  banner.style.opacity = 0;
-  setTimeout(() => {
-    i = (i + 1) % photos.length;
-    banner.src = photos[i];
-    banner.style.opacity = 1;
-  }, 500);
-}, 3000);
-</script><main>
+let slideIndex = 0;
 
+function updateTravelSlide(){
+const lang = document.getElementById("lang").value;
+const col = {en:1,ko:2,ja:3,zh:4}[lang] || 1;
+const item = travelSlides[slideIndex];
+const words = slideWords[lang] || slideWords.en;
+
+document.getElementById("tourBanner").src = "./" + item[0] + ".jpg";
+document.getElementById("slideHeading").textContent = words[0];
+document.getElementById("slideCity").textContent = item[col];
+document.getElementById("slideStory").textContent = words[1];
+document.getElementById("slideDots").textContent = travelSlides.map((x,n)=>n===slideIndex?"●":"○").join(" ");
+}
+
+document.getElementById("lang").addEventListener("change",updateTravelSlide);
+
+updateTravelSlide();
+
+setInterval(()=>{
+const image = document.getElementById("tourBanner");
+image.style.opacity = 0;
+setTimeout(()=>{
+slideIndex = (slideIndex + 1) % travelSlides.length;
+updateTravelSlide();
+image.style.opacity = 1;
+},500);
+},4000);
+</script>
+<main>
 <div style="margin:15px 0;">
 <button id="installApp" style="width:100%;padding:18px;background:#123b70;color:#e8cd94;border:1px solid #c8aa70;border-radius:18px;font-size:18px;cursor:pointer;">
 ⬇ Install Korea Mate
