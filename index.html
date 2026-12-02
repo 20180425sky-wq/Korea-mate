@@ -2546,6 +2546,172 @@ renderVeloaPartners();
 
 </script>
 
+<script>
+const nationwideDestinations = [
+
+[
+"🏙️","Daejeon","대전","大田","大田",
+[
+["Hanbat Arboretum","한밭수목원","ハンバッ樹木園","韩밭树木园"],
+["Expo Science Park","엑스포과학공원","エキスポ科学公園","世博科学公园"],
+["Yuseong Hot Springs","유성온천","儒城温泉","儒城温泉"]
+]
+],
+
+[
+"🎨","Gwangju","광주","光州","光州",
+[
+["Mudeungsan","무등산","無等山","无等山"],
+["Yangnim History Village","양림동 역사문화마을","楊林洞歴史文化村","杨林洞历史文化村"],
+["Asia Culture Center","국립아시아문화전당","国立アジア文化殿堂","国立亚洲文化殿堂"]
+]
+],
+
+[
+"🌊","Ulsan","울산","蔚山","蔚山",
+[
+["Daewangam Park","대왕암공원","大王岩公園","大王岩公园"],
+["Taehwagang National Garden","태화강 국가정원","太和江国家庭園","太和江国家庭园"],
+["Ganjeolgot","간절곶","艮絶岬","艮绝岬"]
+]
+],
+
+[
+"🌳","Sejong","세종","世宗","世宗",
+[
+["Sejong Lake Park","세종호수공원","世宗湖公園","世宗湖公园"],
+["Sejong National Arboretum","국립세종수목원","国立世宗樹木園","国立世宗树木园"],
+["Geumgang Arboretum","금강수목원","錦江樹木園","锦江树木园"]
+]
+],
+
+[
+"⛰️","Chungcheongbuk-do","충청북도","忠清北道","忠清北道",
+[
+["Dodamsambong Peaks","도담삼봉","嶋潭三峰","岛潭三峰"],
+["Cheongpung Cultural Complex","청풍문화재단지","清風文化財団地","清风文化遗产园"],
+["Beopjusa Temple","법주사","法住寺","法住寺"]
+]
+],
+
+[
+"🏯","Chungcheongnam-do","충청남도","忠清南道","忠清南道",
+[
+["Gongsanseong Fortress","공산성","公山城","公山城"],
+["Independence Hall","독립기념관","独立記念館","独立纪念馆"],
+["Daecheon Beach","대천해수욕장","大川海水浴場","大川海水浴场"]
+]
+],
+
+[
+"🏡","Jeonbuk","전북특별자치도","全北特別自治道","全北特别自治道",
+[
+["Jeonju Hanok Village","전주한옥마을","全州韓屋村","全州韩屋村"],
+["Naejangsan","내장산","内蔵山","内藏山"],
+["Gwanghalluwon Garden","광한루원","広寒楼苑","广寒楼苑"]
+]
+],
+
+[
+"🌿","Jeollanam-do","전라남도","全羅南道","全罗南道",
+[
+["Suncheon Bay National Garden","순천만국가정원","順天湾国家庭園","顺天湾国家庭园"],
+["Juknokwon Bamboo Garden","죽녹원","竹緑苑","竹绿苑"],
+["Boseong Green Tea Fields","보성 녹차밭","宝城緑茶畑","宝城绿茶园"]
+]
+],
+
+[
+"🏛️","Gyeongsangbuk-do","경상북도","慶尚北道","庆尚北道",
+[
+["Bulguksa Temple","불국사","仏国寺","佛国寺"],
+["Seokguram Grotto","석굴암","石窟庵","石窟庵"],
+["Hahoe Folk Village","하회마을","河回村","河回村"]
+]
+],
+
+[
+"🚢","Gyeongsangnam-do","경상남도","慶尚南道","庆尚南道",
+[
+["Dongpirang Village","동피랑마을","東陂浪村","东陂浪村"],
+["Haeinsa Temple","해인사","海印寺","海印寺"],
+["Windy Hill","바람의 언덕","風の丘","风之丘"]
+]
+],
+
+[
+"🏔️","Gangwon","강원특별자치도","江原特別自治道","江原特别自治道",
+[
+["Nami Island","남이섬","南怡島","南怡岛"],
+["Ojukheon","오죽헌","烏竹軒","乌竹轩"],
+["Daegwallyeong Sheep Ranch","대관령 양떼목장","大関嶺羊牧場","大关岭羊牧场"]
+]
+]
+
+];
+
+nationwideDestinations.forEach(region=>{
+
+  const art = `
+  <svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 800 500">
+
+    <rect width="800" height="500" fill="#071b3b"/>
+
+    <rect x="15" y="15" width="770" height="470"
+    rx="20" fill="none" stroke="#c9a45c" stroke-width="3"/>
+
+    <circle cx="400" cy="180" r="80"
+    fill="#183658" stroke="#c9a45c" stroke-width="2"/>
+
+    <text x="400" y="210"
+    font-size="85" text-anchor="middle">
+    ${region[0]}
+    </text>
+
+    <text x="400" y="335"
+    font-size="36" fill="#e8c57d"
+    text-anchor="middle" font-family="Arial">
+    ${region[1]}
+    </text>
+
+    <text x="400" y="405"
+    font-size="20" fill="#e8c57d"
+    text-anchor="middle" font-family="Arial">
+    KOREAVELOA
+    </text>
+
+  </svg>`;
+
+  const photo =
+    "data:image/svg+xml;charset=utf-8,"+
+    encodeURIComponent(art);
+
+  cities.push([
+    region[0],
+    region[1],
+    region[2],
+    region[3],
+    region[4],
+    photo
+  ]);
+
+  destinationData.push([
+    [
+      "Discover the beauty of Korea.",
+      "한국의 아름다운 여행지를 발견하세요.",
+      "韓国の美しい観光地を発見しましょう。",
+      "探索韩国美丽的旅游景点。"
+    ],
+    region[5]
+  ]);
+
+});
+
+render();
+
+</script>
+
 </body>
 
 </html>
