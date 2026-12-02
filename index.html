@@ -2297,6 +2297,255 @@ settingsAction = async function(index){
 
 </script>
 
+<style>
+#veloaPartners {
+  max-width:1200px;
+  margin:25px auto;
+  padding:25px 16px;
+  color:#fff5df;
+}
+
+.partner-heading {
+  text-align:center;
+  color:#e8c57d;
+  font-family:Georgia,serif;
+  font-size:clamp(21px,4vw,32px);
+  letter-spacing:1px;
+}
+
+.partner-subtitle {
+  text-align:center;
+  color:#e8c57d;
+  font-size:13px;
+  margin-bottom:25px;
+}
+
+.partner-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+
+.partner-card {
+  background:linear-gradient(145deg,#183658,#091c39);
+  border:1px solid #b99a60;
+  border-radius:18px;
+  padding:25px 10px;
+  text-align:center;
+  min-width:0;
+}
+
+.partner-card svg {
+  width:46px;
+  height:46px;
+  margin-bottom:12px;
+}
+
+.partner-card h3 {
+  color:#e8c57d;
+  font-size:16px;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+
+.partner-status {
+  color:#d4c39e;
+  font-size:12px;
+  margin-top:12px;
+}
+
+.partner-join {
+  margin-top:22px;
+  padding:28px 18px;
+  border:1px solid #b99a60;
+  border-radius:20px;
+  background:linear-gradient(145deg,#102747,#071b3b);
+  text-align:center;
+}
+
+.partner-join h2 {
+  color:#e8c57d;
+  font-family:Georgia,serif;
+}
+
+.partner-join p {
+  font-size:14px;
+  line-height:1.7;
+}
+
+.partner-join button {
+  background:linear-gradient(135deg,#f1d38e,#b38b42);
+  color:#071b3b;
+  font-weight:bold;
+  padding:16px;
+  max-width:420px;
+  margin-top:15px;
+  border-radius:12px;
+}
+
+@media(max-width:600px){
+  .partner-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .partner-card {
+    padding:20px 8px;
+  }
+
+  .partner-card h3 {
+    font-size:14px;
+  }
+}
+</style>
+
+<section id="veloaPartners"></section>
+
+<script>
+const partnerWords = {
+en:[
+"PREMIUM PARTNERS",
+"Discover More. Experience Better.",
+"Premium Hotels",
+"Fine Dining",
+"Korea Experiences",
+"Shopping & Brands",
+"Coming Soon",
+"Become Our Partner",
+"Grow your business with KOREAVELOA and connect with travelers.",
+"Partnership Inquiry"
+],
+
+ko:[
+"프리미엄 파트너",
+"더 많이 발견하고, 더 특별하게 경험하세요.",
+"프리미엄 숙박",
+"추천 음식점",
+"한국 관광 체험",
+"쇼핑 및 브랜드",
+"제휴 준비 중",
+"코리아벨로아의 파트너가 되세요",
+"코리아벨로아와 함께 국내외 여행객에게 브랜드를 소개하세요.",
+"광고 및 제휴 문의"
+],
+
+ja:[
+"プレミアムパートナー",
+"もっと発見し、特別な体験を。",
+"プレミアムホテル",
+"おすすめグルメ",
+"韓国観光体験",
+"ショッピング",
+"提携準備中",
+"パートナー募集",
+"KOREAVELOAと一緒に旅行者へブランドを紹介しましょう。",
+"広告・提携のお問い合わせ"
+],
+
+zh:[
+"高级合作伙伴",
+"探索更多，体验更好。",
+"高级酒店",
+"推荐美食",
+"韩国旅游体验",
+"购物与品牌",
+"合作筹备中",
+"成为我们的合作伙伴",
+"与KOREAVELOA一起向游客介绍您的品牌。",
+"广告及合作咨询"
+]
+};
+
+const partnerIconPaths = [
+'<path d="M3 18V5M21 18V9M3 14h18M7 14V9h6a4 4 0 0 1 4 4v1M3 18v3M21 18v3"/><circle cx="7" cy="7" r="2"/>',
+'<path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 3-4 7-4 10h4M19 3v18"/>',
+'<path d="M2 8l10-6 10 6H2zM4 21h16M6 10v9M10 10v9M14 10v9M18 10v9"/>',
+'<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>'
+];
+
+function renderVeloaPartners(){
+
+  const lang =
+    document.getElementById("lang").value;
+
+  const t =
+    partnerWords[lang] || partnerWords.en;
+
+  document.getElementById("veloaPartners").innerHTML = `
+
+    <h2 class="partner-heading">
+      KOREAVELOA ${t[0]}
+    </h2>
+
+    <p class="partner-subtitle">
+      ${t[1]}
+    </p>
+
+    <div class="partner-grid">
+
+      ${partnerIconPaths.map((path,i)=>`
+
+        <div class="partner-card">
+
+          <svg viewBox="0 0 24 24"
+          fill="none"
+          stroke="#e8c57d"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+            ${path}
+
+          </svg>
+
+          <h3>${t[i+2]}</h3>
+
+          <div class="partner-status">
+            ${t[6]}
+          </div>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+
+    <div class="partner-join">
+
+      <h2>${t[7]}</h2>
+
+      <p>${t[8]}</p>
+
+      <button onclick="openPartnerInquiry()">
+        ${t[9]}
+      </button>
+
+    </div>
+  `;
+}
+
+function openPartnerInquiry(){
+  openVeloaSettings();
+  settingsAction(4);
+}
+
+const partnerSection =
+  document.getElementById("veloaPartners");
+
+const smartSection =
+  document.getElementById("smartTravel");
+
+if(smartSection){
+  smartSection.after(partnerSection);
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderVeloaPartners);
+
+renderVeloaPartners();
+
+</script>
+
 </body>
 
 </html>
