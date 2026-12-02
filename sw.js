@@ -1,14 +1,129 @@
 
-self.addEventListener("install", event => {
-  self.skipWaiting();
+const CACHE_NAME="koreaveloa-offline-v1";
+
+const BASE_FILES=[
+ "./",
+ "./index.html",
+ "./manifest.json",
+ "./icon-192.png",
+ "./icon-512.png",
+ "./apple-touch-icon.png",
+ "./koreaveloa-logo%20(1).png"
+];
+
+self.addEventListener("install",event=>{
+ event.waitUntil(
+  caches.open(CACHE_NAME)
+  .then(async cache=>{
+
+   await cache.addAll([
+    "./",
+    "./index.html",
+    "./manifest.json"
+   ]);
+
+   await Promise.allSettled(
+    BASE_FILES.slice(3).map(
+     file=>cache.add(file)
+    )
+   );
+
+   await self.skipWaiting();
+  })
+ );
 });
 
-self.addEventListener("activate", event => {
-  event.waitUntil(self.clients.claim());
+self.addEventListener("activate",event=>{
+ event.waitUntil(
+  caches.keys().then(async keys=>{
+
+   await Promise.all(
+    keys.filter(key=>
+     key.startsWith("koreaveloa-offline-")&&
+     key!==CACHE_NAME
+    ).map(key=>caches.delete(key))
+   );
+
+   await self.clients.claim();
+  })
+ );
 });
 
-self.addEventListener("fetch", event => {
-  if (event.request.method === "GET") {
-    event.respondWith(fetch(event.request));
-  }
+self.addEventListener("fetch",event=>{
+
+ const request=event.request;
+
+ if(request.method!=="GET")return;
+
+ const url=new URL(request.url);
+
+ if(url.origin!==self.location.origin)return;
+
+ if(request.mode==="navigate"){
+
+  event.respondWith(
+   (async()=>{
+
+    const cache=await caches.open(CACHE_NAME);
+
+    try{
+
+     const response=await fetch(request);
+
+     if(response.ok){
+      await cache.put(
+       "./index.html",
+       response.clone()
+      );
+     }
+
+     return response;
+
+    }catch(error){
+
+     return await cache.match("./index.html")||
+     await cache.match("./")||
+     new Response("Offline",{
+      status:503
+     });
+    }
+   })()
+  );
+
+  return;
+ }
+
+ const allowed=[
+  "image","style","script","font","manifest"
+ ];
+
+ if(!allowed.includes(request.destination))return;
+
+ event.respondWith(
+  (async()=>{
+
+   const cache=await caches.open(CACHE_NAME);
+
+   try{
+
+    const response=await fetch(request);
+
+    if(response.ok){
+     await cache.put(
+      request,
+      response.clone()
+     );
+    }
+
+    return response;
+
+   }catch(error){
+
+    return await cache.match(request)||
+    new Response("",{
+     status:503
+    });
+   }
+  })()
+ );
 });
