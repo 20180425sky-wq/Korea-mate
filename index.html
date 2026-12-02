@@ -890,8 +890,7 @@ function veloaNavigate(index){
   }
 
   if(index===4){
-    document.getElementById("menuTitle")
-    .scrollIntoView({behavior:"smooth"});
+ openVeloaSettings();
   }
 }
 
@@ -1301,6 +1300,305 @@ document.getElementById("lang")
 .addEventListener("change",renderSmartTravel);
 
 renderSmartTravel();
+</script>
+
+<style>
+#veloaSettings {
+  position:fixed;
+  inset:0;
+  z-index:10002;
+  overflow-y:auto;
+  background:#071b3b;
+  color:#fff5df;
+  padding:20px;
+  box-sizing:border-box;
+}
+#veloaSettings[hidden] {
+  display:none !important;
+}
+.settings-inner {
+  max-width:650px;
+  margin:auto;
+  padding-bottom:40px;
+}
+.settings-logo {
+  display:block;
+  width:110px;
+  border-radius:20px;
+  margin:20px auto;
+}
+.settings-brand {
+  color:#e8c57d;
+  text-align:center;
+  font-family:Georgia,serif;
+  letter-spacing:2px;
+}
+.settings-row {
+  display:flex;
+  align-items:center;
+  width:100%;
+  gap:15px;
+  padding:18px;
+  margin:10px 0;
+  background:#102747;
+  color:#fff5df;
+  border:1px solid #b99a60;
+  border-radius:14px;
+  cursor:pointer;
+  text-align:left;
+  font-size:15px;
+}
+.settings-row span {
+  flex:1;
+}
+.settings-row svg {
+  flex-shrink:0;
+  width:25px;
+  height:25px;
+  margin:0 !important;
+}
+#settingsContent {
+  padding:20px;
+  border:1px solid #b99a60;
+  border-radius:15px;
+  background:#102747;
+  line-height:1.8;
+  margin-top:20px;
+}
+#settingsContent[hidden] {
+  display:none;
+}
+.settings-back {
+  background:#102747;
+  color:#e8c57d;
+  border:1px solid #b99a60;
+  border-radius:10px;
+  padding:12px 18px;
+  cursor:pointer;
+}
+</style>
+
+<section id="veloaSettings" hidden>
+<div class="settings-inner">
+
+<button class="settings-back"
+onclick="closeVeloaSettings()"
+id="settingsBack">← Back</button>
+
+<img class="settings-logo"
+src="./koreaveloa-logo%20(1).png"
+alt="KOREAVELOA">
+
+<h1 class="settings-brand">KOREAVELOA</h1>
+
+<p style="text-align:center;color:#e8c57d;">
+Explore Without Limits
+</p>
+
+<hr style="border:0;border-top:1px solid #b99a60;">
+
+<h2 id="settingsTitle" style="color:#e8c57d;"></h2>
+
+<div id="settingsMenu"></div>
+
+<div id="settingsContent" hidden></div>
+
+<p style="text-align:center;color:#b99a60;margin-top:30px;">
+KOREAVELOA Version 1.0.0
+</p>
+
+</div>
+</section>
+
+<script>
+const settingsWords = {
+en:[
+"Back","Settings","Language","Install App",
+"Share App","Contact Us",
+"Partnership & Investment",
+"Privacy Policy","Terms of Service",
+"About KOREAVELOA"
+],
+ko:[
+"돌아가기","설정","언어 설정","앱 설치",
+"친구에게 공유","고객 문의",
+"제휴 및 투자 문의",
+"개인정보처리방침","이용약관",
+"서비스 소개"
+],
+ja:[
+"戻る","設定","言語設定","アプリのインストール",
+"アプリを共有","お問い合わせ",
+"提携・投資のお問い合わせ",
+"プライバシーポリシー","利用規約",
+"サービス紹介"
+],
+zh:[
+"返回","设置","语言设置","安装应用",
+"分享应用","联系我们",
+"合作与投资",
+"隐私政策","使用条款",
+"服务介绍"
+]
+};
+
+const settingsIcons = [
+goldIcon('<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12H21"/>'),
+goldIcon('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18H14"/>'),
+goldIcon('<circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 11L16 6M8 13L16 18"/>'),
+goldIcon('<path d="M3 4H21V17H10L3 22Z"/>'),
+goldIcon('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3H16V7M3 12H21"/>'),
+goldIcon('<path d="M12 2L21 6V12Q21 19 12 22Q3 19 3 12V6Z"/><path d="M8 12L11 15L16 9"/>'),
+goldIcon('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 7H16M8 12H16M8 17H14"/>'),
+goldIcon('<circle cx="12" cy="12" r="9"/><path d="M12 11V17M12 7V8"/>')
+];
+
+const settingsMessages = {
+en:[
+"Contact service is coming soon.",
+"Partnership and investment contact details are coming soon.",
+"Privacy policy is being prepared. Trip notes and favorites are saved locally on your device. External services have their own policies.",
+"Terms of service are being prepared. Travel information is for reference.",
+"KOREAVELOA is a multilingual travel companion for discovering Korea.",
+"App link copied.",
+"Please copy this address to share the app."
+],
+ko:[
+"고객 문의 서비스는 준비 중입니다.",
+"제휴 및 투자 문의 연락처는 준비 중입니다.",
+"개인정보처리방침은 준비 중입니다. 여행 일정과 즐겨찾기는 기기에 저장되며 외부 서비스에는 별도 정책이 적용됩니다.",
+"이용약관은 준비 중입니다. 여행 정보는 참고용입니다.",
+"코리아벨로아는 한국을 여행하는 사람들을 위한 다국어 여행 플랫폼입니다.",
+"앱 주소가 복사되었습니다.",
+"아래 주소를 복사하여 앱을 공유하세요."
+],
+ja:[
+"お問い合わせサービスは準備中です。",
+"提携・投資のお問い合わせ先は準備中です。",
+"プライバシーポリシーは準備中です。旅行メモとお気に入りは端末に保存されます。外部サービスには別の方針が適用されます。",
+"利用規約は準備中です。旅行情報は参考情報です。",
+"KOREAVELOAは韓国旅行のための多言語旅行サービスです。",
+"アプリのURLをコピーしました。",
+"以下のURLをコピーして共有してください。"
+],
+zh:[
+"客服服务正在准备中。",
+"合作与投资联系方式正在准备中。",
+"隐私政策正在准备中。旅行笔记和收藏保存在设备上。外部服务适用各自的政策。",
+"使用条款正在准备中。旅行信息仅供参考。",
+"KOREAVELOA是面向韩国旅行者的多语言旅游平台。",
+"应用链接已复制。",
+"请复制以下链接分享应用。"
+]
+};
+
+let settingsOverflow = "";
+let settingsActive = -1;
+
+function openVeloaSettings(){
+  const page = document.getElementById("veloaSettings");
+  if(page.hidden){
+    settingsOverflow = document.body.style.overflow;
+  }
+  settingsActive = -1;
+  page.hidden = false;
+  document.body.style.overflow = "hidden";
+  renderVeloaSettings();
+  page.scrollTop = 0;
+}
+
+function closeVeloaSettings(){
+  document.getElementById("veloaSettings").hidden = true;
+  document.body.style.overflow = settingsOverflow;
+  document.querySelectorAll("#veloaBottomNav button")
+  .forEach((btn,i)=>btn.classList.toggle("active",i===0));
+}
+
+function renderVeloaSettings(){
+  const lang = document.getElementById("lang").value;
+  const words = settingsWords[lang] || settingsWords.en;
+
+  document.getElementById("settingsBack").textContent =
+  "← " + words[0];
+
+  document.getElementById("settingsTitle").textContent =
+  words[1];
+
+  document.getElementById("settingsMenu").innerHTML =
+  words.slice(2).map((name,i)=>`
+  <button class="settings-row"
+  onclick="settingsAction(${i})">
+  ${settingsIcons[i]}
+  <span>${name}</span> ›
+  </button>`).join("");
+
+  document.getElementById("settingsContent").hidden = true;
+
+  if(settingsActive===0 || settingsActive>=3){
+    settingsAction(settingsActive);
+  }
+}
+
+function setVeloaLanguage(lang){
+  const select = document.getElementById("lang");
+  select.value = lang;
+  select.dispatchEvent(new Event("change"));
+}
+
+async function settingsAction(index){
+  const lang = document.getElementById("lang").value;
+  const messages = settingsMessages[lang] || settingsMessages.en;
+  const content = document.getElementById("settingsContent");
+
+  settingsActive = index;
+  content.hidden = false;
+
+  if(index===0){
+    content.innerHTML = `
+    <select onchange="setVeloaLanguage(this.value)"
+    style="width:100%;padding:15px;background:#071b3b;color:#e8c57d;border:1px solid #b99a60;border-radius:10px;">
+    <option value="en" ${lang==="en"?"selected":""}>🇺🇸 English</option>
+    <option value="ko" ${lang==="ko"?"selected":""}>🇰🇷 한국어</option>
+    <option value="ja" ${lang==="ja"?"selected":""}>🇯🇵 日本語</option>
+    <option value="zh" ${lang==="zh"?"selected":""}>🇨🇳 中文</option>
+    </select>`;
+    return;
+  }
+
+  if(index===1){
+    closeVeloaSettings();
+    document.getElementById("installApp").click();
+    return;
+  }
+
+  if(index===2){
+    const url = "https://koreamate.pages.dev/";
+    content.textContent = messages[6] + " " + url;
+
+    if(navigator.share){
+      try{
+        await navigator.share({
+          title:"KOREAVELOA",
+          text:"Explore Without Limits",
+          url:url
+        });
+      }catch(e){}
+    }else{
+      try{
+        await navigator.clipboard.writeText(url);
+        content.textContent = messages[5];
+      }catch(e){}
+    }
+    return;
+  }
+
+  content.textContent = messages[index-3];
+}
+
+document.getElementById("lang")
+.addEventListener("change",renderVeloaSettings);
+
+renderVeloaSettings();
 </script>
 
 </body>
