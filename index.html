@@ -3882,11 +3882,7 @@ try {
   clearTimeout(timeout);
 }
 
-   if(!response.ok){
-     throw new Error("Network");
-   }
-
-   const data=await response.json();
+   
 
    if(Number(data.responseStatus)!==200 ||
    !data.responseData?.translatedText){
