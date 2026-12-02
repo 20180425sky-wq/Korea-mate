@@ -167,48 +167,74 @@ setInterval(() => {
 }, 3000);
 </script><main>
 
+
 <div style="margin:15px 0;text-align:center;">
-<button onclick="findMyLocation()" style="width:100%;padding:20px;background:#123b70;color:#e8cd94;border:1px solid #c8aa70;border-radius:18px;font-size:18px;">
-◎ My Location
-<br>
-내 현재 위치 찾기
+<button id="locationBtn" onclick="findMyLocation()" style="width:100%;padding:20px;background:#123b70;color:#e8cd94;border:1px solid #c8aa70;border-radius:18px;font-size:18px;">
+◎ Find My Location
 </button>
 <p id="km-location"></p>
 </div>
 
 <script>
-function findMyLocation(){
-  const result = document.getElementById("km-location");
+const locationWords = {
+  en: ["Find My Location","Finding your location...","Location found","View on NAVER Map","Please allow location access","GPS is not supported"],
+  ko: ["내 현재 위치 찾기","위치를 확인하고 있습니다...","현재 위치 확인 완료","네이버 지도에서 내 위치 보기","위치 사용을 허용해주세요","GPS를 지원하지 않습니다"],
+  ja: ["現在地を確認","現在地を確認しています...","現在地の確認完了","NAVER地図で見る","位置情報の利用を許可してください","GPSに対応していません"],
+  zh: ["查找当前位置","正在查找位置...","定位成功","在NAVER地图中查看","请允许访问位置信息","不支持GPS"]
+};
 
+let locationState = -1;
+let locationUrl = "";
+
+function translateLocation(){
+  const lang = document.getElementById("lang").value;
+  const words = locationWords[lang] || locationWords.en;
+
+  document.getElementById("locationBtn").textContent = "◎ " + words[0];
+
+  const result = document.getElementById("km-location");
+  result.textContent = locationState < 0 ? "" : words[locationState];
+
+  if(locationState === 2 && locationUrl){
+    const link = document.createElement("a");
+    link.href = locationUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = words[3];
+    result.appendChild(document.createElement("br"));
+    result.appendChild(link);
+  }
+}
+
+function findMyLocation(){
   if(!navigator.geolocation){
-    result.textContent = "GPS를 지원하지 않는 기기입니다.";
+    locationState = 5;
+    translateLocation();
     return;
   }
 
-  result.textContent = "위치를 확인하고 있습니다...";
+  locationState = 1;
+  translateLocation();
 
   navigator.geolocation.getCurrentPosition(
     function(position){
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      result.textContent = "현재 위치 확인 완료";
-
-      const link = document.createElement("a");
-      link.href = "https://map.naver.com/p?c=" + lng + "," + lat + ",15,0,0,0,dh";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "네이버 지도에서 내 위치 보기";
-
-      result.appendChild(document.createElement("br"));
-      result.appendChild(link);
+      locationUrl = "https://map.naver.com/p?c=" + lng + "," + lat + ",15,0,0,0,dh";
+      locationState = 2;
+      translateLocation();
     },
     function(){
-      result.textContent = "브라우저의 위치 사용 권한을 허용해주세요.";
+      locationState = 4;
+      translateLocation();
     },
     {enableHighAccuracy:true,timeout:15000}
   );
 }
+
+document.getElementById("lang").addEventListener("change",translateLocation);
+translateLocation();
 </script>
   
 
