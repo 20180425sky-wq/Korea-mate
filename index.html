@@ -10323,6 +10323,122 @@ translateMessage();
 }
 </style>
 
+<style>
+#veloaRegionArrows{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 0;
+}
+
+#veloaRegionArrows button{
+  width:38px;
+  height:38px;
+  padding:0;
+  background:#071b3b;
+  color:#e8c57d;
+  border:1px solid #b99b60;
+  border-radius:10px;
+  font-size:26px;
+  cursor:pointer;
+}
+
+#veloaRegionArrows button:disabled{
+  opacity:.35;
+  cursor:default;
+}
+
+#veloaRegionCount{
+  color:#e8c57d;
+  font-size:13px;
+}
+
+#veloaRegionArrows[hidden]{
+  display:none!important;
+}
+</style>
+
+<script>
+(function(){
+  const places=document.getElementById("places");
+  if(!places)return;
+
+  const bar=document.createElement("div");
+  bar.id="veloaRegionArrows";
+
+  bar.innerHTML=`
+    <button type="button" aria-label="Previous" id="veloaRegionPrev">‹</button>
+    <span id="veloaRegionCount"></span>
+    <button type="button" aria-label="Next" id="veloaRegionNext">›</button>
+  `;
+
+  places.before(bar);
+
+  const prev=bar.querySelector("#veloaRegionPrev");
+  const next=bar.querySelector("#veloaRegionNext");
+  const count=bar.querySelector("#veloaRegionCount");
+
+  function update(){
+    bar.hidden=
+      !places.classList.contains("veloa-preview") ||
+      places.classList.contains("veloa-compact-hidden") ||
+      places.clientWidth===0;
+
+    const max=Math.max(0,
+      places.scrollWidth-places.clientWidth);
+
+    prev.disabled=places.scrollLeft<=2;
+    next.disabled=places.scrollLeft>=max-2;
+
+    const cards=places.children;
+    if(!cards.length){
+      count.textContent="";
+      return;
+    }
+
+    const gap=parseFloat(
+      getComputedStyle(places).columnGap
+    )||0;
+
+    const step=cards[0].getBoundingClientRect().width+gap;
+    const first=step>0
+      ? Math.round(places.scrollLeft/step)+1
+      : 1;
+
+    count.textContent=first+" / "+cards.length;
+  }
+
+  prev.onclick=function(){
+    places.scrollBy({
+      left:-places.clientWidth,
+      behavior:"smooth"
+    });
+  };
+
+  next.onclick=function(){
+    places.scrollBy({
+      left:places.clientWidth,
+      behavior:"smooth"
+    });
+  };
+
+  places.addEventListener("scroll",update);
+  window.addEventListener("resize",update);
+
+  new MutationObserver(update).observe(places,{
+    attributes:true,
+    childList:true
+  });
+
+  if(window.ResizeObserver){
+    new ResizeObserver(update).observe(places);
+  }
+
+  update();
+})();
+</script>
+
 </body>
 </html>
 
