@@ -5,31 +5,22 @@ export async function onRequestGet({ request, env }) {
     "Cache-Control": "no-store"
   };
 
-  const reply = (data, status = 200) =>
-    new Response(JSON.stringify(data), { status, headers });
-
   if (!env.ADMIN_PASSWORD ||
       request.headers.get("Authorization") !==
       `Bearer ${env.ADMIN_PASSWORD}`) {
-    return reply({ error: "Unauthorized" }, 401);
+    return new Response(
+      JSON.stringify({ error: "Unauthorized" }),
+      { status: 401, headers }
+    );
   }
 
-  const now = Date.now();
-  const day = 86400000;
-  const offset = 9 * 3600000;
-  const midnight =
-    Math.floor((now + offset) / day) * day - offset;
-
   const query = `
-    query($accountTag: string, $since: Time) {
+    query($accountTag: string, $since: Time!) {
       viewer {
         accounts(filter: {accountTag: $accountTag}) {
           rumPageloadEventsAdaptiveGroups(
             limit: 100
-            filter: {
-              datetime_ge: $since
-
-            }
+            filter: {datetime_geq: $since}
           ) {
             count
             dimensions {
@@ -41,7 +32,7 @@ export async function onRequestGet({ request, env }) {
     }
   `;
 
-  async function getStats(start, end) {
+  try {
     const response = await fetch(
       "https://api.cloudflare.com/client/v4/graphql",
       {
@@ -54,7 +45,9 @@ export async function onRequestGet({ request, env }) {
           query,
           variables: {
             accountTag: env.CF_ACCOUNT_ID,
-            since: new Date(start).toISOString()
+            since: new Date(
+              Date.now() - 86400000
+            ).toISOString()
           }
         })
       }
@@ -63,54 +56,17 @@ export async function onRequestGet({ request, env }) {
     const data = await response.json();
 
     if (!response.ok || data.errors?.length) {
-      console.error("Analytics API error", data.errors);
-throw new Error("Analytics API error");
+      throw new Error("Analytics API error");
     }
 
-    const rows =
-      data.data.viewer.accounts[0]
-        .rumPageloadEventsAdaptiveGroups;
-
-    return {
-      total: rows.reduce((sum, row) => sum + row.count, 0),
-      rows
-    };
-  }
-
-  try {
-    const [today, yesterday, monthly, recent] =
-      await Promise.allSettled([
-        getStats(midnight, now),
-        getStats(midnight - day, midnight),
-        getStats(now - 30 * day, now),
-        getStats(now - day, now)
-      ]);
-
-    const total = result =>
-      result.status === "fulfilled"
-        ? result.value.total : null;
-
-    if (recent.status !== "fulfilled") {
-      return reply({ error: "통계 조회 실패" }, 502);
-    }
-
-    return reply({
-      today: total(today),
-      yesterday: total(yesterday),
-      monthly: total(monthly),
-      views: recent.value.total,
-      countries: recent.value.rows,
-      data: {
-        viewer: {
-          accounts: [{
-            rumPageloadEventsAdaptiveGroups:
-              recent.value.rows
-          }]
-        }
-      }
-    });
-
+    return new Response(
+      JSON.stringify(data),
+      { headers }
+    );
   } catch {
-    return reply({ error: "통계 조회 실패" }, 502);
+    return new Response(
+      JSON.stringify({ error: "통계 조회 실패" }),
+      { status: 502, headers }
+    );
   }
 }
