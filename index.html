@@ -15333,6 +15333,10 @@ small{
 
 
 
+<style id="veloa-language-repair">body > header{isolation:isolate}body > header #veloaLanguageCorner{z-index:1000!important;pointer-events:auto!important}body > header #veloaLanguageCorner select#lang{position:relative!important;z-index:1001!important;pointer-events:auto!important}</style>
+<script>
+(()=>{const l=document.getElementById("lang");if(!l)return;function refresh(){l.dispatchEvent(new Event("change",{bubbles:true}));}let previous=l.value;l.addEventListener("change",()=>{previous=l.value;});l.addEventListener("input",()=>{if(previous!==l.value)refresh();});function init(){try{const saved=localStorage.getItem("veloaPreferredLanguageV1")||localStorage.getItem("veloaLanguage");if(Array.from(l.options).some(o=>o.value===saved))l.value=saved;}catch(e){}refresh();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();window.addEventListener("pageshow",e=>{if(e.persisted)init();});})();
+</script>
 </body>
 
 
@@ -16364,7 +16368,7 @@ body > header #veloaUnifiedInstall{position:relative!important;z-index:1!importa
 (()=>{
 const l=document.getElementById("lang");if(!l)return;
 l.removeAttribute("onchange");
-l.addEventListener("change",()=>{document.documentElement.lang=l.value;try{localStorage.setItem("veloaPreferredLanguageV1",l.value);}catch(e){}try{translateBrand();}catch(e){console.error(e);}try{render();}catch(e){console.error(e);}},true);
+l.addEventListener("change",()=>{document.documentElement.lang=l.value;try{localStorage.setItem("veloaPreferredLanguageV1",l.value);localStorage.setItem("veloaLanguage",l.value);}catch(e){}try{translateBrand();}catch(e){console.error(e);}try{render();}catch(e){console.error(e);}},true);
 document.documentElement.lang=l.value;
 })();
 </script>
