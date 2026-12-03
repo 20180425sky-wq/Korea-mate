@@ -16181,17 +16181,20 @@ function screenSignature(){return JSON.stringify([key(snapshot()),screenIds.filt
 function guard(){if(!history.state?.veloaBackGuard){history.pushState({...history.state,veloaBackGuard:true},"");}armed=true;}
 document.addEventListener("click",e=>{
  if(!e.isTrusted||handling||restoring)return;
- guard();
- const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;
+ const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b)){guard();return;}
+ // Create a history entry during a genuine user gesture, not after popstate.
+ if(!b.closest("#veloaRegionFilters")&&!b.matches("[onclick*='saveFavorite']")){
+   history.pushState({...history.state,veloaBackGuard:true},"");armed=true;
+ }else guard();
  const before=snapshot(),sig=screenSignature();
  setTimeout(()=>{if(handling||restoring)return;const next=snapshot();if(screenSignature()!==sig){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;},0);
 },true);
-window.addEventListener("veloa:screen-open",guard);
+window.addEventListener("veloa:screen-open",()=>{if(!handling&&!restoring)guard();});
 window.addEventListener("pageshow",()=>{armed=!!history.state?.veloaBackGuard;});
 window.addEventListener("popstate",()=>{
  if(handling)return;
  handling=true;restoring=true;
- try{guard();if(!previous()){navButtons()[0]?.click();window.scrollTo(0,0);}}
+ try{if(!previous()){navButtons()[0]?.click();window.scrollTo(0,0);}armed=!!history.state?.veloaBackGuard;}
  catch(error){console.error("VELOA back navigation",error);navButtons()[0]?.click();}
  finally{handling=false;setTimeout(()=>{restoring=false;},0);}
 });
