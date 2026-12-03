@@ -15862,7 +15862,7 @@ body.veloa-browsing #veloaShowAllPlaces{display:none!important}
  const labels={ko:'전체 여행지 보기',en:'View all destinations',ja:'すべての旅行先を見る',zh:'查看全部旅游目的地'};
  function sync(){all.textContent=labels[lang.value]||labels.en;}
  all.onclick=()=>{browse();const m=document.getElementById('menuTitle');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});};
- box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='veloaShareSite'||b.id==='veloaGuideLaunch')return;if(b.id==='veloaHomeSearch'){browse();return;}browse();});
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='veloaShareSite'||b.id==='veloaGuideLaunch'||b.closest('#veloaHomeLocation,#veloaWeather'))return;if(b.id==='veloaHomeSearch'){browse();return;}browse();});
  nav.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{if(i===0)home();else browse();}));
  lang.addEventListener('change',sync);sync();home();
 })();
@@ -16093,6 +16093,27 @@ function hide(){if(!opened)return;opened=false;d.open=false;anchor.after(d);page
 summary.addEventListener("click",e=>{e.preventDefault();show();});back.onclick=()=>{if(history.state?.veloaWeatherPage)history.back();else hide();};window.addEventListener("popstate",hide);lang.addEventListener("change",draw);
 new MutationObserver(draw).observe(summary,{subtree:true,childList:true,characterData:true});const address=document.getElementById("veloaHomeLocationAddress");if(address)new MutationObserver(draw).observe(address,{subtree:true,childList:true,characterData:true});
 draw();
+})();
+</script>
+
+<style>
+body.veloa-focused > header,body.veloa-focused #veloaApkDownload,body.veloa-focused #veloaIosInstall{display:none!important}
+body.veloa-focused #veloaScreenBar{position:sticky;top:0;z-index:90;min-height:58px;padding:8px 12px!important;border-radius:0 0 12px 12px;box-shadow:0 4px 12px #0003}
+#veloaScreenBar button{background:#204a79!important;color:#ffd54f!important}
+#veloaScreenBar strong{color:#fff;overflow-wrap:anywhere}
+#veloaHomeShortcuts .shortcut-grid button{min-height:72px!important;line-height:1.25!important}
+@media(prefers-reduced-motion:no-preference){body.veloa-focused #veloaScreenBar{animation:veloaEnter .18s ease-out}@keyframes veloaEnter{from{opacity:.5;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+<script>
+(()=>{
+const box=document.getElementById("veloaHomeShortcuts"),nav=document.getElementById("veloaBottomNav"),bar=document.getElementById("veloaScreenBar"),lang=document.getElementById("lang");if(!box||!nav||!bar||!lang)return;
+const title=bar.querySelector("strong"),back=bar.querySelector("button");let source=null;
+const labels={ko:"홈으로 돌아가기",en:"Back to home",ja:"ホームへ戻る",zh:"返回首页"};
+function sync(){back.setAttribute("aria-label",labels[lang.value]||labels.en);if(source&&document.body.classList.contains("veloa-focused"))title.textContent=source.textContent.trim();}
+box.addEventListener("click",e=>{const b=e.target.closest(".shortcut-grid button");if(!b)return;queueMicrotask(()=>{if(document.body.classList.contains("veloa-focused")){source=b;sync();window.scrollTo(0,0);}});});
+nav.addEventListener("click",()=>{source=null;});
+lang.addEventListener("change",()=>{if(source){const b=source;queueMicrotask(()=>{if(!document.body.classList.contains("veloa-focused")){b.click();}sync();});}else sync();});
+sync();
 })();
 </script>
 </body>
