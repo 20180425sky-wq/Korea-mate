@@ -7003,11 +7003,10 @@ function showTransport(index){
  info.innerHTML=`
  <h3>${transportIcons[index]} ${w.names[index]}</h3>
  <p>${w.info[index]}</p>
- <a href="${transportLinks[index]}"
- target="_blank"
- rel="noopener noreferrer">${w.open}</a>
+ <div id="veloaInternalTransport"></div>
  `;
 
+ if(window.veloaInternalTransport)window.veloaInternalTransport(index);
  if(index===7){
  document.getElementById("transportRoute")
  .scrollIntoView({behavior:"smooth"});
@@ -7116,20 +7115,15 @@ document.getElementById("transportSearch").onclick=async()=>{
  if(!start||!end){msg.textContent=currentTransportWords().error;return;}
  const lang=document.getElementById("lang").value;
  const labels=({ko:["장소 검색 중…","장소를 확인하지 못했습니다. 더 정확한 지명이나 한국어 주소를 입력하세요."],en:["Finding places…","Could not resolve both places. Try a more specific name or Korean address."],ja:["場所を検索中…","場所を確認できません。詳しい地名または韓国語の住所を入力してください。"],zh:["正在查找地点…","无法确认地点，请输入更详细的地名或韩文地址。"]})[lang]||["Finding places…","Could not resolve both places. Try a more specific name or Korean address."];
- const tab=window.open("about:blank","_blank");
- if(tab)tab.opener=null;
  button.disabled=true;msg.textContent=labels[0];
  try{
-  const a=await resolveTransportPlace(start);
-  await new Promise(resolve=>setTimeout(resolve,1100));
-  const b=await resolveTransportPlace(end);
-  const point=p=>[p.lon,p.lat,encodeURIComponent(p.name),"",""].join(",");
-  const url="https://map.naver.com/p/directions/"+point(a)+"/"+point(b)+"/-/transit";
-  document.getElementById("transportStart").value=a.name;
-  document.getElementById("transportEnd").value=b.name;
-  msg.textContent=a.name+" → "+b.name;
-  if(tab)tab.location.replace(url);else window.location.assign(url);
- }catch(e){if(tab)tab.close();msg.textContent=labels[1];}
+ const a=await resolveTransportPlace(start);const b=await resolveTransportPlace(end);
+ const rad=x=>x*Math.PI/180;
+ const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;
+ const km=6371*2*Math.asin(Math.sqrt(Math.min(1,h)));
+ document.getElementById("transportStart").value=a.name;document.getElementById("transportEnd").value=b.name;
+ msg.textContent=a.name+" → "+b.name+" · "+km.toFixed(1)+" km · "+(({ko:"직선거리 (실제 경로 아님). 대중교통 경로 데이터 미연동.",ja:"直線距離（実際の経路ではありません）。",zh:"直线距离（非实际路线）。"})[lang]||"Straight-line distance, not a transit route.");
+ }catch(e){msg.textContent=labels[1];}
  finally{button.disabled=false;}
 };
 
@@ -16548,6 +16542,26 @@ function reset(){seq++;controller?.abort();recognition?.abort();recognition=null
 async function run(auto){const q=input.value.trim();if(!q)return;const token=++seq;controller?.abort();controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);const a=src.value,b=dst.value;result.textContent="";status.textContent=words()[10];translate.disabled=true;try{let value=q;if(a!==b){const p=new URLSearchParams({q,langpair:a+"|"+b});const res=await fetch("https://api.mymemory.translated.net/get?"+p,{signal:controller.signal});const data=await res.json();if(!res.ok||Number(data.responseStatus)!==200||!data.responseData?.translatedText)throw Error();value=data.responseData.translatedText;}if(token!==seq)return;result.textContent=value;spokenLang=b;status.textContent="";if(auto)speak();}catch(e){if(token===seq)status.textContent=words()[11];}finally{clearTimeout(timer);if(token===seq)translate.disabled=false;}}
 mic.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){status.textContent=words()[9];return;}try{window.speechSynthesis?.cancel();recognition?.abort();const rec=new R();recognition=rec;rec.lang=languages.find(x=>x[0]===src.value)[2];rec.interimResults=false;rec.onstart=()=>{mic.disabled=true;status.textContent=words()[8];};rec.onresult=e=>{if(rec!==recognition)return;input.value=e.results[0][0].transcript.slice(0,400);run(true);};rec.onerror=()=>{if(rec===recognition)status.textContent=words()[9];};rec.onend=()=>{if(rec===recognition){mic.disabled=false;recognition=null;}};rec.start();}catch(e){status.textContent=words()[9];mic.disabled=false;}};
 translate.onclick=()=>run(true);listen.onclick=speak;copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);}catch(e){status.textContent=words()[11];}};swap.onclick=()=>{reset();const a=src.value;src.value=dst.value;dst.value=a;input.value="";};src.onchange=dst.onchange=reset;launch.onclick=()=>{refresh();if(!d.open)d.showModal();};close.onclick=()=>d.close();d.addEventListener("close",reset);lang?.addEventListener("change",refresh);refresh();
+})();
+</script>
+<style>
+#veloaInternalTransport article{padding:12px;margin:8px 0;border-radius:10px;background:#204a79;color:white}
+#veloaInternalTransport input,#veloaInternalTransport select{width:100%;box-sizing:border-box;min-height:44px;margin:6px 0}
+#veloaInternalTransport .vit-line{display:flex;overflow-x:auto;align-items:center;padding:12px 0;gap:0;scrollbar-width:none}
+#veloaInternalTransport .vit-stop{flex:0 0 100px;text-align:center;font-size:13px;border-top:4px solid var(--line);padding-top:8px}
+</style>
+<script id="veloa-internal-transport-v1">
+(()=>{
+const lines=[
+["1","#0052a4",[["서울역","Seoul Station"],["시청","City Hall"],["종각","Jonggak"],["종로3가","Jongno 3-ga"],["종로5가","Jongno 5-ga"],["동대문","Dongdaemun"]]],
+["2","#00a84d",[["홍대입구","Hongik Univ."],["신촌","Sinchon"],["이대","Ewha Womans Univ."],["아현","Ahyeon"],["충정로","Chungjeongno"],["시청","City Hall"],["을지로입구","Euljiro 1-ga"],["을지로3가","Euljiro 3-ga"]]],
+["3","#ef7c1c",[["경복궁","Gyeongbokgung"],["안국","Anguk"],["종로3가","Jongno 3-ga"],["을지로3가","Euljiro 3-ga"],["충무로","Chungmuro"],["동대입구","Dongguk Univ."]]],
+["4","#00a5de",[["동대문","Dongdaemun"],["동대문역사문화공원","Dongdaemun History & Culture Park"],["충무로","Chungmuro"],["명동","Myeongdong"],["회현","Hoehyeon"],["서울역","Seoul Station"]]],
+["AREX","#0090d2",[["인천공항2터미널","Incheon Airport T2"],["인천공항1터미널","Incheon Airport T1"],["공항화물청사","Airport Cargo Terminal"],["운서","Unseo"],["영종","Yeongjong"],["청라국제도시","Cheongna Intl City"],["검암","Geomam"],["계양","Gyeyang"],["김포공항","Gimpo Airport"],["마곡나루","Magongnaru"],["디지털미디어시티","Digital Media City"],["홍대입구","Hongik Univ."],["공덕","Gongdeok"],["서울역","Seoul Station"]]]];
+const words={ko:["서울 주요 구간 안내 (전체 노선도 아님)","역 검색","목적지 한국어 주소","기사님, 이곳으로 가 주세요.","실제 호출 및 실시간 요금은 미지원","버스 번호·정류장은 현장 표지판에서 확인하세요.","실시간 버스 검색 미지원","주요 철도역: 서울역, 용산역, 부산역, 수서역. 예매 및 시간표 미연동.","공항철도 일반열차: 인천공항 ↔ 서울역. 직통열차는 중간역에 정차하지 않습니다.","교통카드는 편의점 또는 역 충전기에서 충전하세요.","출발지와 목적지의 직선거리만 확인 가능합니다."],en:["Selected Seoul rail segments (not a full map)","Search stations","Destination in Korean","Please take me here.","Live booking and fares unavailable.","Check bus number and stop signs locally.","Live bus search unavailable.","Major rail stations: Seoul, Yongsan, Busan, Suseo. Booking and timetables unavailable.","AREX all-stop train: Incheon Airport ↔ Seoul Station. Express trains skip intermediate stops.","Recharge transport cards at participating shops or station machines.","Only straight-line distance is available."]};
+window.veloaInternalTransport=i=>{const host=document.getElementById("veloaInternalTransport");if(!host)return;host.replaceChildren();const ko=document.getElementById("lang")?.value==="ko",w=words[ko?"ko":"en"];const add=(tag,t,p=host)=>{const n=document.createElement(tag);n.textContent=t;p.append(n);return n;};if(i===0||i===6||i===3){add("p",w[0]);const q=add("input","");q.placeholder=w[1];q.setAttribute("aria-label",w[1]);const area=add("div","");function draw(){area.replaceChildren();const key=q.value.trim().toLowerCase();for(const [num,color,stops] of lines){if(i===3&&num!=="AREX")continue;if(key&&!stops.some(s=>s.some(n=>n.toLowerCase().includes(key))))continue;const a=add("article","",area);add("strong",num,a);const row=add("div","",a);row.className="vit-line";row.style.setProperty("--line",color);for(const stop of stops){const n=add("span",stop[ko?0:1],row);n.className="vit-stop";if(key&&stop.some(v=>v.toLowerCase().includes(key)))n.style.background="#0869c8";}}}q.oninput=draw;draw();if(i===3)add("p",w[8]);}
+else if(i===4){const q=add("input","");q.placeholder=w[2];q.setAttribute("aria-label",w[2]);const a=add("article","");add("strong","기사님, 이곳으로 가 주세요.",a);const p=add("p","",a);p.style.fontSize="24px";q.oninput=()=>p.textContent=q.value;add("p",w[4]);}
+else if(i===1){add("p",w[5]);add("p",w[6]);}else if(i===2)add("p",w[7]);else if(i===5)add("p",w[9]);else add("p",w[10]);};
 })();
 </script>
 </html>
