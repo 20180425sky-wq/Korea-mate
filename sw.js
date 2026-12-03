@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v1";
+const CACHE_NAME="koreaveloa-offline-v2";
 
 const BASE_FILES=[
  "./",
@@ -7,6 +7,7 @@ const BASE_FILES=[
  "./manifest.json",
  "./icon-192.png",
  "./icon-512.png",
+ "./koreaveloa-logo%20(1).png",
  "./apple-touch-icon.png",
  "./koreaveloa-logo%20(1).png"
 ];
