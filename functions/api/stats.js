@@ -54,8 +54,7 @@ export async function onRequestGet({ request, env }) {
           query,
           variables: {
             accountTag: env.CF_ACCOUNT_ID,
-            since: new Date(start).toISOString(),
-            until: new Date(end).toISOString()
+            since: new Date(start).toISOString()
           }
         })
       }
@@ -64,7 +63,8 @@ export async function onRequestGet({ request, env }) {
     const data = await response.json();
 
     if (!response.ok || data.errors?.length) {
-      throw new Error("Analytics API error");
+      console.error("Analytics API error", data.errors);
+throw new Error("Analytics API error");
     }
 
     const rows =
