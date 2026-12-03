@@ -16158,7 +16158,7 @@ function restore(){const target=trail.pop();if(!target)return false;
 function goPrevious(){handling=true;try{return previous();}finally{handling=false;}}
 bar.querySelector("button").onclick=e=>{e.preventDefault();goPrevious();};
 
-function arm(){if(!armed){history.pushState({...history.state,veloaBackGuard:true},"");armed=true;}}
+function arm(){if(!armed||!history.state?.veloaBackGuard){history.pushState({...history.state,veloaBackGuard:true},"");armed=true;}}
 function previous(){
  if(visible("veloaWeatherPage")){by("veloaWeatherPage").querySelector("button")?.click();return true;}
  if(visible("veloaGuide")){by("veloaGuide").querySelector("button")?.click();return true;}
@@ -16169,8 +16169,14 @@ function previous(){
  if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
  return false;
 }
-function activate(e){if(handling)return;arm();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
+function activate(e){if(handling)return;if(!history.state?.veloaBackGuard)armed=false;arm();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
 document.addEventListener("click",activate,true);
+// Chromium may skip history entries created before the first user gesture.
+function userGuard(){if(handling)return;if(!window.__veloaGestureGuard){window.__veloaGestureGuard=true;armed=false;}arm();}
+document.addEventListener("pointerup",userGuard,true);
+document.addEventListener("touchend",userGuard,{capture:true,passive:true});
+document.addEventListener("keydown",userGuard,true);
+window.addEventListener("pageshow",()=>{if(!history.state?.veloaBackGuard){armed=false;arm();}});
 window.addEventListener("popstate",()=>{
  armed=false;handling=true;
  try{
