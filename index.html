@@ -14725,7 +14725,61 @@ div:has(> #tourBanner){
  border:0!important;
 }
 </style>
+
+<style>
+#veloaQuickAccess,#veloaNearby{
+ background:#ffffff!important;
+ color:#17181c!important;
+ border:0!important;
+ border-radius:20px!important;
+ box-shadow:none!important;
+}
+#quickAccessTitle,#veloaNearbyTitle{
+ color:#17181c!important;
+ font-size:18px!important;
+ font-weight:800!important;
+}
+#quickAccessGrid,#veloaNearbyGrid,#veloaConvenience{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:10px!important;
+}
+#quickAccessGrid button,
+#veloaNearbyGrid button,
+#veloaConvenience button{
+ background:#f5f8fc!important;
+ color:#17181c!important;
+ border:1px solid #edf0f4!important;
+ border-radius:16px!important;
+ box-shadow:none!important;
+ min-height:88px!important;
+ padding:12px 4px!important;
+ font-size:12px!important;
+}
+#quickAccessGrid svg,
+#veloaNearbyGrid svg,
+#veloaConvenience svg{
+ color:#087cf0!important;
+ stroke:#087cf0!important;
+}
+#veloaSwipeDots button::after{
+ background:#dce5ef!important;
+}
+#veloaSwipeDots button.active::after{
+ background:#087cf0!important;
+}
+#veloaSwipeHint{
+ color:#8792a5!important;
+}
+.veloa-swipe-arrow{
+ background:#edf5ff!important;
+ color:#087cf0!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+</style>
 </body>
+
 
 
 
