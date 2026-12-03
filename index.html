@@ -7623,35 +7623,6 @@ home();
 <script>
 (()=>{
 
-button.onclick=()=>{
- const keyword=encodeURIComponent(
-  city[2]+" "+place[1]+" "+query
- );
-
- 
-button.onclick=()=>{
- const keyword=encodeURIComponent(
-  city[2]+" "+place[1]+" "+query
- );
- const isMap=index===4||index===6||index===7;
- const url=isMap?
-  "https://map.naver.com/p/search/"+keyword:
-  "https://search.naver.com/search.naver?query="+keyword;
-
- if(isMap&&/Android/i.test(navigator.userAgent)){
-  window.location.href=
-   "intent://search?query="+keyword+
-   "&appname=koreaveloa.pages.dev"+
-   "#Intent;scheme=nmap;"+
-   "package=com.nhn.android.nmap;"+
-   "S.browser_fallback_url="+
-   encodeURIComponent(url)+";end";
- }else{
-  window.location.href=url;
- }
-};
-
-`;
 
 const track=document.createElement("div");
 track.id="veloaSwipeTrack";
