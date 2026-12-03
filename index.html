@@ -16065,6 +16065,36 @@ function refresh(){if(busy)return;if(!navigator.geolocation){state=3;draw();retu
 el("Refresh").onclick=refresh;loc.querySelector("button").addEventListener("click",()=>{if(Date.now()-last>600000)refresh();});d.addEventListener("toggle",()=>{if(d.open&&!data&&!busy)refresh();});lang.addEventListener("change",draw);draw();if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")refresh();}).catch(()=>{});
 })();
 </script>
+
+<style>
+#veloaWeatherPage{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#071b3b,#12345a);color:white;overflow:auto;padding:16px 16px 40px;box-sizing:border-box}
+#veloaWeatherPage[hidden]{display:none!important}
+#veloaWeatherPage .weather-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+#veloaWeatherPage .weather-top button{width:auto!important;background:#204a79;color:white;border:0;border-radius:10px;padding:12px;min-height:44px}
+#veloaWeatherPage .weather-hero{text-align:center;padding:22px 8px;font-size:18px}
+#veloaWeatherPage .weather-hero strong{display:block;font-size:48px;color:#ffd54f}
+#veloaWeatherPage #veloaWeather{max-width:720px;margin:0 auto;padding:16px}
+#veloaWeatherPage #veloaWeather summary{display:none}
+#veloaWeatherPage h4{color:#ffd54f;margin:16px 0 8px}
+</style>
+<script>
+(()=>{
+const d=document.getElementById("veloaWeather"),lang=document.getElementById("lang");if(!d||!lang)return;
+const home=d.parentNode,anchor=document.createComment("weather home");home.insertBefore(anchor,d);
+const page=document.createElement("section");page.id="veloaWeatherPage";page.hidden=true;page.setAttribute("aria-label","Weather");
+const top=document.createElement("div");top.className="weather-top";const back=document.createElement("button");back.type="button";const heading=document.createElement("h2");top.append(back,heading);
+const hero=document.createElement("div");hero.className="weather-hero";const area=document.createElement("div"),temperature=document.createElement("strong"),condition=document.createElement("div");hero.append(area,temperature,condition);page.append(top,hero);document.body.append(page);
+const words={ko:["뒤로","현재 날씨"],en:["Back","Weather"],ja:["戻る","現在の天気"],zh:["返回","当前天气"]};
+const summary=d.querySelector("summary");summary.lastElementChild.textContent="›";
+let opened=false,oldOverflow="";
+function draw(){const t=words[lang.value]||words.en;back.textContent="‹ "+t[0];heading.textContent=t[1];area.textContent=document.getElementById("veloaHomeLocationAddress")?.textContent||"";temperature.textContent=document.getElementById("veloaWeatherTemp").textContent||"—";condition.textContent=document.getElementById("veloaWeatherSummary").textContent;}
+function show(){if(opened)return;opened=true;oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";page.hidden=false;page.append(d);d.open=true;draw();page.scrollTop=0;back.focus();history.pushState({veloaWeatherPage:true},"");}
+function hide(){if(!opened)return;opened=false;d.open=false;anchor.after(d);page.hidden=true;document.body.style.overflow=oldOverflow;summary.focus();}
+summary.addEventListener("click",e=>{e.preventDefault();show();});back.onclick=()=>{if(history.state?.veloaWeatherPage)history.back();else hide();};window.addEventListener("popstate",hide);lang.addEventListener("change",draw);
+new MutationObserver(draw).observe(summary,{subtree:true,childList:true,characterData:true});const address=document.getElementById("veloaHomeLocationAddress");if(address)new MutationObserver(draw).observe(address,{subtree:true,childList:true,characterData:true});
+draw();
+})();
+</script>
 </body>
 
 
