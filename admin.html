@@ -82,7 +82,42 @@ footer{
 <h1>KOREAVELOA</h1>
 <p>ADMIN DASHBOARD</p>
 <div>코리아벨로아 관리자 센터</div>
+
+<button id="installAdmin"
+  class="button"
+  style="width:90%;max-width:360px;margin:20px auto;border:0;cursor:pointer;">
+  📲 관리자 앱 다운로드
+</button>
+
+<script>
+let adminInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  adminInstallPrompt = event;
+});
+
+document.getElementById("installAdmin")
+.addEventListener("click", async () => {
+  if (adminInstallPrompt) {
+    await adminInstallPrompt.prompt();
+    await adminInstallPrompt.userChoice;
+    adminInstallPrompt = null;
+  } else {
+    alert("크롬 메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 아이폰은 Safari 공유 메뉴에서 홈 화면에 추가를 선택하세요.");
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  document.getElementById("installAdmin").style.display = "none";
+});
+
+if (window.matchMedia("(display-mode: standalone)").matches) {
+  document.getElementById("installAdmin").style.display = "none";
+}
+</script>
 </header>
+
 
 <main>
 <h2>방문자 통계</h2>
