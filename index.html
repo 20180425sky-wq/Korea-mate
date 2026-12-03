@@ -15656,6 +15656,30 @@ body.veloa-focused #places:not(.veloa-compact-hidden){grid-auto-flow:row!importa
  #veloaHomeShortcuts .shortcut-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 </style>
+
+<!-- VELOA quick usability v7 -->
+<style>
+#veloaSearchClear{display:none;width:auto!important;min-height:44px;padding:8px 14px;margin:0 0 10px auto;background:#edf5ff!important;color:#087cf0!important;border:0!important}
+#veloaSearchClear.veloa-visible{display:block}
+body.veloa-focused:not(.veloa-searching) #veloaSearchClear{display:none!important}
+#veloaTopButton{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9000;width:46px!important;height:46px;border-radius:50%;background:#fff!important;color:#087cf0!important;border:1px solid #dce7f5!important;box-shadow:0 3px 12px #0002!important;padding:0!important;font-size:22px}
+#veloaTopButton[hidden]{display:none!important}
+@media(min-width:768px){#veloaTopButton{right:max(24px,calc((100vw - 1000px)/2 + 12px))}}
+</style>
+<script>
+(function(){
+ const input=document.getElementById('travelSearch'),lang=document.getElementById('lang'),box=document.getElementById('veloaHomeShortcuts'),nav=document.getElementById('veloaBottomNav');if(!input||!lang||!box||!nav)return;
+ const clear=document.createElement('button');clear.id='veloaSearchClear';clear.type='button';input.after(clear);
+ const top=document.createElement('button');top.id='veloaTopButton';top.type='button';top.textContent='↑';top.hidden=true;document.body.append(top);
+ const words={ko:['검색어 지우기','맨 위로','현재 위치'],en:['Clear search','Back to top','My location'],ja:['検索をクリア','ページの先頭へ','現在地'],zh:['清除搜索','返回顶部','当前位置']};
+ function sync(){const w=words[lang.value]||words.en;clear.textContent=w[0];top.setAttribute('aria-label',w[1]);top.title=w[1];const b=box.querySelectorAll('.shortcut-grid button')[10];if(b&&b.querySelector('span'))b.querySelector('span').textContent=w[2];}
+ function visibility(){clear.classList.toggle('veloa-visible',!!input.value.trim());}
+ clear.onclick=()=>{input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();visibility();};
+ input.addEventListener('input',visibility);nav.addEventListener('click',()=>requestAnimationFrame(visibility));
+ top.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});window.addEventListener('scroll',()=>{top.hidden=window.scrollY<450;},{passive:true});
+ lang.addEventListener('change',()=>requestAnimationFrame(sync));sync();visibility();
+})();
+</script>
 </body>
 
 
