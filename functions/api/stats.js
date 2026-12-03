@@ -27,9 +27,8 @@ export async function onRequestGet({ request, env }) {
           rumPageloadEventsAdaptiveGroups(
             limit: 250
             filter: {
-              datetime_geq: $since
-              datetime_lt: $until
-              siteHostname: "koreaveloa.pages.dev"
+              datetime_ge: $since
+datetime_lt: $until
             }
           ) {
             count
