@@ -7624,6 +7624,26 @@ home();
 (()=>{
 
 
+const byId=id=>document.getElementById(id);
+const dashboard=byId("veloaDashboard");
+const travel=byId("dashboardTravel");
+const tools=byId("dashboardTools");
+
+const words={
+ ko:["한국 여행 탐색","스마트 여행 도구","한국 교통 가이드","좌우로 밀어서 메뉴 이동","이전","다음"],
+ en:["Explore Korea","Smart Travel Tools","Korea Transport","Swipe to explore","Previous","Next"],
+ ja:["韓国旅行","旅行ツール","韓国交通ガイド","左右にスワイプ","前へ","次へ"],
+ zh:["探索韩国","智能旅行工具","韩国交通指南","左右滑动切换菜单","上一页","下一页"]
+};
+
+const header=document.createElement("div");
+header.id="veloaSwipeHeader";
+header.innerHTML=`
+<button class="veloa-swipe-arrow" id="veloaPrev" type="button">‹</button>
+<h3 id="veloaSwipeTitle"></h3>
+<button class="veloa-swipe-arrow" id="veloaNext" type="button">›</button>
+`;
+
 const track=document.createElement("div");
 track.id="veloaSwipeTrack";
 
