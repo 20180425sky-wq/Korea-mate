@@ -16024,6 +16024,20 @@ async function resolvePlace(){
  const a=(await res.json()).address||{};
  if(id!==request)return;
  place=[...new Set([a.state||a.province,a.city,a.county,a.city_district,a.borough,a.town,a.municipality,a.suburb,a.village,a.quarter,a.neighbourhood].filter(Boolean))].join(" ");
+ const names={en:"Okjeong New Town",ja:"玉井新都市","zh":"玉井新城","zh-CN":"玉井新城","zh-TW":"玉井新城",vi:"Khu đô thị mới Okjeong",th:"เมืองใหม่อ๊กจอง",id:"Kota Baru Okjeong",fr:"Ville nouvelle d’Okjeong",es:"Nueva ciudad de Okjeong"};
+ if(names[language])place=place.replace(/옥정\s*신도시/g,names[language]);
+ if(language!=="ko"&&/[가-힣]/.test(place)){
+  const original=place;
+  try{
+   const target=language==="zh"?"zh-CN":language;
+   const q=new URLSearchParams({q:original,langpair:"ko|"+target});
+   const tr=await fetch("https://api.mymemory.translated.net/get?"+q,{signal:AbortSignal.timeout(8000)});
+   const translated=await tr.json();
+   if(id!==request)return;
+   if(tr.ok&&Number(translated.responseStatus)===200&&translated.responseData?.translatedText)place=translated.responseData.translatedText;
+  }catch(e){if(id!==request)return;}
+ }
+
  state=4;
  }catch(e){if(id===request)state=4;}finally{if(id===request)draw();}
 }
