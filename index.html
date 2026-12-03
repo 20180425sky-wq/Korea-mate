@@ -16010,24 +16010,33 @@ if(slide&&home.contains(slide))slide.before(box);else home.prepend(box);
 const label=box.querySelector("#veloaHomeLocationLabel"),address=box.querySelector("#veloaHomeLocationAddress"),button=box.querySelector("button");
 const words={ko:["현재 위치","위치 확인","위치 확인 중…","위치 권한 또는 GPS를 확인하세요.","지역명을 확인할 수 없습니다."],en:["Current location","Locate","Finding location…","Check location permission and GPS.","Address unavailable."],ja:["現在地","位置確認","現在地を確認中…","位置情報の許可とGPSを確認してください。","住所を取得できません。"],zh:["当前位置","定位","正在定位…","请检查定位权限和GPS。","无法获取地址。"]};
 const w=()=>words[lang.value]||words.en;
-let state=1,place="",busy=false;
+let state=1,place="",busy=false,coords=null,request=0;
 function draw(){label.textContent=w()[0];button.textContent=w()[1];address.textContent=place||w()[state];}
-async function locate(){
- if(busy)return;
- if(!navigator.geolocation){state=3;draw();return;}
- busy=true;button.disabled=true;place="";state=2;draw();
- navigator.geolocation.getCurrentPosition(async p=>{
+async function resolvePlace(){
+ if(!coords)return;
+ const id=++request;
+ const language=lang.value||"en";
+ place="";state=2;draw();
  try{
- const params=new URLSearchParams({format:"jsonv2",lat:p.coords.latitude,lon:p.coords.longitude,zoom:"18",addressdetails:"1","accept-language":"ko"});
+ const params=new URLSearchParams({format:"jsonv2",lat:coords.latitude,lon:coords.longitude,zoom:"18",addressdetails:"1","accept-language":language+",en,ko"});
  const res=await fetch("https://nominatim.openstreetmap.org/reverse?"+params,{signal:AbortSignal.timeout(10000)});
  if(!res.ok)throw Error("address");
  const a=(await res.json()).address||{};
+ if(id!==request)return;
  place=[...new Set([a.state||a.province,a.city,a.county,a.city_district,a.borough,a.town,a.municipality,a.suburb,a.village,a.quarter,a.neighbourhood].filter(Boolean))].join(" ");
  state=4;
- }catch(e){state=4;}finally{busy=false;button.disabled=false;draw();}
+ }catch(e){if(id===request)state=4;}finally{if(id===request)draw();}
+}
+function locate(){
+ if(busy)return;
+ if(!navigator.geolocation){state=3;draw();return;}
+ busy=true;button.disabled=true;place="";state=2;draw();
+ navigator.geolocation.getCurrentPosition(p=>{
+ coords={latitude:p.coords.latitude,longitude:p.coords.longitude};
+ busy=false;button.disabled=false;resolvePlace();
  },()=>{busy=false;button.disabled=false;state=3;draw();},{timeout:15000,maximumAge:60000});
 }
-button.onclick=locate;lang.addEventListener("change",draw);draw();
+button.onclick=locate;lang.addEventListener("change",()=>{if(coords)resolvePlace();else draw();});draw();
 if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")locate();}).catch(()=>{});
 })();
 </script>
