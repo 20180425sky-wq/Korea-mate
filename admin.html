@@ -122,5 +122,64 @@ footer{
 <footer>
 KOREAVELOA ADMIN CENTER
 </footer>
+  
+<script>
+async function loadStats() {
+  const password = prompt("관리자 비밀번호를 입력하세요.");
+  if (!password) return;
+
+  const notice = document.querySelector(".notice");
+  notice.textContent = "통계를 불러오는 중입니다.";
+
+  try {
+    const response = await fetch("/api/stats", {
+      headers: {
+        Authorization: "Bearer " + password
+      },
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      throw new Error("관리자 인증 실패");
+    }
+
+    if (!response.ok) {
+      throw new Error("통계 조회 실패");
+    }
+
+    const data = await response.json();
+    const rows = data.data?.viewer?.accounts?.[0]
+      ?.rumPageloadEventsAdaptiveGroups;
+
+    if (!Array.isArray(rows)) {
+      throw new Error("통계 데이터 없음");
+    }
+
+    const total = rows.reduce(
+      (sum, row) => sum + Number(row.count || 0), 0
+    );
+
+    document.getElementById("views").textContent =
+      total.toLocaleString();
+
+    document.getElementById("countries").textContent =
+      rows.map(row =>
+        (row.dimensions.countryName || "기타") +
+        " : " + row.count.toLocaleString() + "회"
+      ).join(" / ") || "기록 없음";
+
+    notice.textContent =
+      "최근 24시간 페이지 로드 통계입니다.";
+
+  } catch (error) {
+    notice.textContent = error.message;
+    document.getElementById("countries").textContent =
+      "통계를 불러오지 못했습니다.";
+  }
+}
+
+loadStats();
+</script>
+
 </body>
 </html>
