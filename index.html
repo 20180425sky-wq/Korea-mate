@@ -15721,6 +15721,43 @@ body > header #veloaLanguageCorner #lang{position:static!important;width:auto!im
  sync();
 })();
 </script>
+
+<!-- VELOA travel guide v10 -->
+<style>
+#veloaGuideLaunch{min-height:44px!important;background:#edf5ff!important;color:#087cf0!important;border-radius:12px!important;margin-top:10px}
+#veloaGuide{position:fixed;inset:0;z-index:20000;background:#f4f6fa;color:#17233d;overflow:auto;padding:16px 16px 40px}
+#veloaGuide[hidden]{display:none!important}
+#veloaGuide .guide-inner{max-width:850px;margin:auto}
+#veloaGuide button{background:#fff!important;color:#17233d!important;min-height:44px;text-align:left;margin:5px 0;border:1px solid #dce7f5!important}
+#veloaGuide .guide-row{padding:14px;background:#fff;border-radius:12px;margin:8px 0;line-height:1.6;overflow-wrap:anywhere}
+#veloaGuide input{width:20px;height:20px;vertical-align:middle;margin-right:10px}
+</style>
+<script>
+(function(){
+ const lang=document.getElementById('lang'),box=document.getElementById('veloaHomeShortcuts');if(!lang||!box)return;
+ const names=[["최근 본 여행지","Recently viewed","最近見た旅行先","最近浏览的目的地"],["여행 준비물","Travel checklist","旅行準備リスト","旅行准备清单"],["한국어 회화","Korean phrases","韓国語会話","韩语会话"],["공항 교통","Airport transport","空港アクセス","机场交通"],["여행 에티켓","Travel etiquette","旅行マナー","旅行礼仪"],["무료 와이파이","Free Wi-Fi","無料Wi-Fi","免费无线网络"],["추천 여행 코스","Suggested itineraries","おすすめコース","推荐路线"],["한국 공휴일","Korean holidays","韓国の祝日","韩国节假日"]],content=[[],[["여권·입국 요건 확인","Passport and entry requirements","パスポート・入国条件","护照及入境要求"],["숙소 예약 확인","Accommodation booking","宿泊予約","住宿预订"],["충전기·어댑터","Charger and adapter","充電器・変換プラグ","充电器及转换插头"],["교통카드·결제수단","Transit card and payment","交通カード・支払い手段","交通卡及支付方式"],["여행자 보험","Travel insurance","旅行保険","旅行保险"],["상비약·필요한 처방약","Personal medication","常備薬・処方薬","常用药及处方药"]],[["안녕하세요","Hello","こんにちは","你好"],["감사합니다","Thank you","ありがとうございます","谢谢"],["얼마예요?","How much is it?","いくらですか？","多少钱？"],["화장실이 어디예요?","Where is the restroom?","トイレはどこですか？","洗手间在哪里？"],["이 주소로 가 주세요","Please take me to this address","この住所までお願いします","请带我去这个地址"],["도와주세요","Please help me","助けてください","请帮帮我"],["알레르기가 있어요","I have an allergy","アレルギーがあります","我有过敏症"]],[["인천공항: 공항철도·공항버스·택시. 운행 시간은 공식 안내 확인.","Incheon: airport railway, buses or taxis. Check official schedules.","仁川：空港鉄道・バス・タクシー。公式時刻表を確認。","仁川：机场铁路、巴士或出租车。请查看官方时刻表。"],["김포공항: 지하철 5·9호선 및 공항철도 등.","Gimpo: subway lines 5 and 9, airport railway and other services.","金浦：地下鉄5・9号線、空港鉄道など。","金浦：地铁5号线、9号线及机场铁路等。"],["김해공항: 부산김해경전철·버스·택시.","Gimhae: Busan–Gimhae light rail, buses or taxis.","金海：釜山金海軽電鉄・バス・タクシー。","金海：釜山金海轻轨、巴士或出租车。"]],[["대중교통에서는 조용히 대화하세요.","Keep voices low on public transport.","公共交通機関では静かに。","乘坐公共交通时轻声交谈。"],["신발을 벗는 공간인지 확인하세요.","Check whether shoes should be removed.","靴を脱ぐ場所か確認しましょう。","确认是否需要脱鞋。"],["사진 촬영 전 허용 여부를 확인하세요.","Check permission before taking photos.","撮影前に許可を確認しましょう。","拍照前确认是否允许。"]],[["공항·역·공공시설에서 무료 와이파이 제공 여부를 확인하세요.","Check for free Wi-Fi at airports, stations and public facilities.","空港・駅・公共施設の無料Wi-Fiを確認。","在机场、车站及公共设施确认免费Wi-Fi。"],["공식 네트워크 이름을 확인하고 민감한 금융 거래는 피하세요.","Verify the official network name and avoid sensitive financial transactions.","公式ネットワーク名を確認し、重要な金融取引は避けましょう。","确认官方网络名称，避免敏感金融交易。"]],[["서울: 경복궁 → 북촌 → 인사동","Seoul: Gyeongbokgung → Bukchon → Insadong","ソウル：景福宮 → 北村 → 仁寺洞","首尔：景福宫 → 北村 → 仁寺洞"],["부산: 해운대 → 광안리","Busan: Haeundae → Gwangalli","釜山：海雲台 → 広安里","釜山：海云台 → 广安里"],["경주: 대릉원 → 첨성대 → 동궁과 월지","Gyeongju: Daereungwon → Cheomseongdae → Donggung and Wolji","慶州：大陵苑 → 瞻星台 → 東宮と月池","庆州：大陵苑 → 瞻星台 → 东宫与月池"]],[["고정 공휴일 예시: 1/1, 3/1, 5/5, 6/6, 8/15, 10/3, 10/9, 12/25","Examples of fixed-date holidays: Jan 1, Mar 1, May 5, Jun 6, Aug 15, Oct 3, Oct 9, Dec 25","固定祝日の例：1/1、3/1、5/5、6/6、8/15、10/3、10/9、12/25","固定节假日示例：1/1、3/1、5/5、6/6、8/15、10/3、10/9、12/25"],["설날·추석·부처님오신날은 해마다 날짜가 다릅니다. 대체공휴일과 임시공휴일은 별도 확인하세요.","Lunar New Year, Chuseok and Buddha’s Birthday vary by year. Check substitute and temporary holidays separately.","旧正月・秋夕・釈迦誕生日は毎年異なります。振替・臨時休日も確認。","春节、中秋节及佛诞日每年日期不同。另行确认补休及临时假日。"]]];
+ const labels=[['여행 준비 가이드','Travel guide','旅行準備ガイド','旅行准备指南'],['뒤로','Back','戻る','返回'],['아직 본 여행지가 없어요','No recently viewed destinations','閲覧履歴はありません','暂无浏览记录'],['기록 삭제','Clear history','履歴を削除','清除记录']];
+ const col=()=>({ko:0,en:1,ja:2,zh:3}[lang.value]??1);
+ function read(k){try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+ const recentKey='veloaViewedV1',checkKey='veloaChecklistV1';
+ const original=window.showDestination;
+ if(typeof original==='function')window.showDestination=function(index){const result=original.apply(this,arguments);if(Number.isInteger(index)&&cities[index])save(recentKey,[index,...read(recentKey).filter(x=>x!==index)].slice(0,12));return result;};
+ const launch=document.createElement('button');launch.id='veloaGuideLaunch';launch.type='button';box.append(launch);
+ const page=document.createElement('section');page.id='veloaGuide';page.hidden=true;page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');document.body.append(page);
+ let current=-1,previous='';
+ function node(tag,t,parent){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e;}
+ function close(){page.hidden=true;document.body.style.overflow=previous;launch.focus();}
+ function draw(i){current=i;page.replaceChildren();const inner=node('div','',page);inner.className='guide-inner';const c=col();const back=node('button','← '+labels[1][c],inner);back.onclick=()=>i<0?close():draw(-1);node('h2',i<0?labels[0][c]:names[i][c],inner);page.setAttribute('aria-label',i<0?labels[0][c]:names[i][c]);
+ if(i<0){names.forEach((n,j)=>{const b=node('button',n[c]+'  ›',inner);b.onclick=()=>draw(j);});}
+ else if(i===0){const history=read(recentKey).filter(x=>Number.isInteger(x)&&cities[x]);if(!history.length)node('p',labels[2][c],inner);history.forEach(x=>{const n={ko:2,en:1,ja:3,zh:4}[lang.value]||1;const b=node('button',cities[x][n],inner);b.onclick=()=>{close();showDestination(x);};});if(history.length){const b=node('button',labels[3][c],inner);b.onclick=()=>{save(recentKey,[]);draw(0);};}}
+ else content[i].forEach((item,j)=>{const row=node(i===1?'label':'div','',inner);row.className='guide-row';row.style.display='block';if(i===1){const cb=document.createElement('input');cb.type='checkbox';cb.checked=read(checkKey).includes(j);row.append(cb);cb.onchange=()=>{const a=read(checkKey).filter(x=>x!==j);if(cb.checked)a.push(j);save(checkKey,a);};}node('span',item[c],row);if(i===2&&c!==0)node('p',item[0],row);});
+ page.scrollTop=0;back.focus({preventScroll:true});}
+ launch.onclick=()=>{previous=document.body.style.overflow;document.body.style.overflow='hidden';page.hidden=false;draw(-1);};
+ lang.addEventListener('change',()=>{launch.textContent=labels[0][col()];if(!page.hidden)draw(current);});launch.textContent=labels[0][col()];
+ page.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();current<0?close():draw(-1);}});
+})();
+</script>
 </body>
 
 
