@@ -16164,7 +16164,11 @@ function previous(){
  if(visible("veloaGuide")){by("veloaGuide").querySelector("button")?.click();return true;}
  if(visible("attractionDetailPage")){closeAttractionDetail();return true;}
  if(visible("destinationPage")){closeDestination();return true;}
- if(visible("veloaSettings")){closeVeloaSettings();return true;}
+ if(by("veloaIosDialog")?.open){by("veloaIosDialog").close();return true;}
+ if(visible("veloaSettings")){if(visible("settingsContent")){by("settingsContent").hidden=true;return true;}closeVeloaSettings();return true;}
+ if(visible("veloaConveniencePanel")){by("veloaConveniencePanel").querySelector("button")?.click();return true;}
+ for(const id of ["transportInfo","smartInfo","plannerForm","veloaPanel","veloaHelpBody"]){if(visible(id)){by(id).hidden=true;return true;}}
+
  if(restore())return true;
  if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
  return false;
@@ -16176,6 +16180,8 @@ function userGuard(){if(handling)return;if(!window.__veloaGestureGuard){window._
 document.addEventListener("pointerup",userGuard,true);
 document.addEventListener("touchend",userGuard,{capture:true,passive:true});
 document.addEventListener("keydown",userGuard,true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented){if(goPrevious())e.preventDefault();}});
+
 window.addEventListener("pageshow",()=>{if(!history.state?.veloaBackGuard){armed=false;arm();}});
 window.addEventListener("popstate",()=>{
  armed=false;handling=true;
