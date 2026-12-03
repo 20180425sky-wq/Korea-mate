@@ -16395,7 +16395,15 @@ window.veloaPhraseCard=(row,item,c)=>{
 const add=(tag,t,cls,parent=row)=>{const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e;};
 const w=words[c]||words[1];add("p",item[0],"veloa-phrase-ko");if(c!==0){add("div",item[c]);if(sounds[item[0]])add("p",sounds[item[0]][c-1],"veloa-phrase-sound");}
 const actions=add("div","","veloa-phrase-actions");const status=add("small","");status.setAttribute("role","status");
-function speak(rate){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error("unsupported");const synth=window.speechSynthesis;const u=new SpeechSynthesisUtterance(item[0]);u.lang="ko-KR";u.rate=rate;const v=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith("ko"));if(v)u.voice=v;window.veloaCurrentUtterance=u;u.onerror=()=>{status.textContent=w[3];};status.textContent="";synth.cancel();synth.speak(u);synth.resume();}catch(e){status.textContent=w[3];}}
+function speak(rate){
+const token=(window.veloaSpeechToken||0)+1;window.veloaSpeechToken=token;
+if(window.veloaPhraseAudio){window.veloaPhraseAudio.pause();}
+const synth=window.speechSynthesis;if(synth)synth.cancel();
+status.textContent="";
+let fallbackStarted=false,started=false;
+function fallback(){if(fallbackStarted||window.veloaSpeechToken!==token)return;fallbackStarted=true;if(synth)synth.cancel();const audio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ko&q="+encodeURIComponent(item[0]));window.veloaPhraseAudio=audio;audio.playbackRate=rate;audio.onerror=()=>{if(window.veloaSpeechToken===token)status.textContent=w[3];};audio.play().catch(()=>{if(window.veloaSpeechToken===token)status.textContent=w[3];});}
+try{if(!synth||!window.SpeechSynthesisUtterance){fallback();return;}const u=new SpeechSynthesisUtterance(item[0]);u.lang="ko-KR";u.rate=rate;const v=synth.getVoices().find(v=>v.lang.toLowerCase().startsWith("ko"));if(!v&&synth.getVoices().length){fallback();return;}if(v)u.voice=v;window.veloaCurrentUtterance=u;u.onstart=()=>{started=true;};u.onerror=fallback;synth.speak(u);synth.resume();setTimeout(()=>{if(!started)fallback();},1800);}catch(e){fallback();}
+}
 function action(label,fn){const b=add("button",label,"",actions);b.type="button";b.style.pointerEvents="auto";b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();fn();});}
 action("🔊 "+w[0],()=>speak(0.95));action(w[1],()=>speak(0.65));action(w[2],()=>{document.getElementById("veloaPhraseLarge")?.remove();const d=document.createElement("div");d.id="veloaPhraseLarge";d.setAttribute("role","dialog");d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:white;color:#17233d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;box-sizing:border-box";const p=add("p",item[0],"",d);p.style.fontSize="clamp(28px,8vw,48px)";const b=add("button","×","",d);b.type="button";b.style.cssText="min-height:44px;width:64px;background:#204a79;color:white";b.onclick=()=>d.remove();document.body.append(d);});
 };
