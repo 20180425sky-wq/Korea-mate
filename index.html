@@ -15331,32 +15331,7 @@ small{
 }
 </style>
 
-<style>
-#veloaToolScreen[hidden]{display:none!important}
-#veloaToolScreen{position:fixed;inset:0;z-index:1000;background:#14243d;color:#fff;overflow:auto;overscroll-behavior:contain;padding:0 12px 28px;box-sizing:border-box}
-#veloaToolScreenHeader{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:#14243d;padding:12px 0}
-#veloaToolScreenHeader button{min-width:44px;min-height:44px;background:#204a79!important;color:#ffd54f!important;border:0;border-radius:12px}
-#veloaToolScreenContent{max-width:976px;margin:auto}
-#veloaToolScreenContent > *{margin:0 auto 12px!important;width:100%!important;box-sizing:border-box}
-#veloaToolScreenContent > .veloa-compact-hidden{display:block!important}
-</style>
-<script>
-(()=>{
-const by=id=>document.getElementById(id),box=by("veloaHomeShortcuts"),lang=by("lang");if(!box)return;
-const page=document.createElement("section");page.id="veloaToolScreen";page.hidden=true;
-const head=document.createElement("div");head.id="veloaToolScreenHeader";
-const back=document.createElement("button");back.type="button";back.textContent="←";
-const title=document.createElement("strong");head.append(back,title);
-const content=document.createElement("div");content.id="veloaToolScreenContent";page.append(head,content);document.body.append(page);
-let moved=[],overflow="",scroll=0;
-function close(){if(page.hidden)return;for(const [el,anchor] of moved){anchor.replaceWith(el);}moved=[];page.hidden=true;document.body.style.overflow=overflow;window.scrollTo(0,scroll);}
-back.onclick=close;
-function open(ids,label){close();const elements=ids.map(by).filter(Boolean);if(!elements.length)return;scroll=window.scrollY;overflow=document.body.style.overflow;title.textContent=label;back.setAttribute("aria-label",({ko:"뒤로가기",en:"Back",ja:"戻る",zh:"返回"})[lang?.value]||"Back");for(const el of elements){const anchor=document.createComment("veloa-tool-anchor");el.before(anchor);moved.push([el,anchor]);content.append(el);}page.hidden=false;document.body.style.overflow="hidden";page.scrollTop=0;}
-function registerScreen(){history.pushState({...history.state,veloaBackGuard:true,veloaToolView:true},"");}
-const mapping={4:["veloaRoutes"],5:["veloaFestivals"],6:["veloaTranslator"],7:["veloaCurrency"],9:["veloaTransport"],10:["veloaGPS"],11:["veloaHelpCenter"]};
-box.addEventListener("click",e=>{const b=e.target.closest(".shortcut-grid button");if(!b)return;const i=Array.from(box.querySelectorAll(".shortcut-grid button")).indexOf(b);if(i===8){const summary=by("veloaWeather")?.querySelector("summary");if(summary){e.preventDefault();e.stopImmediatePropagation();summary.click();registerScreen();}return;}if(!mapping[i])return;e.preventDefault();e.stopImmediatePropagation();if(i===11&&by("veloaHelpBody"))by("veloaHelpBody").hidden=false;open(mapping[i],b.textContent.trim());registerScreen();},true);
-})();
-</script>
+
 
 </body>
 
@@ -16207,11 +16182,10 @@ function screenSignature(){return screenIds.map(id=>{const el=by(id);return el&&
 function activate(e){if(handling||restoring||!e.isTrusted)return;userGuard();const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;const before=snapshot(),sig=screenSignature();queueMicrotask(()=>{if(handling||restoring)return;const next=snapshot();if(key(next)!==key(before)||screenSignature()!==sig){arm(true);trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;});}
 document.addEventListener("click",activate,true);
 // Chromium may skip history entries created before the first user gesture.
-function userGuard(e){if(handling||restoring||(e&&!e.isTrusted))return; if(!window.__veloaGestureGuard&&navigator.userActivation?.isActive){window.__veloaGestureGuard=true;armed=false;}arm();}
+function userGuard(e){if(handling||restoring||(e&&!e.isTrusted))return;if(!window.__veloaGestureGuard){window.__veloaGestureGuard=true;armed=false;}arm();}
 document.addEventListener("click",userGuard,true);
 
-document.addEventListener("pointerup",userGuard,true);
-document.addEventListener("touchend",userGuard,{capture:true,passive:true});
+window.addEventListener("veloa:screen-open",()=>{if(!handling&&!restoring)arm(true);});
 document.addEventListener("keydown",userGuard,true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented){if(goPrevious())e.preventDefault();}});
 
@@ -16219,14 +16193,40 @@ window.addEventListener("pageshow",()=>{armed=!!history.state?.veloaBackGuard;})
 window.addEventListener("popstate",()=>{
  armed=false;handling=true;restoring=true;
  try{
- if(previous()){last=0;toast.hidden=true;if(!history.state?.veloaBackGuard)arm();else armed=true;return;}
+ if(previous()){last=0;toast.hidden=true;armed=!!history.state?.veloaBackGuard;if(!armed)arm();return;}
  const now=Date.now();
- if(now-last<2000){last=0;toast.hidden=true;return;}
+ if(now-last<2000){last=0;toast.hidden=true;arm();return;}
  last=now;const words={ko:"한 번 더 누르면 앱이 종료됩니다.",en:"Press back again to exit.",ja:"もう一度押すと終了します。",zh:"再按一次退出。"};
  toast.textContent=words[by("lang")?.value]||words.en;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true;},2000);arm();
  }finally{handling=false;setTimeout(()=>{restoring=false;},0);}
 });
 // Wait for real interaction before creating browser history entries.
+})();
+</script>
+<style>
+#veloaToolScreen[hidden]{display:none!important}
+#veloaToolScreen{position:fixed;inset:0;z-index:1000;background:#14243d;color:#fff;overflow:auto;overscroll-behavior:contain;padding:0 12px 28px;box-sizing:border-box}
+#veloaToolScreenHeader{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:#14243d;padding:12px 0}
+#veloaToolScreenHeader button{min-width:44px;min-height:44px;background:#204a79!important;color:#ffd54f!important;border:0;border-radius:12px}
+#veloaToolScreenContent{max-width:976px;margin:auto}
+#veloaToolScreenContent > *{margin:0 auto 12px!important;width:100%!important;box-sizing:border-box}
+#veloaToolScreenContent > .veloa-compact-hidden{display:block!important}
+</style>
+<script>
+(()=>{
+const by=id=>document.getElementById(id),box=by("veloaHomeShortcuts"),lang=by("lang");if(!box)return;
+const page=document.createElement("section");page.id="veloaToolScreen";page.hidden=true;
+const head=document.createElement("div");head.id="veloaToolScreenHeader";
+const back=document.createElement("button");back.type="button";back.textContent="←";
+const title=document.createElement("strong");head.append(back,title);
+const content=document.createElement("div");content.id="veloaToolScreenContent";page.append(head,content);document.body.append(page);
+let moved=[],overflow="",scroll=0;
+function close(){if(page.hidden)return;for(const [el,anchor] of moved){anchor.replaceWith(el);}moved=[];page.hidden=true;document.body.style.overflow=overflow;window.scrollTo(0,scroll);}
+back.onclick=close;
+function open(ids,label){close();const elements=ids.map(by).filter(Boolean);if(!elements.length)return;scroll=window.scrollY;overflow=document.body.style.overflow;title.textContent=label;back.setAttribute("aria-label",({ko:"뒤로가기",en:"Back",ja:"戻る",zh:"返回"})[lang?.value]||"Back");for(const el of elements){const anchor=document.createComment("veloa-tool-anchor");el.before(anchor);moved.push([el,anchor]);content.append(el);}page.hidden=false;document.body.style.overflow="hidden";page.scrollTop=0;}
+function registerScreen(){window.dispatchEvent(new Event("veloa:screen-open"));}
+const mapping={4:["veloaRoutes"],5:["veloaFestivals"],6:["veloaTranslator"],7:["veloaCurrency"],9:["veloaTransport"],10:["veloaGPS"],11:["veloaHelpCenter"]};
+box.addEventListener("click",e=>{const b=e.target.closest(".shortcut-grid button");if(!b)return;const i=Array.from(box.querySelectorAll(".shortcut-grid button")).indexOf(b);if(i===8){const summary=by("veloaWeather")?.querySelector("summary");if(summary){e.preventDefault();e.stopImmediatePropagation();summary.click();registerScreen();}return;}if(!mapping[i])return;e.preventDefault();e.stopImmediatePropagation();if(i===11&&by("veloaHelpBody"))by("veloaHelpBody").hidden=false;open(mapping[i],b.textContent.trim());registerScreen();},true);
 })();
 </script>
 </body>
