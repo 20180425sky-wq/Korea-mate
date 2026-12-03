@@ -15824,7 +15824,7 @@ body > header #veloaLanguageCorner #lang{position:static!important;width:auto!im
  function draw(i){current=i;page.dataset.guideIndex=String(i);page.replaceChildren();const inner=node('div','',page);inner.className='guide-inner';const c=col();const back=node('button','← '+labels[1][c],inner);back.onclick=()=>i<0?close():draw(-1);node('h2',i<0?labels[0][c]:names[i][c],inner);page.setAttribute('aria-label',i<0?labels[0][c]:names[i][c]);
  if(i<0){names.forEach((n,j)=>{const b=node('button',n[c]+'  ›',inner);b.onclick=()=>draw(j);});}
  else if(i===0){const history=read(recentKey).filter(x=>Number.isInteger(x)&&cities[x]);if(!history.length)node('p',labels[2][c],inner);history.forEach(x=>{const n={ko:2,en:1,ja:3,zh:4}[lang.value]||1;const b=node('button',cities[x][n],inner);b.onclick=()=>{close();showDestination(x);};});if(history.length){const b=node('button',labels[3][c],inner);b.onclick=()=>{save(recentKey,[]);draw(0);};}}
- else content[i].forEach((item,j)=>{const row=node(i===1?'label':'div','',inner);row.className='guide-row';row.style.display='block';if(i===1){const cb=document.createElement('input');cb.type='checkbox';cb.checked=read(checkKey).includes(j);row.append(cb);cb.onchange=()=>{const a=read(checkKey).filter(x=>x!==j);if(cb.checked)a.push(j);save(checkKey,a);};}node('span',item[c],row);if(i===2&&c!==0)node('p',item[0],row);});
+ else content[i].forEach((item,j)=>{const row=node(i===1?'label':'div','',inner);row.className='guide-row';row.style.display='block';if(i===1){const cb=document.createElement('input');cb.type='checkbox';cb.checked=read(checkKey).includes(j);row.append(cb);cb.onchange=()=>{const a=read(checkKey).filter(x=>x!==j);if(cb.checked)a.push(j);save(checkKey,a);};}if(i===2){window.veloaPhraseCard(row,item,c);}else node('span',item[c],row);});
  page.scrollTop=0;back.focus({preventScroll:true});}
  launch.onclick=()=>{previous=document.body.style.overflow;document.body.style.overflow='hidden';page.hidden=false;draw(-1);};
  lang.addEventListener('change',()=>{launch.textContent=labels[0][col()];if(!page.hidden)draw(current);});launch.textContent=labels[0][col()];
@@ -16373,6 +16373,33 @@ body > header #veloaLanguageCorner{border:0!important;box-shadow:none!important;
 body > header #veloaLanguageCorner #lang{border:0!important;box-shadow:none!important;outline:none!important}
 body > header #veloaLanguageCorner #lang:focus-visible{outline:2px solid #64748b!important;outline-offset:2px}
 </style>
+
+<style>
+.veloa-phrase-ko{font-size:21px;font-weight:750;margin:0 0 5px}
+.veloa-phrase-sound{font-size:18px;font-weight:650;color:#0869c8;margin:6px 0}
+.veloa-phrase-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.veloa-phrase-actions button{flex:1 1 auto;width:auto!important;text-align:center!important;font-size:12px!important;padding:6px!important;min-height:44px!important}
+</style>
+<script>
+(()=>{
+const sounds={
+"안녕하세요":["Annyeonghaseyo","アンニョンハセヨ","安宁哈塞哟"],
+"감사합니다":["Gamsahamnida","カムサハムニダ","卡姆萨哈姆尼达"],
+"얼마예요?":["Eolmayeyo?","オルマエヨ？","奥尔玛耶哟？"],
+"화장실이 어디예요?":["Hwajangsiri eodiyeyo?","ファジャンシリ オディエヨ？","华张西里 奥迪耶哟？"],
+"이 주소로 가 주세요":["I jusoro ga juseyo","イ ジュソロ カ ジュセヨ","伊 朱索罗 卡 朱塞哟"],
+"도와주세요":["Dowajuseyo","トワジュセヨ","多瓦朱塞哟"],
+"알레르기가 있어요":["Allereugiga isseoyo","アルレルギガ イッソヨ","阿勒勒吉嘎 伊索哟"]};
+const words=[["듣기","천천히","크게 보기","음성을 사용할 수 없습니다."],["Listen","Slow","Show large","Audio unavailable."],["聞く","ゆっくり","大きく表示","音声を利用できません。"],["听发音","慢速","放大显示","无法播放语音。"]];
+window.veloaPhraseCard=(row,item,c)=>{
+const add=(tag,t,cls,parent=row)=>{const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e;};
+const w=words[c]||words[1];add("p",item[0],"veloa-phrase-ko");if(c!==0){add("div",item[c]);if(sounds[item[0]])add("p",sounds[item[0]][c-1],"veloa-phrase-sound");}
+const actions=add("div","","veloa-phrase-actions");const status=add("small","");status.setAttribute("role","status");
+function speak(rate){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){status.textContent=w[3];return;}const u=new SpeechSynthesisUtterance(item[0]);u.lang="ko-KR";u.rate=rate;const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith("ko"));if(v)u.voice=v;u.onerror=()=>{status.textContent=w[3];};status.textContent="";speechSynthesis.cancel();speechSynthesis.speak(u);}
+add("button","🔊 "+w[0],"",actions).onclick=()=>speak(0.95);add("button",w[1],"",actions).onclick=()=>speak(0.65);add("button",w[2],"",actions).onclick=()=>{const d=document.createElement("dialog");d.style.cssText="max-width:90vw;padding:24px;border:0;border-radius:16px;color:#17233d;background:white";const p=add("p",item[0],"",d);p.style.fontSize="clamp(28px,8vw,48px)";const b=add("button","×","",d);b.setAttribute("aria-label","Close");b.onclick=()=>d.close();d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();};
+};
+})();
+</script>
 </body>
 
 
