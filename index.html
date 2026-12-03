@@ -7107,25 +7107,15 @@ async function resolveTransportPlace(value){
  transportCache.set(key,result);
  return result;
 }
-document.getElementById("transportSearch").onclick=async()=>{
- const start=document.getElementById("transportStart").value.trim();
- const end=document.getElementById("transportEnd").value.trim();
- const msg=document.getElementById("transportMessage");
- const button=document.getElementById("transportSearch");
- if(!start||!end){msg.textContent=currentTransportWords().error;return;}
- const lang=document.getElementById("lang").value;
- const labels=({ko:["장소 검색 중…","장소를 확인하지 못했습니다. 더 정확한 지명이나 한국어 주소를 입력하세요."],en:["Finding places…","Could not resolve both places. Try a more specific name or Korean address."],ja:["場所を検索中…","場所を確認できません。詳しい地名または韓国語の住所を入力してください。"],zh:["正在查找地点…","无法确认地点，请输入更详细的地名或韩文地址。"]})[lang]||["Finding places…","Could not resolve both places. Try a more specific name or Korean address."];
- button.disabled=true;msg.textContent=labels[0];
- try{
- const a=await resolveTransportPlace(start);const b=await resolveTransportPlace(end);
- const rad=x=>x*Math.PI/180;
- const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;
- const km=6371*2*Math.asin(Math.sqrt(Math.min(1,h)));
- document.getElementById("transportStart").value=a.name;document.getElementById("transportEnd").value=b.name;
- msg.textContent=a.name+" → "+b.name+" · "+km.toFixed(1)+" km · "+(({ko:"직선거리 (실제 경로 아님). 대중교통 경로 데이터 미연동.",ja:"直線距離（実際の経路ではありません）。",zh:"直线距离（非实际路线）。"})[lang]||"Straight-line distance, not a transit route.");
- }catch(e){msg.textContent=labels[1];}
- finally{button.disabled=false;}
-};
+const routeStart=document.getElementById("transportStart"),routeEnd=document.getElementById("transportEnd"),routeButton=document.getElementById("transportSearch"),routeMsg=document.getElementById("transportMessage");
+const gpsButton=document.createElement("button");gpsButton.type="button";routeStart.before(gpsButton);
+const routeOutput=document.createElement("div");routeMsg.after(routeOutput);routeOutput.setAttribute("aria-live","polite");
+const routeWords={ko:["현재 위치 사용","현재 위치","경로 검색 중…","출발지와 목적지를 입력하세요.","교통 API 연결이 필요합니다.","경로를 찾지 못했습니다.","도보","지하철","버스","분","원","정거장","출구","위치 확인 실패","위치와 목적지 좌표는 경로 검색 서비스로 전송됩니다."],en:["Use current location","Current location","Finding routes…","Enter departure and destination.","Transit API configuration required.","No route found.","Walk","Subway","Bus","min","KRW","stops","Exit","Location unavailable","Location and destination coordinates are sent to the routing service."],ja:["現在地を使用","現在地","経路を検索中…","出発地と目的地を入力してください。","交通APIの設定が必要です。","経路が見つかりません。","徒歩","地下鉄","バス","分","ウォン","駅","出口","位置情報を取得できません","位置情報と目的地の座標は経路検索サービスに送信されます。"],zh:["使用当前位置","当前位置","正在搜索路线…","请输入起点和终点。","需要配置交通API。","未找到路线。","步行","地铁","公交","分钟","韩元","站","出口","无法定位","位置和目的地坐标将发送至路线查询服务。"]};
+const rw=()=>routeWords[(document.getElementById("lang").value||"en").split("-")[0]]||routeWords.en;
+let gps=null;const privacy=document.createElement("small");gpsButton.after(privacy);function routeLanguage(){gpsButton.textContent="📍 "+rw()[0];privacy.textContent=rw()[14];routeOutput.replaceChildren();if(gps)routeStart.value=rw()[1];}routeLanguage();document.getElementById("lang").addEventListener("change",routeLanguage);
+routeStart.addEventListener("input",()=>gps=null);
+gpsButton.onclick=()=>{if(!navigator.geolocation){routeMsg.textContent=rw()[13];return;}gpsButton.disabled=true;navigator.geolocation.getCurrentPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,name:rw()[1]};routeStart.value=rw()[1];gpsButton.disabled=false;},()=>{routeMsg.textContent=rw()[13];gpsButton.disabled=false;},{timeout:12000});};
+routeButton.onclick=async()=>{const w=rw(),start=routeStart.value.trim(),end=routeEnd.value.trim();routeOutput.replaceChildren();if(!start||!end){routeMsg.textContent=w[3];return;}routeButton.disabled=true;routeMsg.textContent=w[2];try{const a=gps||await resolveTransportPlace(start),b=await resolveTransportPlace(end);const p=new URLSearchParams({SX:a.lon,SY:a.lat,EX:b.lon,EY:b.lat});const res=await fetch("/api/transit?"+p,{signal:AbortSignal.timeout(20000)});const data=await res.json();if(data.error==="not_configured"){routeMsg.textContent=w[4];return;}if(!res.ok||!data.paths?.length)throw Error();routeMsg.textContent=a.name+" → "+b.name;const add=(parent,tag,t)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n;};for(const path of data.paths){const card=add(routeOutput,"article","");card.style.cssText="padding:14px;margin:10px 0;border:1px solid #8792a5;border-radius:12px";const info=path.info||{};add(card,"h4",[Number.isFinite(info.totalTime)?info.totalTime+" "+w[9]:"",Number.isFinite(info.payment)?info.payment+" "+w[10]:""].filter(Boolean).join(" · "));const list=add(card,"ol","");for(const s of path.subPath||[]){const lane=(s.lane||[]).map(x=>x.name||x.busNo).filter(Boolean).join(" / ");const mode=s.trafficType===1?w[7]:s.trafficType===2?w[8]:w[6];const details=[mode,lane,s.startName&&s.endName?s.startName+" → "+s.endName:"",Number.isFinite(s.sectionTime)?s.sectionTime+" "+w[9]:"",Number.isFinite(s.stationCount)?s.stationCount+" "+w[11]:"",s.endExitNo?w[12]+" "+s.endExitNo:""].filter(Boolean);const li=add(list,"li",details.join(" · "));li.style.margin="10px 0";}}}catch(e){routeMsg.textContent=w[5];}finally{routeButton.disabled=false;}};
 
 const section=document.getElementById("veloaTransport");
 const smart=document.getElementById("smartTravel");
