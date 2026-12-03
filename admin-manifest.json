@@ -1,0 +1,26 @@
+
+{
+  "id": "/admin.html",
+  "name": "KOREAVELOA ADMIN",
+  "short_name": "벨로아 관리자",
+  "description": "코리아벨로아 관리자 전용 앱",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071b3b",
+  "theme_color": "#071b3b",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
