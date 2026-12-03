@@ -16173,16 +16173,18 @@ function previous(){
  if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
  return false;
 }
-function activate(e){if(handling)return;if(!history.state?.veloaBackGuard)armed=false;arm();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
+function activate(e){if(handling)return;userGuard();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
 document.addEventListener("click",activate,true);
 // Chromium may skip history entries created before the first user gesture.
-function userGuard(){if(handling)return;if(!window.__veloaGestureGuard){window.__veloaGestureGuard=true;armed=false;}arm();}
+function userGuard(){if(handling)return; if(!window.__veloaGestureGuard&&navigator.userActivation?.isActive){window.__veloaGestureGuard=true;armed=false;}arm();}
+document.addEventListener("click",userGuard,true);
+
 document.addEventListener("pointerup",userGuard,true);
 document.addEventListener("touchend",userGuard,{capture:true,passive:true});
 document.addEventListener("keydown",userGuard,true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented){if(goPrevious())e.preventDefault();}});
 
-window.addEventListener("pageshow",()=>{if(!history.state?.veloaBackGuard){armed=false;arm();}});
+window.addEventListener("pageshow",()=>{armed=!!history.state?.veloaBackGuard;});
 window.addEventListener("popstate",()=>{
  armed=false;handling=true;
  try{
@@ -16193,7 +16195,7 @@ window.addEventListener("popstate",()=>{
  toast.textContent=words[by("lang")?.value]||words.en;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true;},2000);arm();
  }finally{handling=false;}
 });
-arm();
+// Wait for real interaction before creating browser history entries.
 })();
 </script>
 </body>
