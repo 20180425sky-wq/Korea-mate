@@ -14437,7 +14437,23 @@ updateNotice();
  }catch(e){
   screen.hidden=false;
  }
-})();
+
+<style>
+html.veloa-loading body{
+ visibility:hidden!important;
+}
+html.veloa-loading{
+ background:#ffffff!important;
+}
+</style>
+<script>
+try{
+ if(localStorage.getItem("veloaWelcomeDone")!=="yes"){
+  document.documentElement.classList.add("veloa-loading");
+ }
+}catch(e){}
+</script>
+
 </script>
 
 
