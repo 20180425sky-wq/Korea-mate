@@ -16140,7 +16140,7 @@ sync();
 (()=>{
 const nav=document.getElementById("veloaBottomNav"),bar=document.getElementById("veloaScreenBar");if(!nav||!bar)return;
 const by=id=>document.getElementById(id);
-const visible=id=>{const e=by(id);return e&&!e.hidden&&getComputedStyle(e).display!=="none";};
+const visible=id=>{const e=by(id);return !!(e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");};
 const toast=document.createElement("div");toast.id="veloaBackToast";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
 let last=0,timer,handling=false,armed=false,restoring=false;
 const trail=[];
@@ -16173,33 +16173,29 @@ function previous(){
  if(visible("veloaConveniencePanel")){by("veloaConveniencePanel").querySelector("button")?.click();return true;}
  for(const id of ["transportInfo","smartInfo","plannerForm","veloaPanel","veloaHelpBody"]){if(visible(id)){by(id).hidden=true;return true;}}
 
- if(restore())return true;
- if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
+ if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;trail.length=0;return true;}
  return false;
 }
-const screenIds=["veloaRoutes","veloaFestivals","veloaCurrency","veloaTranslator","veloaWeather","veloaTransport","smartTravel","veloaPartners","veloaQuickAccess","veloaAttractionGuide","veloaLocalGuide","veloaFavoriteCollection","places","heading","attractionResults"];
-function screenSignature(){return screenIds.map(id=>{const el=by(id);return el&&!el.hidden&&!el.classList.contains("veloa-compact-hidden")&&getComputedStyle(el).display!=="none"?id:"";}).join("|");}
-function activate(e){if(handling||restoring||!e.isTrusted)return;userGuard();const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;const before=snapshot(),sig=screenSignature();queueMicrotask(()=>{if(handling||restoring)return;const next=snapshot();if(key(next)!==key(before)||screenSignature()!==sig){arm(true);trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;});}
-document.addEventListener("click",activate,true);
-// Chromium may skip history entries created before the first user gesture.
-function userGuard(e){if(handling||restoring||(e&&!e.isTrusted))return;if(!window.__veloaGestureGuard){window.__veloaGestureGuard=true;armed=false;}arm();}
-document.addEventListener("click",userGuard,true);
-
-window.addEventListener("veloa:screen-open",()=>{if(!handling&&!restoring)arm(true);});
-document.addEventListener("keydown",userGuard,true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented){if(goPrevious())e.preventDefault();}});
-
+const screenIds=["veloaToolScreen","veloaWeatherPage","veloaGuide","destinationPage","attractionDetailPage","veloaSettings","veloaRoutes","veloaFestivals","veloaCurrency","veloaTranslator","veloaTransport","smartTravel","transportInfo","smartInfo","plannerForm","veloaHelpBody"];
+function screenSignature(){return JSON.stringify([key(snapshot()),screenIds.filter(visible)]);}
+function guard(){if(!history.state?.veloaBackGuard){history.pushState({...history.state,veloaBackGuard:true},"");}armed=true;}
+document.addEventListener("click",e=>{
+ if(!e.isTrusted||handling||restoring)return;
+ guard();
+ const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;
+ const before=snapshot(),sig=screenSignature();
+ setTimeout(()=>{if(handling||restoring)return;const next=snapshot();if(screenSignature()!==sig){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;},0);
+},true);
+window.addEventListener("veloa:screen-open",guard);
 window.addEventListener("pageshow",()=>{armed=!!history.state?.veloaBackGuard;});
 window.addEventListener("popstate",()=>{
- armed=false;handling=true;restoring=true;
- try{
- if(previous()){last=0;toast.hidden=true;armed=!!history.state?.veloaBackGuard;if(!armed)arm();return;}
- const now=Date.now();
- if(now-last<2000){last=0;toast.hidden=true;arm();return;}
- last=now;const words={ko:"한 번 더 누르면 앱이 종료됩니다.",en:"Press back again to exit.",ja:"もう一度押すと終了します。",zh:"再按一次退出。"};
- toast.textContent=words[by("lang")?.value]||words.en;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true;},2000);arm();
- }finally{handling=false;setTimeout(()=>{restoring=false;},0);}
+ if(handling)return;
+ handling=true;restoring=true;
+ try{guard();if(!previous()){navButtons()[0]?.click();window.scrollTo(0,0);}}
+ catch(error){console.error("VELOA back navigation",error);navButtons()[0]?.click();}
+ finally{handling=false;setTimeout(()=>{restoring=false;},0);}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();goPrevious();}});
 // Wait for real interaction before creating browser history entries.
 })();
 </script>
