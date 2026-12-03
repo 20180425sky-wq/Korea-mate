@@ -16246,6 +16246,24 @@ body.veloa-compact-home #veloaPopular .popular-grid button{flex:0 0 46%;scroll-s
 body.veloa-compact-home #veloaPopular{margin-top:8px!important;padding-top:8px!important}
 #veloaBottomNav{position:fixed!important;bottom:0!important}
 </style>
+
+<style>
+body.veloa-focused #places:not(.veloa-compact-hidden),body.veloa-browsing #places:not(.veloa-compact-hidden){display:flex!important;flex-direction:column!important;gap:0!important;overflow:visible!important}
+body.veloa-focused #places>article,body.veloa-browsing #places>article{display:grid!important;grid-template-columns:clamp(88px,27vw,130px) minmax(0,1fr)!important;align-items:center!important;gap:12px!important;padding:12px 0!important;border:0!important;border-bottom:1px solid #36577a!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+body.veloa-focused #places>article>img,body.veloa-browsing #places>article>img{width:100%!important;height:auto!important;aspect-ratio:1!important;object-fit:cover!important;border-radius:12px!important;margin:0!important}
+body.veloa-focused #places .city-info,body.veloa-browsing #places .city-info{padding:0!important;gap:5px!important}
+body.veloa-focused #places .city-info h2,body.veloa-browsing #places .city-info h2{font-size:17px!important;margin:0!important}
+body.veloa-focused #places .city-info p,body.veloa-browsing #places .city-info p{font-size:12px!important;margin:0!important}
+body.veloa-focused #places .city-info button,body.veloa-browsing #places .city-info button{font-size:11px!important;padding:5px 2px!important;min-height:36px!important;white-space:normal!important}
+.attraction-result{border:0!important;border-bottom:1px solid #36577a!important;border-radius:0!important;background:transparent!important;padding:12px 0!important;box-shadow:none!important}
+#veloaToolScreenContent{padding-bottom:72px}
+</style>
+<script>
+(()=>{
+const places=document.getElementById("places");if(!places)return;
+places.addEventListener("click",e=>{if(e.target.closest("button,a,input"))return;const row=e.target.closest("article");if(row&&places.contains(row))row.querySelector(".city-info button")?.click();});
+})();
+</script>
 </body>
 
 
