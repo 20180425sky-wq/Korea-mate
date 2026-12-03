@@ -6175,7 +6175,7 @@ button{
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible,
+select:not(#lang):focus-visible,
 textarea:focus-visible{
  outline:2px solid #e8c57d;
  outline-offset:3px;
@@ -16371,7 +16371,7 @@ document.documentElement.lang=l.value;
 <style>
 body > header #veloaLanguageCorner{border:0!important;box-shadow:none!important;outline:none!important}
 body > header #veloaLanguageCorner #lang{border:0!important;box-shadow:none!important;outline:none!important}
-body > header #veloaLanguageCorner #lang:focus-visible{outline:2px solid #64748b!important;outline-offset:2px}
+
 </style>
 
 <style>
@@ -16425,11 +16425,17 @@ rows.forEach(item=>{const row=document.createElement("div");row.className="guide
 <style>
 body > header #veloaLanguageCorner:focus-within,body > header #veloaLanguageCorner #lang:is(:focus,:active,:focus-visible){border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important}
 body > header #veloaLanguageCorner #lang{ -webkit-tap-highlight-color:transparent!important }
-body > header #veloaLanguageCorner #lang:focus-visible{outline:2px solid #64748b!important;outline-offset:2px}
+
 body.veloa-language-touch > header #veloaLanguageCorner #lang:focus-visible{outline:0!important}
 </style>
 <script>
 (()=>{const l=document.getElementById("lang");if(!l)return;l.addEventListener("pointerdown",()=>document.body.classList.add("veloa-language-touch"));document.addEventListener("keydown",()=>document.body.classList.remove("veloa-language-touch"),true);})();
+</script>
+<style>
+html body header #veloaLanguageCorner,html body header #veloaLanguageCorner:is(:focus,:active,:focus-within),html body header #veloaLanguageCorner select#lang,html body header #veloaLanguageCorner select#lang:is(:focus,:active,:focus-visible){outline:none!important;outline-offset:0!important;border:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important}
+</style>
+<script>
+(()=>{const l=document.getElementById("lang");if(!l)return;l.addEventListener("change",()=>l.blur());})();
 </script>
 </body>
 
