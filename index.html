@@ -16027,6 +16027,44 @@ if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(
 </style>
 
 
+
+<style>
+#veloaWeather{margin:6px 0 10px;background:linear-gradient(120deg,#12345a,#204a79);color:white;border:1px solid #36577a;border-radius:12px;padding:10px;box-sizing:border-box}
+#veloaWeather.night{background:linear-gradient(120deg,#091a35,#173b68)}
+#veloaWeather summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:9px;font-size:13px}
+#veloaWeather summary::-webkit-details-marker{display:none}
+#veloaWeatherTemp{font-size:24px;color:#ffd54f;font-weight:bold}
+#veloaWeatherSummary{flex:1;min-width:0}
+#veloaWeatherHours{display:flex;overflow-x:auto;gap:8px;padding:8px 0}
+#veloaWeatherHours div{flex:0 0 65px;text-align:center;background:#ffffff12;border-radius:8px;padding:8px 2px;font-size:12px;white-space:pre-line}
+#veloaWeatherDays div{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid #ffffff22;font-size:12px}
+#veloaWeather a{color:#d5e3f4;font-size:10px}
+#veloaWeather button{width:auto!important;min-height:40px;padding:6px 12px;background:#204a79;color:white;border:1px solid #7793b1;border-radius:8px}
+</style>
+<script>
+(()=>{
+const loc=document.getElementById("veloaHomeLocation"),lang=document.getElementById("lang");if(!loc||!lang)return;
+const d=document.createElement("details");d.id="veloaWeather";d.innerHTML='<summary><span id="veloaWeatherIcon">☁️</span><span id="veloaWeatherTemp"></span><span id="veloaWeatherSummary"></span><span aria-hidden="true">⌄</span></summary><div id="veloaWeatherInfo"></div><h4 id="veloaWeatherHourlyTitle"></h4><div id="veloaWeatherHours"></div><h4 id="veloaWeatherDailyTitle"></h4><div id="veloaWeatherDays"></div><p id="veloaWeatherAir"></p><p id="veloaWeatherTip"></p><button type="button" id="veloaWeatherRefresh"></button><p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo · CAMS</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>';
+loc.after(d);
+const el=id=>document.getElementById("veloaWeather"+id);
+const words={ko:["현재 날씨","위치 허용 후 날씨 확인","불러오는 중…","날씨를 확인할 수 없습니다","체감","시간별 예보","7일 예보","강수","새로고침","맑음","구름","안개","비","눈","뇌우","미세먼지","우산을 준비하세요.","따뜻한 옷을 준비하세요."],en:["Weather","Allow location to see weather","Loading…","Weather unavailable","Feels like","Hourly forecast","7-day forecast","Precipitation","Refresh","Clear","Cloudy","Fog","Rain","Snow","Thunderstorm","Air quality","Bring an umbrella.","Dress warmly."],ja:["現在の天気","位置情報を許可してください","取得中…","天気を取得できません","体感","時間別予報","7日間予報","降水","更新","晴れ","曇り","霧","雨","雪","雷雨","大気質","傘を用意しましょう。","暖かい服を用意しましょう。"],zh:["当前天气","允许定位后查看天气","加载中…","无法获取天气","体感","逐小时预报","七天预报","降水","刷新","晴","多云","雾","雨","雪","雷雨","空气质量","请准备雨伞。","请注意保暖。"]};
+const w=()=>words[lang.value]||words.en;let data=null,air=null,state=1,busy=false,last=0;
+const kind=c=>c===0?0:c<=3?1:c<=48?2:c>=95?5:(c>=71&&c<=77||c===85||c===86)?4:3;
+const icon=(c,day=true)=>[""+(day?"☀️":"🌙"),"☁️","🌫️","🌧️","❄️","⛈️"][kind(c)];
+const temp=v=>Number.isFinite(v)?Math.round(v)+"°":"—";
+const pct=v=>Number.isFinite(v)?v+"%":"—";
+function draw(){const t=w();el("HourlyTitle").textContent=t[5];el("DailyTitle").textContent=t[6];el("Refresh").textContent=t[8];el("Summary").textContent=t[0]+" · "+t[state];if(!data)return;
+const c=data.current,h=data.hourly,a=data.daily;d.classList.toggle("night",c.is_day===0);el("Icon").textContent=icon(c.weather_code,c.is_day);el("Temp").textContent=temp(c.temperature_2m)+"C";el("Summary").textContent=t[9+kind(c.weather_code)]+" · ↑"+temp(a.temperature_2m_max[0])+" ↓"+temp(a.temperature_2m_min[0]);el("Info").textContent=t[4]+" "+temp(c.apparent_temperature);
+let i=h.time.findIndex(x=>x>=c.time);if(i<0)i=0;el("Hours").replaceChildren();for(let j=i;j<Math.min(i+24,h.time.length);j++){const b=document.createElement("div");b.textContent=h.time[j].slice(11,16)+"\n"+icon(h.weather_code[j],h.is_day[j])+"\n"+temp(h.temperature_2m[j])+"\n☂ "+pct(h.precipitation_probability[j]);el("Hours").append(b);}
+el("Days").replaceChildren();a.time.forEach((date,j)=>{const row=document.createElement("div");for(const v of [date.slice(5),icon(a.weather_code[j]),temp(a.temperature_2m_min[j])+" / "+temp(a.temperature_2m_max[j]),"☂ "+pct(a.precipitation_probability_max[j])]){const span=document.createElement("span");span.textContent=v;row.append(span);}el("Days").append(row);});
+el("Air").textContent=air?t[15]+" · PM10 "+(air.pm10??"—")+" / PM2.5 "+(air.pm2_5??"—")+" µg/m³":"";
+el("Tip").textContent=[a.precipitation_probability_max[0]>=50?t[16]:"",c.apparent_temperature<=5?t[17]:""].filter(Boolean).join(" ");
+}
+async function load(p){try{const coords={latitude:p.coords.latitude.toFixed(2),longitude:p.coords.longitude.toFixed(2)};const q=new URLSearchParams({...coords,current:"temperature_2m,apparent_temperature,weather_code,is_day",hourly:"temperature_2m,weather_code,precipitation_probability,is_day",daily:"temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max",timezone:"auto",forecast_days:"7"});const res=await fetch("https://api.open-meteo.com/v1/forecast?"+q);if(!res.ok)throw Error();data=await res.json();last=Date.now();draw();const aq=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?"+new URLSearchParams({...coords,current:"pm10,pm2_5"}));if(aq.ok){air=(await aq.json()).current;draw();}}catch(e){if(!data){state=3;draw();}}finally{busy=false;}}
+function refresh(){if(busy)return;if(!navigator.geolocation){state=3;draw();return;}busy=true;state=2;draw();navigator.geolocation.getCurrentPosition(load,()=>{busy=false;state=3;draw();},{timeout:15000,maximumAge:60000});}
+el("Refresh").onclick=refresh;loc.querySelector("button").addEventListener("click",()=>{if(Date.now()-last>600000)refresh();});d.addEventListener("toggle",()=>{if(d.open&&!data&&!busy)refresh();});lang.addEventListener("change",draw);draw();if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(p=>{if(p.state==="granted")refresh();}).catch(()=>{});
+})();
+</script>
 </body>
 
 
