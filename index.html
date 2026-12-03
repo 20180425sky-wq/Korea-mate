@@ -15597,6 +15597,36 @@ body.veloa-focused #places:not(.veloa-compact-hidden){grid-auto-flow:row!importa
  sync();
 })();
 </script>
+
+<!-- VELOA recent search v5 -->
+<style>
+#veloaRecentSearch{margin:10px 0 18px;padding:12px;background:#fff;border-radius:14px;color:#17181c}
+#veloaRecentSearch[hidden]{display:none!important}
+#veloaRecentSearch .recent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#veloaRecentSearch .recent-list{display:flex;flex-wrap:wrap;gap:8px}
+#veloaRecentSearch button{min-height:44px;padding:8px 12px;border-radius:12px;background:#edf5ff!important;color:#087cf0!important;border:0!important;box-shadow:none!important;font-size:13px;overflow-wrap:anywhere;max-width:100%}
+</style>
+<script>
+(function(){
+ const input=document.getElementById('travelSearch'),lang=document.getElementById('lang');if(!input||!lang)return;
+ const key='veloaRecentSearchV1';let history=[];try{const raw=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(raw))history=raw.filter(x=>typeof x==='string').slice(0,8);}catch(e){}
+ const panel=document.createElement('section');panel.id='veloaRecentSearch';panel.hidden=true;
+ const head=document.createElement('div');head.className='recent-head';const title=document.createElement('strong'),clear=document.createElement('button');clear.type='button';head.append(title,clear);
+ const list=document.createElement('div');list.className='recent-list';panel.append(head,list);input.after(panel);
+ const words={ko:['최근 검색어','전체 삭제','추천 검색어','서울','부산','제주','경주'],en:['Recent searches','Clear all','Suggested searches','Seoul','Busan','Jeju','Gyeongju'],ja:['最近の検索','すべて削除','おすすめ検索','ソウル','釜山','済州','慶州'],zh:['最近搜索','全部清除','推荐搜索','首尔','釜山','济州','庆州']};
+ function save(){try{localStorage.setItem(key,JSON.stringify(history));}catch(e){}}
+ function remember(){const q=input.value.trim().slice(0,80);if(!q)return;history=[q,...history.filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8);save();}
+ function draw(){const w=words[lang.value]||words.en;title.textContent=w[history.length?0:2];clear.textContent=w[1];clear.hidden=!history.length;list.replaceChildren();(history.length?history:w.slice(3)).forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));remember();panel.hidden=true;};list.append(b);});}
+ clear.onclick=()=>{history=[];save();draw();};
+ input.addEventListener('focus',()=>{draw();panel.hidden=!!input.value.trim();});
+ input.addEventListener('input',()=>{panel.hidden=!!input.value.trim();if(!panel.hidden)draw();});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();remember();panel.hidden=true;}if(e.key==='Escape')panel.hidden=true;});
+ input.addEventListener('change',remember);
+ document.addEventListener('click',e=>{if(e.target!==input&&!panel.contains(e.target)){if(!panel.hidden)panel.hidden=true;}});
+ document.querySelectorAll('#veloaBottomNav button').forEach(b=>b.addEventListener('click',()=>{panel.hidden=true;}));
+ lang.addEventListener('change',draw);draw();
+})();
+</script>
 </body>
 
 
