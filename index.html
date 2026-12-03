@@ -14252,6 +14252,193 @@ updateNotice();
 })();
 </script>
 
-</body>
+
+<style>
+#veloaWelcome{
+ position:fixed;
+ inset:0;
+ z-index:2147483647;
+ background:#ffffff;
+ color:#17181c;
+ overflow-y:auto;
+ font-family:Arial,sans-serif;
+}
+#welcomeInner{
+ max-width:460px;
+ min-height:100dvh;
+ margin:auto;
+ padding:24px;
+ box-sizing:border-box;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ text-align:center;
+ gap:16px;
+}
+#welcomeLanguage{
+ align-self:flex-end;
+ background:#f0f6ff;
+ color:#087cf0;
+ border:0;
+ border-radius:20px;
+ padding:10px;
+}
+#welcomeLogo{
+ width:100px;
+ height:100px;
+ border-radius:24px;
+ margin:0 auto;
+ object-fit:contain;
+}
+#welcomeBrand{
+ font-size:27px;
+ font-weight:800;
+ color:#087cf0;
+ margin:0;
+}
+#welcomePhoto{
+ width:100%;
+ height:190px;
+ object-fit:cover;
+ border-radius:22px;
+}
+#welcomeTitle{
+ font-size:30px;
+ font-weight:800;
+ line-height:1.2;
+ margin:0;
+ color:#17181c;
+}
+#welcomeDesc{
+ font-size:14px;
+ line-height:1.6;
+ color:#667085;
+ margin:0;
+}
+#welcomeStart,#welcomeGuest{
+ width:100%;
+ padding:17px;
+ border-radius:15px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#welcomeStart{
+ background:#087cf0;
+ color:white;
+ border:0;
+}
+#welcomeGuest{
+ background:white;
+ color:#17181c;
+ border:1px solid #dce2eb;
+}
+</style>
+
+<div id="veloaWelcome" hidden>
+ <div id="welcomeInner">
+
+  <select id="welcomeLanguage">
+   <option value="en">🌐 English</option>
+   <option value="ko">🇰🇷 한국어</option>
+   <option value="ja">🇯🇵 日本語</option>
+   <option value="zh">🇨🇳 中文</option>
+  </select>
+
+  <img id="welcomeLogo"
+   src="./icon-192.png?v=2"
+   alt="KOREAVELOA">
+
+  <h1 id="welcomeBrand">KOREAVELOA</h1>
+
+  <div style="color:#8792a5;font-size:13px;">
+   Explore Without Limits
+  </div>
+
+  <img id="welcomePhoto"
+   src="./Gyeongbokgung(palace)_Geunjeongjeon(hall).jpg"
+   alt="Korea">
+
+  <h2 id="welcomeTitle"></h2>
+  <p id="welcomeDesc"></p>
+
+  <button id="welcomeStart"></button>
+  <button id="welcomeGuest"></button>
+
+  <div style="font-size:11px;color:#98a2b3;">
+   Korean · English · 日本語 · 中文
+  </div>
+
+ </div>
+</div>
+
+<script>
+(function(){
+ const screen=document.getElementById("veloaWelcome");
+ const language=document.getElementById("welcomeLanguage");
+
+ const words={
+  en:[
+   "Discover Korea, Your Way.",
+   "Make every moment in Korea easier and more special.",
+   "Get Started →",
+   "Continue as Guest"
+  ],
+  ko:[
+   "당신만의 한국 여행",
+   "한국의 모든 순간을 더욱 쉽고 특별하게.",
+   "여행 시작하기 →",
+   "비회원으로 이용하기"
+  ],
+  ja:[
+   "あなただけの韓国旅行",
+   "韓国での旅をもっと便利に、もっと特別に。",
+   "旅行を始める →",
+   "ゲストとして利用"
+  ],
+  zh:[
+   "开启专属韩国之旅",
+   "让韩国旅行更加便捷与精彩。",
+   "开始旅行 →",
+   "以游客身份继续"
+  ]
+ };
+
+ function updateWelcome(){
+  const t=words[language.value];
+  document.getElementById("welcomeTitle").textContent=t[0];
+  document.getElementById("welcomeDesc").textContent=t[1];
+  document.getElementById("welcomeStart").textContent=t[2];
+  document.getElementById("welcomeGuest").textContent=t[3];
+ }
+
+ function enterVeloa(){
+  const mainLang=document.getElementById("lang");
+  if(mainLang){
+   mainLang.value=language.value;
+   mainLang.dispatchEvent(
+    new Event("change",{bubbles:true})
+   );
+  }
+  try{
+   localStorage.setItem("veloaWelcomeDone","yes");
+  }catch(e){}
+  screen.hidden=true;
+ }
+
+ language.addEventListener("change",updateWelcome);
+ document.getElementById("welcomeStart").onclick=enterVeloa;
+ document.getElementById("welcomeGuest").onclick=enterVeloa;
+
+ updateWelcome();
+
+ try{
+  screen.hidden=localStorage.getItem("veloaWelcomeDone")==="yes";
+ }catch(e){
+  screen.hidden=false;
+ }
+})();
+</script>
+
 </html>
 
