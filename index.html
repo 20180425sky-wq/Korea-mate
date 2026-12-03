@@ -621,9 +621,24 @@ function currentLanguage(){
   return document.getElementById("lang").value;
 }
 
+
 function openMap(index,keyword){
-  window.open("https://map.naver.com/p/search/" +
-  encodeURIComponent(cities[index][2]+" "+keyword),"_blank","noopener");
+ const query=encodeURIComponent(
+  cities[index][2]+" "+keyword
+ );
+ const url="https://map.naver.com/p/search/"+query;
+
+ if(/Android/i.test(navigator.userAgent)){
+  window.location.href=
+   "intent://search?query="+query+
+   "&appname=koreaveloa.pages.dev"+
+   "#Intent;scheme=nmap;"+
+   "package=com.nhn.android.nmap;"+
+   "S.browser_fallback_url="+
+   encodeURIComponent(url)+";end";
+ }else{
+  window.location.href=url;
+ }
 }
 
 
