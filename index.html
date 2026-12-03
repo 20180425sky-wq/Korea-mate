@@ -16493,6 +16493,31 @@ body.veloa-compact-home #veloaTravelSlideWrap #slideCity{display:block!important
 body.veloa-compact-home #veloaTravelSlideWrap{margin-bottom:8px!important}
 html body > header #veloaLanguageCorner select#lang:focus-visible{outline:2px solid white!important;outline-offset:2px!important}
 </style>
+<style>
+#veloaNewTravel{margin:12px 0;color:inherit}
+#veloaNewTravel .vnt-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#veloaNewTravel .vnt-tabs button{flex:1 0 auto;width:auto!important;padding:8px!important;min-height:44px;border-radius:10px;background:#204a79;color:white}
+#veloaNewTravel .vnt-tabs button[aria-selected=true]{background:#0869c8}
+#veloaNewTravel .vnt-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#veloaNewTravel .vnt-track::-webkit-scrollbar,#veloaNewTravel .vnt-tabs::-webkit-scrollbar{display:none}
+#veloaNewTravel .vnt-panel{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start;padding:10px 2px}
+#veloaNewTravel article{background:#204a79;color:white;border-radius:12px;padding:12px;margin:6px 0;line-height:1.5}
+#veloaNewTravel article button{width:auto!important;min-height:44px;padding:8px 12px!important}
+</style>
+<script id="veloa-new-travel-v1">
+(()=>{
+const home=document.getElementById("veloaHomeShortcuts"),lang=document.getElementById("lang");if(!home||document.getElementById("veloaNewTravel"))return;
+const root=document.createElement("div");root.id="veloaNewTravel";home.append(root);
+const labels=[["한국 음식 도감","여행 스탬프","한국 물가 가이드","방문 기록","기록 취소","참고 가격 · 실제 가격은 매장과 지역에 따라 다릅니다.","좌우로 밀어 이동"],["Korean food","Travel stamps","Price guide","Mark visited","Undo","Illustrative prices in KRW; actual prices vary.","Swipe to explore"],["韓国料理図鑑","旅スタンプ","物価ガイド","訪問を記録","取消","参考価格。地域や店舗で異なります。","左右にスワイプ"],["韩国美食","旅行印章","物价指南","记录到访","撤销","参考价格，因地区和店铺而异。","左右滑动"]];
+const foods=[["🍚","비빔밥","Bibimbap","ビビンバ","拌饭","밥·채소·고추장 (맵기 조절 가능)","Rice, vegetables, chili paste (adjustable heat)","ご飯・野菜・コチュジャン（辛さ調整可）","米饭、蔬菜、辣椒酱（辣度可调）"],["🍲","김치찌개","Kimchi stew","キムチチゲ","泡菜汤","김치·두부·육류 또는 해산물 (매운 편)","Kimchi, tofu, meat or seafood (often spicy)","キムチ・豆腐・肉または魚介（辛め）","泡菜、豆腐、肉或海鲜（偏辣）"],["🍙","김밥","Gimbap","キンパ","紫菜包饭","밥·김·다양한 속재료 (보통 순함)","Rice, seaweed, assorted fillings (usually mild)","ご飯・海苔・具材（通常辛くない）","米饭、海苔及配料（通常不辣）"],["🍜","떡볶이","Tteokbokki","トッポッキ","辣炒年糕","떡·고추장 소스 (매운 편)","Rice cakes, chili sauce (often spicy)","餅・唐辛子ソース（辛め）","年糕、辣椒酱（偏辣）"],["🥩","불고기","Bulgogi","プルコギ","韩式烤牛肉","소고기·간장 양념 (보통 순함)","Beef, soy marinade (usually mild)","牛肉・醤油だれ（通常辛くない）","牛肉、酱油腌料（通常不辣）"]];
+const places=[["경복궁","Gyeongbokgung","景福宮","景福宫"],["남산서울타워","N Seoul Tower","Nソウルタワー","南山首尔塔"],["감천문화마을","Gamcheon Culture Village","甘川文化村","甘川文化村"],["불국사","Bulguksa","仏国寺","佛国寺"]];
+const prices=[["김밥","Gimbap","キンパ","紫菜包饭","₩3,000–6,000"],["비빔밥","Bibimbap","ビビンバ","拌饭","₩8,000–15,000"],["아메리카노","Americano","アメリカーノ","美式咖啡","₩2,000–6,000"],["편의점 생수","Bottled water","ミネラルウォーター","瓶装水","₩700–2,000"]];
+let saved={};try{saved=JSON.parse(localStorage.getItem("veloaTravelStampsV1")||"{}")||{};}catch(e){}
+let active=0;function draw(){const c=({ko:0,en:1,ja:2,zh:3})[lang?.value]??1,w=labels[c];root.replaceChildren();const el=(tag,t,parent,cls)=>{const n=document.createElement(tag);if(t)n.textContent=t;if(cls)n.className=cls;parent.append(n);return n;};el("small",w[6],root);const tabs=el("div","",root,"vnt-tabs"),track=el("div","",root,"vnt-track");tabs.setAttribute("role","tablist");const buttons=[],panels=[];function select(i){active=i;buttons.forEach((b,j)=>b.setAttribute("aria-selected",String(i===j)));}for(let i=0;i<3;i++){const b=el("button",w[i],tabs);b.type="button";b.setAttribute("role","tab");buttons.push(b);b.onclick=()=>{select(i);track.scrollTo({left:track.clientWidth*i,behavior:"smooth"});};panels.push(el("div","",track,"vnt-panel"));}
+foods.forEach(f=>{const a=el("article","",panels[0]);el("strong",f[0]+" "+f[c+1],a);el("div",f[c+5],a);});
+el("strong",Object.keys(saved).length+" / "+places.length,panels[1]);places.forEach((p,i)=>{const a=el("article","",panels[1]);el("strong",(saved[i]?"✓ ":"○ ")+p[c],a);el("div",saved[i]||"",a);const b=el("button",saved[i]?w[4]:w[3],a);b.type="button";b.onclick=()=>{if(saved[i])delete saved[i];else saved[i]=new Date().toLocaleDateString();try{localStorage.setItem("veloaTravelStampsV1",JSON.stringify(saved));}catch(e){}draw();};});
+el("small",w[5],panels[2]);prices.forEach(p=>{const a=el("article","",panels[2]);el("strong",p[c],a);el("div",p[4],a);});track.addEventListener("scroll",()=>{if(track.clientWidth)select(Math.max(0,Math.min(2,Math.round(track.scrollLeft/track.clientWidth))));},{passive:true});select(active);track.scrollLeft=track.clientWidth*active;}
+lang?.addEventListener("change",draw);draw();
+})();
+</script>
 </html>
-
-
