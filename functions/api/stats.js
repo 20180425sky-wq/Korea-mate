@@ -1,25 +1,36 @@
+
 export async function onRequestGet({ request, env }) {
   const headers = {
     "Content-Type": "application/json",
     "Cache-Control": "no-store"
   };
 
+  const reply = (data, status = 200) =>
+    new Response(JSON.stringify(data), { status, headers });
+
   if (!env.ADMIN_PASSWORD ||
       request.headers.get("Authorization") !==
       `Bearer ${env.ADMIN_PASSWORD}`) {
-    return new Response(
-      JSON.stringify({ error: "Unauthorized" }),
-      { status: 401, headers }
-    );
+    return reply({ error: "Unauthorized" }, 401);
   }
 
+  const now = Date.now();
+  const day = 86400000;
+  const offset = 9 * 3600000;
+  const midnight =
+    Math.floor((now + offset) / day) * day - offset;
+
   const query = `
-    query($accountTag: string, $since: Time!) {
+    query($accountTag: string, $since: Time!, $until: Time!) {
       viewer {
         accounts(filter: {accountTag: $accountTag}) {
           rumPageloadEventsAdaptiveGroups(
-            limit: 100
-            filter: {datetime_geq: $since}
+            limit: 250
+            filter: {
+              datetime_geq: $since
+              datetime_lt: $until
+              siteHostname: "koreaveloa.pages.dev"
+            }
           ) {
             count
             dimensions {
@@ -31,7 +42,7 @@ export async function onRequestGet({ request, env }) {
     }
   `;
 
-  try {
+  async function getStats(start, end) {
     const response = await fetch(
       "https://api.cloudflare.com/client/v4/graphql",
       {
@@ -44,9 +55,8 @@ export async function onRequestGet({ request, env }) {
           query,
           variables: {
             accountTag: env.CF_ACCOUNT_ID,
-            since: new Date(
-              Date.now() - 86400000
-            ).toISOString()
+            since: new Date(start).toISOString(),
+            until: new Date(end).toISOString()
           }
         })
       }
@@ -58,14 +68,50 @@ export async function onRequestGet({ request, env }) {
       throw new Error("Analytics API error");
     }
 
-    return new Response(
-      JSON.stringify(data),
-      { headers }
-    );
+    const rows =
+      data.data.viewer.accounts[0]
+        .rumPageloadEventsAdaptiveGroups;
+
+    return {
+      total: rows.reduce((sum, row) => sum + row.count, 0),
+      rows
+    };
+  }
+
+  try {
+    const [today, yesterday, monthly, recent] =
+      await Promise.allSettled([
+        getStats(midnight, now),
+        getStats(midnight - day, midnight),
+        getStats(now - 30 * day, now),
+        getStats(now - day, now)
+      ]);
+
+    const total = result =>
+      result.status === "fulfilled"
+        ? result.value.total : null;
+
+    if (recent.status !== "fulfilled") {
+      return reply({ error: "통계 조회 실패" }, 502);
+    }
+
+    return reply({
+      today: total(today),
+      yesterday: total(yesterday),
+      monthly: total(monthly),
+      views: recent.value.total,
+      countries: recent.value.rows,
+      data: {
+        viewer: {
+          accounts: [{
+            rumPageloadEventsAdaptiveGroups:
+              recent.value.rows
+          }]
+        }
+      }
+    });
+
   } catch {
-    return new Response(
-      JSON.stringify({ error: "통계 조회 실패" }),
-      { status: 502, headers }
-    );
+    return reply({ error: "통계 조회 실패" }, 502);
   }
 }
