@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v29";
+const CACHE_NAME="koreaveloa-offline-v30";
 
 const BASE_FILES=[
  "./",
@@ -69,7 +69,7 @@ self.addEventListener("fetch",event=>{
 
     try{
 
-     const response=await fetch(request);
+     const response=await fetch(request,{cache:"no-store"});
 
      if(response.ok){
       await cache.put(
