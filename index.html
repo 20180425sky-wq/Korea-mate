@@ -16264,6 +16264,27 @@ const places=document.getElementById("places");if(!places)return;
 places.addEventListener("click",e=>{if(e.target.closest("button,a,input"))return;const row=e.target.closest("article");if(row&&places.contains(row))row.querySelector(".city-info button")?.click();});
 })();
 </script>
+
+<style>
+#veloaRegionFilters{display:none;gap:7px;overflow-x:auto;scrollbar-width:none;padding:8px 0 12px}
+body.veloa-focused.veloa-searching #veloaRegionFilters,body.veloa-browsing:not(.veloa-compact-home) #veloaRegionFilters{display:flex}
+#veloaRegionFilters button{flex:0 0 auto;border:1px solid #36577a!important;background:transparent!important;color:#fff!important;border-radius:24px!important;padding:8px 13px!important;min-height:36px!important;font-size:12px!important}
+#veloaRegionFilters button[aria-pressed=true]{background:#ffd54f!important;color:#14243d!important;border-color:#ffd54f!important}
+body.veloa-focused #places>article,body.veloa-browsing #places>article{grid-template-columns:clamp(92px,28vw,120px) minmax(0,1fr)!important;align-items:start!important;padding:14px 0!important;gap:13px!important}
+body.veloa-focused #places .city-info,body.veloa-browsing #places .city-info{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;align-items:center!important}
+body.veloa-focused #places .city-info>button:first-of-type,body.veloa-browsing #places .city-info>button:first-of-type{grid-column:1!important;background:transparent!important;text-align:left!important;justify-content:flex-start!important;color:#ffd54f!important}
+body.veloa-focused #places .city-info>button:nth-of-type(2),body.veloa-browsing #places .city-info>button:nth-of-type(2){grid-column:1!important;grid-row:4!important;background:transparent!important;justify-content:flex-start!important;color:#b8cbe1!important}
+body.veloa-focused #places .city-info>button:last-of-type,body.veloa-browsing #places .city-info>button:last-of-type{grid-column:2!important;grid-row:3 / span 2!important;background:transparent!important;font-size:24px!important}
+</style>
+<script>
+(()=>{
+const input=document.getElementById("travelSearch"),places=document.getElementById("places"),lang=document.getElementById("lang");if(!input||!places||!lang)return;
+const filters=document.createElement("div");filters.id="veloaRegionFilters";input.after(filters);
+function draw(){const n=({en:1,ko:2,ja:3,zh:4})[lang.value]||1;const all=({ko:"전체 지역",en:"All regions",ja:"全地域",zh:"全部地区"})[lang.value]||"All regions";filters.replaceChildren();for(const [label,value] of [[all,""],...cities.map(c=>[c[n],c[n]])]){const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",String(input.value===value));b.onclick=()=>{input.value=value;input.dispatchEvent(new Event("input",{bubbles:true}));};filters.append(b);}}
+function hearts(){for(const [i,row] of Array.from(places.querySelectorAll("article")).entries()){const b=row.querySelector(".city-info button:last-of-type");if(!b)continue;const m=b.getAttribute("onclick")?.match(/saveFavorite\((\d+)\)/);const saved=m&&favorites.includes(Number(m[1]));if(!b.dataset.originalLabel)b.dataset.originalLabel=b.textContent.trim();b.setAttribute("aria-label",b.dataset.originalLabel);const glyph=saved?"♥":"♡";if(b.textContent!==glyph)b.textContent=glyph;}}
+new MutationObserver(hearts).observe(places,{childList:true,subtree:true});input.addEventListener("input",draw);lang.addEventListener("change",draw);draw();hearts();
+})();
+</script>
 </body>
 
 
