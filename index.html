@@ -16116,6 +16116,26 @@ lang.addEventListener("change",()=>{if(source){const b=source;queueMicrotask(()=
 sync();
 })();
 </script>
+
+<style>
+#veloaHomeShortcuts #veloaWeather{padding:5px 9px!important;margin:4px 0 7px!important;border-radius:9px!important}
+#veloaHomeShortcuts #veloaWeather summary{gap:6px!important;font-size:11px!important;min-height:32px}
+#veloaHomeShortcuts #veloaWeatherTemp{font-size:17px!important}
+#veloaHomeShortcuts #veloaWeatherIcon{font-size:16px!important}
+#veloaWeatherPage .weather-hero{padding:10px 6px!important}
+#veloaWeatherPage .weather-hero strong{font-size:34px!important}
+</style>
+<script>
+(()=>{
+const nav=document.getElementById("veloaBottomNav"),bar=document.getElementById("veloaScreenBar"),page=document.getElementById("veloaWeatherPage");if(!nav||!bar)return;
+let guarded=false;
+function active(){return document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing");}
+function guard(){if(active()&&!guarded&&page?.hidden!==false){history.pushState({...history.state,veloaFeature:true},"");guarded=true;}}
+new MutationObserver(guard).observe(document.body,{attributes:true,attributeFilter:["class"]});
+window.addEventListener("popstate",()=>{if(guarded&&page?.hidden!==false){guarded=false;nav.querySelector("button")?.click();}});
+bar.querySelector("button").addEventListener("click",()=>{if(guarded&&history.state?.veloaFeature){guarded=false;history.back();}});
+})();
+</script>
 </body>
 
 
