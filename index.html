@@ -15501,6 +15501,43 @@ body > header #lang {position:static!important;margin:8px auto 0!important;}
 #veloaSwipeHint {margin:6px 0!important;}
 #veloaSwipeDots {margin:8px 0!important;}
 </style>
+
+<!-- VELOA home shortcuts v2 -->
+<style>
+#veloaHomeShortcuts{max-width:976px;margin:12px auto;padding:12px;box-sizing:border-box;width:calc(100% - 24px);border-radius:16px;background:#fff;color:#17181c}
+#veloaHomeShortcuts h2{font-size:17px;margin:0 0 12px}
+#veloaHomeShortcuts .shortcut-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px}
+#veloaHomeShortcuts button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;background:transparent!important;color:inherit!important;border:0!important;box-shadow:none!important;padding:4px 1px;font-size:12px;line-height:1.4}
+#veloaHomeShortcuts button svg{width:44px;height:44px;padding:10px;box-sizing:border-box;background:#edf5ff;color:#087cf0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#veloaHomeShortcuts[hidden],#veloaShortcutBack[hidden]{display:none!important}
+#veloaShortcutBack{display:block;margin:12px auto;padding:10px 20px;border-radius:12px}
+#veloaHomeShortcuts button:focus-visible{outline:2px solid #087cf0}
+</style>
+<script>
+(function(){
+ const by=id=>document.getElementById(id);
+ const lang=by('lang'), header=document.querySelector('body > header'), nav=by('veloaBottomNav');
+ if(!lang||!header||!nav||!by('dashboardTravel')||!by('dashboardTools'))return;
+ const box=document.createElement('section');box.id='veloaHomeShortcuts';
+ const title=document.createElement('h2'),grid=document.createElement('div');grid.className='shortcut-grid';box.append(title,grid);header.after(box);
+ const back=document.createElement('button');back.id='veloaShortcutBack';back.type='button';back.hidden=true;box.after(back);
+ const words={ko:['한국 여행의 모든 편리함을 하나에.','관광지','맛집','숙소','체험','추천 코스','축제','번역','환율','날씨','교통','내 주변','도움센터','홈으로 돌아가기'],en:['Everything for your Korea trip','Attractions','Food','Hotels','Experiences','Routes','Festivals','Translate','Currency','Weather','Transport','Nearby','Help','Back to home'],ja:['韓国旅行の便利な機能','観光地','グルメ','宿泊','体験','旅行コース','祭り','翻訳','為替','天気','交通','周辺','ヘルプ','ホームへ戻る'],zh:['韩国旅行便利服务','景点','美食','住宿','体验','路线','节庆','翻译','汇率','天气','交通','附近','帮助','返回首页']};
+ const targets=[['dashboardTravel',0],['dashboardTravel',1],['dashboardTravel',2],['dashboardTravel',3],['dashboardTravel',4],['dashboardTravel',5],['dashboardTools',0],['dashboardTools',1],['dashboardTools',2],['dashboardTools',3],['dashboardTools',5],['veloaHelpToggle',-1]];
+ function render(){
+ const w=words[lang.value]||words.en;title.textContent=w[0];back.textContent=w[13];grid.replaceChildren();
+ targets.forEach(([id,index],i)=>{
+ const el=by(id),original=index<0?el:el?.querySelectorAll('button')[index];if(!original)return;
+ const b=document.createElement('button');b.type='button';
+ const svg=original.querySelector('svg');if(svg)b.append(svg.cloneNode(true));else b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 2m0 3h.01"/></svg>';
+ const label=document.createElement('span');label.textContent=w[i+1];b.append(label);
+ b.onclick=()=>{original.click();if(i===11)el.scrollIntoView({block:'center',behavior:'smooth'});back.hidden=false;};grid.append(b);
+ });
+ }
+ back.onclick=()=>{veloaNavigate(0);box.hidden=false;back.hidden=true;window.scrollTo({top:0,behavior:'smooth'});};
+ nav.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{box.hidden=i!==0;back.hidden=true;}));
+ lang.addEventListener('change',()=>requestAnimationFrame(render));render();
+})();
+</script>
 </body>
 
 
