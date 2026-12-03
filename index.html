@@ -6,9 +6,6 @@
 <!-- KOREAVELOA -->
 
 <style>
-html.veloa-loading body{
-   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
 html.veloa-loading{
  background:#ffffff!important;
 }
@@ -112,7 +109,7 @@ if (window.location.hostname === "koreamate.pages.dev") {
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
   });
 }
 </script>
@@ -473,15 +470,12 @@ function translateInstall(){
     "⬇ " + kmInstallWords[lang][0];
 }
 
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  kmInstallPrompt = e;
-});
+
 
 document.getElementById("installApp").addEventListener("click", async () => {
-  if(kmInstallPrompt){
-    await kmInstallPrompt.prompt();
-    kmInstallPrompt = null;
+  if(window.veloaInstallPrompt){
+    const p=window.veloaInstallPrompt; window.veloaInstallPrompt=null;
+    await p.prompt();
   }else{
     const lang = document.getElementById("lang").value;
     alert(kmInstallWords[lang][1]);
