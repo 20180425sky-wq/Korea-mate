@@ -15828,6 +15828,13 @@ lang.addEventListener('change',draw);draw();
 const all=document.getElementById('veloaShowAllPlaces');if(all)all.onclick=()=>{nav.querySelectorAll('button')[2]?.click();input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));};
 })();
 </script>
+
+<style id="veloa-language-clean-v13">
+#veloaLanguageCorner > svg{display:none!important}
+#veloaLanguageCorner::before,#veloaLanguageCorner::after,#veloaLanguageCorner #lang::before,#veloaLanguageCorner #lang::after{content:none!important;display:none!important}
+body > header #veloaLanguageCorner{background:#fff!important;box-shadow:none!important;border:1px solid #e5e7eb!important;padding:0 8px!important}
+body > header #veloaLanguageCorner #lang{background:transparent!important;background-image:none!important;appearance:auto!important}
+</style>
 </body>
 
 
