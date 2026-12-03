@@ -15538,6 +15538,33 @@ body > header #lang {position:static!important;margin:8px auto 0!important;}
  lang.addEventListener('change',()=>requestAnimationFrame(render));render();
 })();
 </script>
+
+<!-- VELOA usability v3 -->
+<style>
+#veloaHomeShortcuts button{min-height:76px}
+#veloaHomeShortcuts button svg{width:48px;height:48px}
+#veloaHomeShortcuts button span{overflow-wrap:anywhere}
+#veloaHomeSearch{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 14px;padding:12px!important;border-radius:12px!important;background:#f1f5f9!important;color:#334155!important;text-align:left;flex-direction:row!important}
+#veloaHomeSearch svg{width:22px!important;height:22px!important;padding:0!important;background:none!important}
+#veloaDashboardToggle{display:block;width:100%;min-height:44px;margin:8px 0;border-radius:12px}
+#veloaDashboard.veloa-folded #veloaSwipeHeader,#veloaDashboard.veloa-folded #veloaSwipeTrack,#veloaDashboard.veloa-folded #veloaSwipeDots,#veloaDashboard.veloa-folded #veloaSwipeHint{display:none!important}
+#veloaBottomNav button{min-height:52px}
+@media(max-width:600px){#places:not(.veloa-preview):not(.veloa-compact-hidden){grid-auto-flow:row!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-columns:auto!important;overflow-x:visible!important;scroll-snap-type:none!important}}
+</style>
+<script>
+(function(){
+ const by=id=>document.getElementById(id),box=by('veloaHomeShortcuts'),dash=by('veloaDashboard'),lang=by('lang');
+ if(!box||!dash||!lang)return;
+ const search=document.createElement('button');search.id='veloaHomeSearch';search.type='button';
+ search.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span></span>';
+ box.prepend(search);
+ search.onclick=()=>{veloaNavigate(2);box.hidden=true;};
+ const toggle=document.createElement('button');toggle.id='veloaDashboardToggle';toggle.type='button';dash.prepend(toggle);
+ const labels={ko:['어디로 여행을 떠나시나요?','모든 여행 도구 보기','여행 도구 접기'],en:['Where would you like to go?','All travel tools','Hide travel tools'],ja:['どこへ旅行しますか？','すべての旅行ツール','旅行ツールを閉じる'],zh:['您想去哪里旅行？','全部旅行工具','收起旅行工具']};
+ function sync(){const w=labels[lang.value]||labels.en;search.querySelector('span').textContent=w[0];const folded=dash.classList.contains('veloa-folded');toggle.textContent=w[folded?1:2];toggle.setAttribute('aria-expanded',String(!folded));}
+ dash.classList.add('veloa-folded');toggle.onclick=()=>{dash.classList.toggle('veloa-folded');sync();};lang.addEventListener('change',sync);sync();
+})();
+</script>
 </body>
 
 
