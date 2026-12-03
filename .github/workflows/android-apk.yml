@@ -1,0 +1,77 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: |
+          mkdir -p android/app/src/main/java/com/koreaveloa/app android/app/src/main/res/drawable
+          cp icon-192.png android/app/src/main/res/drawable/logo.png
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'KOREAVELOA'
+          include ':app'
+          EOF
+          cat > android/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'com.koreaveloa.app'
+            compileSdk 35
+            defaultConfig { applicationId 'com.koreaveloa.app'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0' }
+          }
+          EOF
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <application android:label="KOREAVELOA" android:icon="@drawable/logo" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false">
+              <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+            </application>
+          </manifest>
+          EOF
+          cat > android/app/src/main/java/com/koreaveloa/app/MainActivity.java <<'EOF'
+          package com.koreaveloa.app;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import android.content.Intent;
+          import android.net.Uri;
+          public class MainActivity extends Activity {
+            WebView web;
+            public void onCreate(Bundle b) {
+              super.onCreate(b);
+              web=new WebView(this); setContentView(web);
+              web.getSettings().setJavaScriptEnabled(true);
+              web.getSettings().setDomStorageEnabled(true);
+              web.getSettings().setAllowFileAccess(false);
+              web.setWebViewClient(new WebViewClient(){
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r){
+                  Uri u=r.getUrl();
+                  if("https".equals(u.getScheme()) && "koreaveloa.pages.dev".equals(u.getHost())) return false;
+                  if("https".equals(u.getScheme()) || "tel".equals(u.getScheme())) try {startActivity(new Intent(Intent.ACTION_VIEW,u));} catch(Exception e){}
+                  return true;
+                }
+              });
+              web.loadUrl("https://koreaveloa.pages.dev/");
+            }
+            @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+          }
+          EOF
+          cd android
+          gradle :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KOREAVELOA-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
