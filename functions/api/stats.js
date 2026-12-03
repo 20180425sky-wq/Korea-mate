@@ -21,14 +21,14 @@ export async function onRequestGet({ request, env }) {
     Math.floor((now + offset) / day) * day - offset;
 
   const query = `
-    query($accountTag: string, $since: Time!, $until: Time!) {
+    query($accountTag: string, $since: Time) {
       viewer {
         accounts(filter: {accountTag: $accountTag}) {
           rumPageloadEventsAdaptiveGroups(
-            limit: 250
+            limit: 100
             filter: {
               datetime_ge: $since
-datetime_lt: $until
+
             }
           ) {
             count
