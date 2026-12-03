@@ -15849,6 +15849,11 @@ body.veloa-compact-home #veloaTravelSlideWrap div:has(> #tourBanner){height:clam
 #veloaBrandSub{display:none!important}
 body.veloa-compact-home > header #veloaBrandMessage{width:calc(100% + 94px)!important;max-width:none!important}
 </style>
+
+<style>#veloaApkDownload{display:block;margin:10px auto;padding:12px 16px;border-radius:12px;background:#087cf0;color:white;text-align:center;text-decoration:none;font-weight:600;max-width:976px;box-sizing:border-box;width:calc(100% - 24px)}#veloaApkDownload small{display:block;font-size:11px;font-weight:400}</style>
+<script>
+(function(){const h=document.querySelector('body > header'),l=document.getElementById('lang');if(!h||!l)return;const a=document.createElement('a');a.id='veloaApkDownload';a.href='https://github.com/20180425sky-wq/Korea-mate/releases/download/android-test/KOREAVELOA.apk';const words={ko:['안드로이드 앱 무료 다운로드','테스트 버전 · APK'],en:['Free Android app download','Test version · APK'],ja:['Androidアプリ無料ダウンロード','テスト版 · APK'],zh:['免费下载安卓应用','测试版 · APK']};function draw(){const w=words[l.value]||words.en;a.textContent='↓ '+w[0];const small=document.createElement('small');small.textContent=w[1];a.append(small);}h.after(a);l.addEventListener('change',draw);draw();})();
+</script>
 </body>
 
 
