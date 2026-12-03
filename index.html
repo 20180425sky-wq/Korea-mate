@@ -16173,7 +16173,9 @@ function previous(){
  if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
  return false;
 }
-function activate(e){if(handling)return;userGuard();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
+const screenIds=["veloaRoutes","veloaFestivals","veloaCurrency","veloaTranslator","veloaWeather","veloaTransport","smartTravel","veloaPartners","veloaQuickAccess","veloaAttractionGuide","veloaLocalGuide","veloaFavoriteCollection","places","heading","attractionResults"];
+function screenSignature(){return screenIds.map(id=>{const el=by(id);return el&&!el.hidden&&!el.classList.contains("veloa-compact-hidden")&&getComputedStyle(el).display!=="none"?id:"";}).join("|");}
+function activate(e){if(handling)return;userGuard();const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;const before=snapshot(),sig=screenSignature();queueMicrotask(()=>{if(handling)return;const next=snapshot();if(key(next)!==key(before)||screenSignature()!==sig){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;});}
 document.addEventListener("click",activate,true);
 // Chromium may skip history entries created before the first user gesture.
 function userGuard(){if(handling)return; if(!window.__veloaGestureGuard&&navigator.userActivation?.isActive){window.__veloaGestureGuard=true;armed=false;}arm();}
