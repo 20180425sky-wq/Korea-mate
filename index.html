@@ -16520,4 +16520,34 @@ el("small",w[5],panels[2]);prices.forEach(p=>{const a=el("article","",panels[2])
 lang?.addEventListener("change",draw);draw();
 })();
 </script>
+<style>
+#veloaVoiceLaunch{width:100%;min-height:48px;background:#204a79;color:white;border-radius:12px;margin:8px 0}
+#veloaVoiceDialog{box-sizing:border-box;width:min(96%,520px);max-height:90dvh;overflow:auto;border:1px solid #36577a;border-radius:16px;background:#142b49;color:white;padding:16px}
+#veloaVoiceDialog::backdrop{background:#0009}
+#veloaVoiceDialog button,#veloaVoiceDialog select{min-height:44px;width:auto!important;padding:8px!important;border-radius:8px}
+#veloaVoiceDialog textarea{box-sizing:border-box;width:100%;min-height:90px;font-size:16px;color:#17233d;background:white}
+#veloaVoiceDialog .vv-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#veloaVoiceDialog .vv-row>*{flex:1}
+#veloaVoiceResult{white-space:pre-wrap;overflow-wrap:anywhere;background:#204a79;padding:12px;border-radius:10px;min-height:60px}
+</style>
+<script id="veloa-voice-v1">
+(()=>{
+const home=document.getElementById("veloaHomeShortcuts"),lang=document.getElementById("lang");if(!home||document.getElementById("veloaVoiceLaunch"))return;
+const dict={ko:["음성 통역","닫기","말하기","번역","듣기","언어 바꾸기","복사","말하거나 입력하세요","음성 인식 중…","음성 인식 불가: 직접 입력하세요.","번역 중…","번역 실패. 잠시 후 다시 시도하세요.","음성 재생 불가","음성 및 입력 문장은 브라우저와 외부 번역 서비스에서 처리될 수 있습니다. 개인정보는 입력하지 마세요."],en:["Voice interpreter","Close","Speak","Translate","Listen","Swap","Copy","Speak or type","Listening…","Speech unavailable: type instead.","Translating…","Translation failed. Try again later.","Audio unavailable","Speech and text may be processed by browser and external translation services. Avoid personal information."],ja:["音声通訳","閉じる","話す","翻訳","聞く","言語切替","コピー","話すか入力してください","認識中…","音声認識不可。入力してください。","翻訳中…","翻訳できませんでした。再試行してください。","音声再生不可","音声と文章はブラウザや外部翻訳サービスで処理される場合があります。個人情報は入力しないでください。"],zh:["语音翻译","关闭","说话","翻译","朗读","交换语言","复制","说话或输入","正在识别…","无法识别语音，请输入。","翻译中…","翻译失败，请稍后重试。","无法播放","语音和文字可能由浏览器及外部翻译服务处理，请勿输入个人信息。"]};
+const languages=[["ko","한국어","ko-KR"],["en","English","en-US"],["ja","日本語","ja-JP"],["zh-CN","简体中文","zh-CN"],["zh-TW","繁體中文","zh-TW"],["vi","Tiếng Việt","vi-VN"],["th","ไทย","th-TH"],["id","Bahasa Indonesia","id-ID"],["fr","Français","fr-FR"],["es","Español","es-ES"]];
+const words=()=>dict[lang?.value]||dict.en;
+const make=(tag,parent,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;parent.append(e);return e;};
+const launch=make("button",home);launch.id="veloaVoiceLaunch";launch.type="button";
+const d=make("dialog",document.body);d.id="veloaVoiceDialog";const h=make("h2",d),notice=make("small",d);const row=()=>{const e=make("div",d);e.className="vv-row";return e;};
+const lr=row(),src=make("select",lr),swap=make("button",lr),dst=make("select",lr);for(const [code,name] of languages){for(const sel of [src,dst]){const o=make("option",sel,name);o.value=code;}}src.value="ja";dst.value="ko";src.setAttribute("aria-label","Source language");dst.setAttribute("aria-label","Target language");
+const input=make("textarea",d);input.maxLength=400;const ar=row(),mic=make("button",ar),translate=make("button",ar);const result=make("div",d);result.id="veloaVoiceResult";result.setAttribute("aria-live","polite");const br=row(),listen=make("button",br),copy=make("button",br),close=make("button",br);const status=make("small",d);status.setAttribute("role","status");for(const b of [swap,mic,translate,listen,copy,close])b.type="button";
+let recognition=null,seq=0,controller=null,spokenLang="ko";
+function refresh(){const w=words();launch.textContent="🎙 "+w[0];h.textContent=w[0];notice.textContent=w[13];close.textContent=w[1];mic.textContent="🎙 "+w[2];translate.textContent=w[3];listen.textContent="🔊 "+w[4];swap.textContent="⇄ "+w[5];copy.textContent=w[6];input.placeholder=w[7];}
+function speak(){if(!result.textContent)return;try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(result.textContent);u.lang=languages.find(x=>x[0]===spokenLang)?.[2]||spokenLang;u.onerror=()=>status.textContent=words()[12];speechSynthesis.speak(u);}catch(e){status.textContent=words()[12];}}
+function reset(){seq++;controller?.abort();recognition?.abort();recognition=null;result.textContent="";status.textContent="";translate.disabled=false;mic.disabled=false;window.speechSynthesis?.cancel();}
+async function run(auto){const q=input.value.trim();if(!q)return;const token=++seq;controller?.abort();controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);const a=src.value,b=dst.value;result.textContent="";status.textContent=words()[10];translate.disabled=true;try{let value=q;if(a!==b){const p=new URLSearchParams({q,langpair:a+"|"+b});const res=await fetch("https://api.mymemory.translated.net/get?"+p,{signal:controller.signal});const data=await res.json();if(!res.ok||Number(data.responseStatus)!==200||!data.responseData?.translatedText)throw Error();value=data.responseData.translatedText;}if(token!==seq)return;result.textContent=value;spokenLang=b;status.textContent="";if(auto)speak();}catch(e){if(token===seq)status.textContent=words()[11];}finally{clearTimeout(timer);if(token===seq)translate.disabled=false;}}
+mic.onclick=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){status.textContent=words()[9];return;}try{window.speechSynthesis?.cancel();recognition?.abort();const rec=new R();recognition=rec;rec.lang=languages.find(x=>x[0]===src.value)[2];rec.interimResults=false;rec.onstart=()=>{mic.disabled=true;status.textContent=words()[8];};rec.onresult=e=>{if(rec!==recognition)return;input.value=e.results[0][0].transcript.slice(0,400);run(true);};rec.onerror=()=>{if(rec===recognition)status.textContent=words()[9];};rec.onend=()=>{if(rec===recognition){mic.disabled=false;recognition=null;}};rec.start();}catch(e){status.textContent=words()[9];mic.disabled=false;}};
+translate.onclick=()=>run(true);listen.onclick=speak;copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);}catch(e){status.textContent=words()[11];}};swap.onclick=()=>{reset();const a=src.value;src.value=dst.value;dst.value=a;input.value="";};src.onchange=dst.onchange=reset;launch.onclick=()=>{refresh();if(!d.open)d.showModal();};close.onclick=()=>d.close();d.addEventListener("close",reset);lang?.addEventListener("change",refresh);refresh();
+})();
+</script>
 </html>
