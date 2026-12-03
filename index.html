@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
+<style>
+html.veloa-loading body{
+ visibility:hidden!important;
+}
+html.veloa-loading{
+ background:#ffffff!important;
+}
+</style>
+<script>
+try{
+ if(localStorage.getItem("veloaWelcomeDone")!=="yes"){
+  document.documentElement.classList.add("veloa-loading");
+ }
+}catch(e){}
+</script>
   
 <script>
 if (window.location.hostname === "koreamate.pages.dev") {
