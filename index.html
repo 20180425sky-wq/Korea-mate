@@ -16229,6 +16229,27 @@ const mapping={4:["veloaRoutes"],5:["veloaFestivals"],6:["veloaTranslator"],7:["
 box.addEventListener("click",e=>{const b=e.target.closest(".shortcut-grid button");if(!b)return;const i=Array.from(box.querySelectorAll(".shortcut-grid button")).indexOf(b);if(i===8){const summary=by("veloaWeather")?.querySelector("summary");if(summary){e.preventDefault();e.stopImmediatePropagation();summary.click();registerScreen();}return;}if(!mapping[i])return;e.preventDefault();e.stopImmediatePropagation();if(i===11&&by("veloaHelpBody"))by("veloaHelpBody").hidden=false;open(mapping[i],b.textContent.trim());registerScreen();},true);
 })();
 </script>
+
+<style id="veloa-compact-home-final">
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) > main,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaDashboard,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaHelpCenter,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaPlanner,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaLocalGuide,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaAttractionGuide,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaQuickAccess,
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing) #veloaPartners{display:none!important}
+body.veloa-compact-home:not(.veloa-focused):not(.veloa-browsing){padding-bottom:76px!important;background:#14243d!important}
+body.veloa-compact-home #veloaHomeShortcuts{padding:8px 12px!important;margin:0 auto!important}
+body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px 4px!important}
+body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button{min-height:58px!important;padding:3px!important;font-size:11px!important;gap:3px!important}
+body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid svg{width:36px!important;height:36px!important}
+body.veloa-compact-home #veloaTravelSlideWrap div:has(> #tourBanner){height:clamp(105px,29vw,180px)!important}
+body.veloa-compact-home #veloaPopular .popular-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px!important}
+body.veloa-compact-home #veloaPopular .popular-grid button{flex:0 0 46%;scroll-snap-align:start;min-height:44px!important}
+body.veloa-compact-home #veloaPopular{margin-top:8px!important;padding-top:8px!important}
+#veloaBottomNav{position:fixed!important;bottom:0!important}
+</style>
 </body>
 
 
