@@ -16285,6 +16285,30 @@ function hearts(){for(const [i,row] of Array.from(places.querySelectorAll("artic
 new MutationObserver(hearts).observe(places,{childList:true,subtree:true});input.addEventListener("input",draw);lang.addEventListener("change",draw);draw();hearts();
 })();
 </script>
+
+<style id="veloa-tool-compact-v2">
+#veloaToolScreen{padding:0 16px calc(80px + env(safe-area-inset-bottom))!important}
+#veloaToolScreenHeader{padding:6px 0!important;min-height:52px;gap:8px!important;border-bottom:1px solid #36577a}
+#veloaToolScreenHeader strong{font-size:19px!important;line-height:1.35}
+#veloaToolScreenHeader button{background:transparent!important;font-size:24px!important;min-width:44px!important;min-height:44px!important}
+#veloaToolScreenContent{padding-top:12px!important;padding-bottom:0!important}
+#veloaToolScreenContent>section:not([hidden]),#veloaToolScreenContent>div:not([hidden]){display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 12px!important}
+#veloaToolScreenContent h2,#veloaToolScreenContent h3,#veloaPlanner h3{font-size:18px!important;line-height:1.4!important;margin:10px 0!important}
+#veloaToolScreenContent p,#veloaPlanner p{font-size:14px!important;line-height:1.5!important;margin:6px 0!important}
+#veloaToolScreenContent label,#veloaPlanner label{font-size:14px!important;margin:10px 0 4px!important}
+#veloaToolScreenContent button:not([hidden]),#veloaPlanner button:not([hidden]){min-height:44px!important;padding:8px 12px!important;font-size:14px!important;border-radius:10px!important;line-height:1.35!important}
+#veloaToolScreenContent input,#veloaToolScreenContent select,#veloaToolScreenContent textarea,#veloaPlanner select{font-size:16px!important;min-height:44px!important;padding:9px 12px!important;border-radius:10px!important;box-sizing:border-box!important;margin:4px 0 8px!important}
+#veloaToolScreenContent textarea{min-height:100px!important}
+#veloaToolScreenContent .route-grid{display:flex!important;flex-direction:column!important;gap:0!important}
+#veloaToolScreenContent .route-card{padding:12px 0!important;border:0!important;border-bottom:1px solid #36577a!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#veloaToolScreenContent .route-card img{width:100%!important;max-height:150px!important;object-fit:cover!important;border-radius:10px!important}
+#veloaToolScreenContent .route-day,#veloaPlannerResult article{padding:10px!important;margin:8px 0!important;border-radius:10px!important}
+#veloaWeatherPage .weather-top{padding:6px 0!important;min-height:52px!important}
+#veloaWeatherPage .weather-hero{padding:12px!important;margin:8px 0!important}
+#veloaWeatherPage .weather-hero strong{font-size:32px!important}
+#veloaWeatherPage h4{font-size:16px!important;margin:12px 0 6px!important}
+#veloaWeatherPage button{min-height:44px!important}
+</style>
 </body>
 
 
