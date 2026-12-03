@@ -16326,6 +16326,19 @@ body.veloa-focused:has(#places:not(.veloa-compact-hidden)) #veloaHelpCenter{disp
 #veloaBottomNav button{gap:3px!important;min-height:44px!important;padding:2px 0!important}
 #veloaBottomNav svg{width:23px!important;height:23px!important}
 </style>
+
+<script>
+(()=>{
+const android=document.getElementById("veloaApkDownload"),ios=document.getElementById("veloaIosInstall"),legacy=document.getElementById("installApp"),lang=document.getElementById("lang");
+if(!android||!ios)return;
+const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const labels={ko:["앱 설치","현재 브라우저에서는 직접 설치 창을 열 수 없습니다. 브라우저의 홈 화면 추가 기능을 이용해 주세요."],en:["Install app","Direct installation is unavailable in this browser. Use its Add to Home Screen option."],ja:["アプリをインストール","このブラウザでは直接インストールできません。ホーム画面に追加してください。"],zh:["安装应用","当前浏览器不支持直接安装，请使用添加到主屏幕功能。"]};
+const note=document.createElement("p");note.hidden=true;note.style.cssText="font-size:13px;padding:8px 16px;margin:0;text-align:center";android.after(note);
+function draw(){const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone;android.style.setProperty("display",installed||apple?"none":"block","important");ios.style.setProperty("display",installed||!apple?"none":"block","important");if(legacy)legacy.style.setProperty("display","none","important");android.textContent="↓ "+(labels[lang?.value]||labels.en)[0];}
+android.onclick=async()=>{const p=window.veloaInstallPrompt;note.hidden=true;if(p){try{await p.prompt();await p.userChoice;window.veloaInstallPrompt=null;return;}catch(e){window.veloaInstallPrompt=null;}}note.textContent=(labels[lang?.value]||labels.en)[1];note.hidden=false;};
+window.addEventListener("beforeinstallprompt",draw);window.addEventListener("appinstalled",()=>{android.style.setProperty("display","none","important");note.hidden=true;});lang?.addEventListener("change",draw);draw();
+})();
+</script>
 </body>
 
 
