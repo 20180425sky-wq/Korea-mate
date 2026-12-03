@@ -15330,6 +15330,33 @@ small{
  color:#667085!important;
 }
 </style>
+
+<style>
+#veloaToolScreen[hidden]{display:none!important}
+#veloaToolScreen{position:fixed;inset:0;z-index:1000;background:#14243d;color:#fff;overflow:auto;overscroll-behavior:contain;padding:0 12px 28px;box-sizing:border-box}
+#veloaToolScreenHeader{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:#14243d;padding:12px 0}
+#veloaToolScreenHeader button{min-width:44px;min-height:44px;background:#204a79!important;color:#ffd54f!important;border:0;border-radius:12px}
+#veloaToolScreenContent{max-width:976px;margin:auto}
+#veloaToolScreenContent > *{margin:0 auto 12px!important;width:100%!important;box-sizing:border-box}
+#veloaToolScreenContent > .veloa-compact-hidden{display:block!important}
+</style>
+<script>
+(()=>{
+const by=id=>document.getElementById(id),box=by("veloaHomeShortcuts"),lang=by("lang");if(!box)return;
+const page=document.createElement("section");page.id="veloaToolScreen";page.hidden=true;
+const head=document.createElement("div");head.id="veloaToolScreenHeader";
+const back=document.createElement("button");back.type="button";back.textContent="←";
+const title=document.createElement("strong");head.append(back,title);
+const content=document.createElement("div");content.id="veloaToolScreenContent";page.append(head,content);document.body.append(page);
+let moved=[],overflow="",scroll=0;
+function close(){if(page.hidden)return;for(const [el,anchor] of moved){anchor.replaceWith(el);}moved=[];page.hidden=true;document.body.style.overflow=overflow;window.scrollTo(0,scroll);}
+back.onclick=close;
+function open(ids,label){close();const elements=ids.map(by).filter(Boolean);if(!elements.length)return;scroll=window.scrollY;overflow=document.body.style.overflow;title.textContent=label;back.setAttribute("aria-label",({ko:"뒤로가기",en:"Back",ja:"戻る",zh:"返回"})[lang?.value]||"Back");for(const el of elements){const anchor=document.createComment("veloa-tool-anchor");el.before(anchor);moved.push([el,anchor]);content.append(el);}page.hidden=false;document.body.style.overflow="hidden";page.scrollTop=0;}
+const mapping={4:["veloaRoutes"],5:["veloaFestivals"],6:["veloaTranslator"],7:["veloaCurrency"],9:["veloaTransport"],10:["veloaGPS"],11:["veloaHelpCenter"]};
+box.addEventListener("click",e=>{const b=e.target.closest(".shortcut-grid button");if(!b)return;const i=Array.from(box.querySelectorAll(".shortcut-grid button")).indexOf(b);if(i===8){const summary=by("veloaWeather")?.querySelector("summary");if(summary){e.preventDefault();e.stopImmediatePropagation();summary.click();}return;}if(!mapping[i])return;e.preventDefault();e.stopImmediatePropagation();if(i===11&&by("veloaHelpBody"))by("veloaHelpBody").hidden=false;open(mapping[i],b.textContent.trim());},true);
+})();
+</script>
+
 </body>
 
 
@@ -16160,6 +16187,7 @@ bar.querySelector("button").onclick=e=>{e.preventDefault();goPrevious();};
 
 function arm(){if(!armed||!history.state?.veloaBackGuard){history.pushState({...history.state,veloaBackGuard:true},"");armed=true;}}
 function previous(){
+ if(visible("veloaToolScreen")){by("veloaToolScreenHeader").querySelector("button").click();return true;}
  if(visible("veloaWeatherPage")){by("veloaWeatherPage").querySelector("button")?.click();return true;}
  if(visible("veloaGuide")){by("veloaGuide").querySelector("button")?.click();return true;}
  if(visible("attractionDetailPage")){closeAttractionDetail();return true;}
