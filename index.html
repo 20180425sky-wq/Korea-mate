@@ -16139,7 +16139,7 @@ const nav=document.getElementById("veloaBottomNav"),bar=document.getElementById(
 const by=id=>document.getElementById(id);
 const visible=id=>{const e=by(id);return e&&!e.hidden&&getComputedStyle(e).display!=="none";};
 const toast=document.createElement("div");toast.id="veloaBackToast";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
-let last=0,timer,handling=false,armed=false;
+let last=0,timer,handling=false,armed=false,restoring=false;
 const trail=[];
 const title=bar.querySelector("strong");
 const search=by("travelSearch");
@@ -16150,12 +16150,12 @@ function key(v){return JSON.stringify([v.focused,v.browsing,v.title,v.nav]);}
 function record(trigger,before){const next=snapshot();if(key(next)!==key(before)){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=trigger;}current=next;}
 function restore(){const target=trail.pop();if(!target)return false;
  const trigger=target.trigger;
- if(trigger?.isConnected)trigger.click();else if(target.nav>=0&&target.nav!==4)navButtons()[target.nav]?.click();else navButtons()[0]?.click();
+ if(trigger?.isConnected&&typeof trigger.click==="function")trigger.click();else if(target.nav>=0&&target.nav!==4)navButtons()[target.nav]?.click();else navButtons()[0]?.click();
  if(target.browsing&&!document.body.classList.contains("veloa-browsing"))by("veloaShowAllPlaces")?.click();
  if(search&&search.value!==target.query){search.value=target.query;search.dispatchEvent(new Event("input",{bubbles:true}));}
  lastTrigger=trigger;current=snapshot();requestAnimationFrame(()=>window.scrollTo(0,target.scroll));return true;
 }
-function goPrevious(){handling=true;try{return previous();}finally{handling=false;}}
+function goPrevious(){handling=true;restoring=true;try{return previous();}finally{handling=false;setTimeout(()=>{restoring=false;},0);}}
 bar.querySelector("button").onclick=e=>{e.preventDefault();goPrevious();};
 
 function arm(){if(!armed||!history.state?.veloaBackGuard){history.pushState({...history.state,veloaBackGuard:true},"");armed=true;}}
@@ -16175,10 +16175,10 @@ function previous(){
 }
 const screenIds=["veloaRoutes","veloaFestivals","veloaCurrency","veloaTranslator","veloaWeather","veloaTransport","smartTravel","veloaPartners","veloaQuickAccess","veloaAttractionGuide","veloaLocalGuide","veloaFavoriteCollection","places","heading","attractionResults"];
 function screenSignature(){return screenIds.map(id=>{const el=by(id);return el&&!el.hidden&&!el.classList.contains("veloa-compact-hidden")&&getComputedStyle(el).display!=="none"?id:"";}).join("|");}
-function activate(e){if(handling)return;userGuard();const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;const before=snapshot(),sig=screenSignature();queueMicrotask(()=>{if(handling)return;const next=snapshot();if(key(next)!==key(before)||screenSignature()!==sig){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;});}
+function activate(e){if(handling||restoring||!e.isTrusted)return;userGuard();const b=e.target.closest("button,[role=button],article,a");if(!b||bar.contains(b))return;const before=snapshot(),sig=screenSignature();queueMicrotask(()=>{if(handling||restoring)return;const next=snapshot();if(key(next)!==key(before)||screenSignature()!==sig){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=b;}current=next;});}
 document.addEventListener("click",activate,true);
 // Chromium may skip history entries created before the first user gesture.
-function userGuard(){if(handling)return; if(!window.__veloaGestureGuard&&navigator.userActivation?.isActive){window.__veloaGestureGuard=true;armed=false;}arm();}
+function userGuard(e){if(handling||restoring||(e&&!e.isTrusted))return; if(!window.__veloaGestureGuard&&navigator.userActivation?.isActive){window.__veloaGestureGuard=true;armed=false;}arm();}
 document.addEventListener("click",userGuard,true);
 
 document.addEventListener("pointerup",userGuard,true);
@@ -16188,14 +16188,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented
 
 window.addEventListener("pageshow",()=>{armed=!!history.state?.veloaBackGuard;});
 window.addEventListener("popstate",()=>{
- armed=false;handling=true;
+ armed=false;handling=true;restoring=true;
  try{
  if(previous()){last=0;toast.hidden=true;arm();return;}
  const now=Date.now();
  if(now-last<2000){last=0;toast.hidden=true;history.back();return;}
  last=now;const words={ko:"한 번 더 누르면 앱이 종료됩니다.",en:"Press back again to exit.",ja:"もう一度押すと終了します。",zh:"再按一次退出。"};
  toast.textContent=words[by("lang")?.value]||words.en;toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{toast.hidden=true;},2000);arm();
- }finally{handling=false;}
+ }finally{handling=false;setTimeout(()=>{restoring=false;},0);}
 });
 // Wait for real interaction before creating browser history entries.
 })();
