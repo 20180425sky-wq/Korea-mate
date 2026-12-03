@@ -8865,7 +8865,7 @@ async function renderPosition(){
    "?format=jsonv2"+
    "&lat="+position.latitude+
    "&lon="+position.longitude+
-   "&zoom=16"+
+   "&zoom=18"+
    "&addressdetails=1"+
    "&accept-language="+encodeURIComponent(lang);
 
@@ -8877,9 +8877,16 @@ async function renderPosition(){
 
   const parts=[
    a.state||a.province,
-   a.city||a.county||a.town,
-   a.city_district||a.borough,
-   a.suburb||a.village||a.quarter||a.neighbourhood
+   a.city,
+   a.county,
+   a.city_district,
+   a.borough,
+   a.town,
+   a.municipality,
+   a.suburb,
+   a.village,
+   a.quarter,
+   a.neighbourhood
   ].filter(Boolean);
 
   const address=[...new Set(parts)].join(" ");
@@ -9009,12 +9016,19 @@ async function shareLocation(){
  }
 }
 
+function koreanStation(value){
+ const key=value.normalize("NFKC").toLowerCase().replace(/\s+/g,"").replace(/(?:subwaystation|trainstation|station|駅|车站|車站|地铁站|地鐵站|站|역)$/u,"");
+ const groups=[
+ ["서울역","seoul","ソウル","首尔","首爾"],["강남역","gangnam","江南","カンナム"],["홍대입구역","hongik university","hongdae","弘大入口","ホンデ入口","弘大"],["명동역","myeongdong","明洞","ミョンドン"],["동대문역","dongdaemun","東大門","东大门"],["경복궁역","gyeongbokgung","景福宮","景福宫"],["종로3가역","jongno 3-ga","鐘路3街","钟路3街"],["잠실역","jamsil","蚕室","蠶室"],["고속터미널역","express bus terminal","高速ターミナル","高速巴士客运站"],["인천공항1터미널역","incheon airport terminal 1","仁川空港第1ターミナル","仁川机场1号航站楼"],["인천공항2터미널역","incheon airport terminal 2","仁川空港第2ターミナル","仁川机场2号航站楼"],["부산역","busan","釜山","プサン"],["서면역","seomyeon","西面"],["해운대역","haeundae","海雲台","海云台"],["의정부역","uijeongbu","議政府","议政府"],["대전역","daejeon","大田"],["동대구역","dongdaegu","東大邱","东大邱"],["수원역","suwon","水原"],["신촌역","sinchon","新村"],["이태원역","itaewon","梨泰院"],["여의도역","yeouido","汝矣島","汝矣岛"],["김포공항역","gimpo airport","金浦空港","金浦机场"],["광화문역","gwanghwamun","光化門","光化门"],["합정역","hapjeong","合井"],["건대입구역","konkuk university","建大入口"] ];
+ for(const group of groups){if(group.slice(1).some(x=>x.toLowerCase().replace(/\s+/g,"")===key))return group[0];}
+ return value;
+}
 function directions(mode){
  const destination=
- byId("veloaGPSEnd").value.trim();
+ koreanStation(byId("veloaGPSEnd").value.trim());
 
  const start=
- byId("veloaGPSStart").value.trim();
+ koreanStation(byId("veloaGPSStart").value.trim());
 
  if(!destination){
  alert(w()[17]);
