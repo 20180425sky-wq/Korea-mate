@@ -16140,6 +16140,24 @@ const by=id=>document.getElementById(id);
 const visible=id=>{const e=by(id);return e&&!e.hidden&&getComputedStyle(e).display!=="none";};
 const toast=document.createElement("div");toast.id="veloaBackToast";toast.hidden=true;toast.setAttribute("role","status");document.body.append(toast);
 let last=0,timer,handling=false,armed=false;
+const trail=[];
+const title=bar.querySelector("strong");
+const search=by("travelSearch");
+const navButtons=()=>Array.from(nav.querySelectorAll("button"));
+function snapshot(){return {focused:document.body.classList.contains("veloa-focused"),browsing:document.body.classList.contains("veloa-browsing"),title:title?.textContent||"",nav:navButtons().findIndex(b=>b.classList.contains("active")),query:search?.value||"",scroll:window.scrollY};}
+let current=snapshot(),lastTrigger=null;
+function key(v){return JSON.stringify([v.focused,v.browsing,v.title,v.nav]);}
+function record(trigger,before){const next=snapshot();if(key(next)!==key(before)){trail.push({...before,trigger:lastTrigger});if(trail.length>40)trail.shift();lastTrigger=trigger;}current=next;}
+function restore(){const target=trail.pop();if(!target)return false;
+ const trigger=target.trigger;
+ if(trigger?.isConnected)trigger.click();else if(target.nav>=0&&target.nav!==4)navButtons()[target.nav]?.click();else navButtons()[0]?.click();
+ if(target.browsing&&!document.body.classList.contains("veloa-browsing"))by("veloaShowAllPlaces")?.click();
+ if(search&&search.value!==target.query){search.value=target.query;search.dispatchEvent(new Event("input",{bubbles:true}));}
+ lastTrigger=trigger;current=snapshot();requestAnimationFrame(()=>window.scrollTo(0,target.scroll));return true;
+}
+function goPrevious(){handling=true;try{return previous();}finally{handling=false;}}
+bar.querySelector("button").onclick=e=>{e.preventDefault();goPrevious();};
+
 function arm(){if(!armed){history.pushState({...history.state,veloaBackGuard:true},"");armed=true;}}
 function previous(){
  if(visible("veloaWeatherPage")){by("veloaWeatherPage").querySelector("button")?.click();return true;}
@@ -16147,10 +16165,11 @@ function previous(){
  if(visible("attractionDetailPage")){closeAttractionDetail();return true;}
  if(visible("destinationPage")){closeDestination();return true;}
  if(visible("veloaSettings")){closeVeloaSettings();return true;}
- if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();return true;}
+ if(restore())return true;
+ if(document.body.classList.contains("veloa-focused")||document.body.classList.contains("veloa-browsing")){nav.querySelector("button")?.click();lastTrigger=null;return true;}
  return false;
 }
-function activate(){if(!handling){arm();}}
+function activate(e){if(handling)return;arm();const b=e.target.closest("button");if(!b||bar.contains(b))return;const before=snapshot();const isNavigation=nav.contains(b)||b.id==="veloaShowAllPlaces"||b.id==="veloaHomeSearch"||!!b.closest("#veloaHomeShortcuts .shortcut-grid");if(isNavigation)queueMicrotask(()=>{if(!handling)record(b,before);});}
 document.addEventListener("click",activate,true);
 window.addEventListener("popstate",()=>{
  armed=false;handling=true;
