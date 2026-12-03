@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.koreaveloa.twa",
+        "sha256_cert_fingerprints": ["CA:0A:41:C2:C2:A6:E8:08:33:79:00:48:CF:86:57:33:88:A3:5A:D0:38:8E:C7:39:55:00:02:10:FF:B9:1A:7C"]
+      }
+    }]
 
