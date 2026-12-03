@@ -15758,6 +15758,45 @@ body > header #veloaLanguageCorner #lang{position:static!important;width:auto!im
  page.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();current<0?close():draw(-1);}});
 })();
 </script>
+
+<!-- VELOA compact home v11 -->
+<style>
+body.veloa-compact-home #veloaTravelSlideWrap{margin:8px auto 10px!important;width:calc(100% - 24px)!important;max-width:976px!important}
+body.veloa-compact-home #veloaTravelSlideWrap #slideHeading{display:none!important}
+body.veloa-compact-home #veloaTravelSlideWrap>div{height:112px!important;border-radius:14px!important}
+body.veloa-compact-home #veloaTravelSlideWrap #slideCity{font-size:20px!important}
+body.veloa-compact-home #veloaTravelSlideWrap #slideStory{font-size:12px!important}
+body.veloa-compact-home #veloaTravelSlideWrap #slideDots{display:none!important}
+body.veloa-compact-home #menuTitle,body.veloa-compact-home #travelSearch,body.veloa-compact-home #veloaSearchClear,body.veloa-compact-home #veloaRecentSearch,body.veloa-compact-home #veloaMenu,body.veloa-compact-home #heading,body.veloa-compact-home #places{display:none!important}
+body.veloa-compact-home #veloaDashboard{display:none!important}
+#veloaHomeShortcuts{margin-top:10px!important}
+#veloaHomeShortcuts h2{margin-bottom:10px!important}
+#veloaHomeShortcuts .shortcut-grid{gap:7px 4px!important}
+#veloaHomeShortcuts button{min-height:66px!important}
+#veloaHomeShortcuts button svg{width:42px!important;height:42px!important}
+#veloaShowAllPlaces{display:block;width:100%;min-height:46px;margin:12px 0 0;background:#edf5ff!important;color:#087cf0!important;border:0!important;border-radius:12px!important;font-weight:600}
+body.veloa-browsing #veloaShowAllPlaces{display:none!important}
+@media(min-width:768px){
+ body.veloa-compact-home #veloaTravelSlideWrap>div{height:145px!important}
+ body.veloa-compact-home #veloaHomeShortcuts{padding:18px 22px!important}
+}
+</style>
+<script>
+(function(){
+ const box=document.getElementById('veloaHomeShortcuts'),nav=document.getElementById('veloaBottomNav'),searchBtn=document.getElementById('veloaHomeSearch'),places=document.getElementById('places'),lang=document.getElementById('lang');
+ if(!box||!nav||!places||!lang)return;
+ const slide=document.getElementById('slideHeading');if(slide&&slide.parentElement)slide.parentElement.id='veloaTravelSlideWrap';
+ function home(){document.body.classList.add('veloa-compact-home');document.body.classList.remove('veloa-browsing','veloa-focused','veloa-searching');window.scrollTo({top:0,behavior:'smooth'});}
+ function browse(){document.body.classList.remove('veloa-compact-home');document.body.classList.add('veloa-browsing');}
+ const all=document.createElement('button');all.id='veloaShowAllPlaces';all.type='button';box.append(all);
+ const labels={ko:'전체 여행지 보기',en:'View all destinations',ja:'すべての旅行先を見る',zh:'查看全部旅游目的地'};
+ function sync(){all.textContent=labels[lang.value]||labels.en;}
+ all.onclick=()=>{browse();const m=document.getElementById('menuTitle');if(m)m.scrollIntoView({behavior:'smooth',block:'start'});};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='veloaShareSite'||b.id==='veloaGuideLaunch')return;if(b.id==='veloaHomeSearch'){browse();return;}browse();});
+ nav.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{if(i===0)home();else browse();}));
+ lang.addEventListener('change',sync);sync();home();
+})();
+</script>
 </body>
 
 
