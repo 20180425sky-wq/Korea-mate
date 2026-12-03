@@ -7910,36 +7910,22 @@ function openPanel(title){
  panel.append(close,heading);
 }
 
+
 function nearby(index){
- const mapWindow=window.open("about:blank","_blank");
+ const keyword=encodeURIComponent(queries[index]);
+ const webUrl="https://map.naver.com/p/search/"+keyword;
 
- if(mapWindow)mapWindow.opener=null;
-
- function go(lat,lon){
- const url="https://map.naver.com/p/search/"+
- encodeURIComponent(queries[index])+
- (lat!==undefined?"?c="+lon+","+lat+",15,0,0,0,dh":"");
-
- if(mapWindow){
- mapWindow.location.href=url;
+ if(/Android/i.test(navigator.userAgent)){
+  window.location.href=
+   "intent://search?query="+keyword+
+   "&appname=koreaveloa.pages.dev"+
+   "#Intent;scheme=nmap;"+
+   "package=com.nhn.android.nmap;"+
+   "S.browser_fallback_url="+
+   encodeURIComponent(webUrl)+";end";
  }else{
- window.location.href=url;
+  window.location.href=webUrl;
  }
- }
-
- if(!navigator.geolocation){
- go();
- return;
- }
-
- navigator.geolocation.getCurrentPosition(
- p=>go(p.coords.latitude,p.coords.longitude),
- ()=>{
- alert(w()[15]);
- go();
- },
- {timeout:8000,maximumAge:60000}
- );
 }
 
 const phrases=[
