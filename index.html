@@ -14124,6 +14124,120 @@ showAttractionDetail=function(cityIndex,placeIndex){
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9cc4ae4a430c46009028a97c1a47a233"}'></script><!-- End Cloudflare Web Analytics -->
+
+<style>
+#veloaMapNotice{
+ grid-column:1/-1;
+ background:#102747;
+ border:1px solid #b99a59;
+ border-radius:16px;
+ padding:18px;
+ margin:12px 0;
+ color:#ffffff;
+}
+#veloaMapNotice h3{
+ color:#e8c57d;
+ font-size:17px;
+ margin:0 0 12px;
+}
+#veloaMapNotice p{
+ font-size:13px;
+ line-height:1.7;
+ margin:8px 0 15px;
+ color:#e5e7eb;
+}
+#veloaMapNotice a{
+ display:block;
+ background:#03c75a;
+ color:#ffffff;
+ text-align:center;
+ text-decoration:none;
+ padding:13px;
+ border-radius:10px;
+ font-size:14px;
+ font-weight:bold;
+}
+#veloaMapNotice small{
+ display:block;
+ color:#aebbd0;
+ font-size:10px;
+ line-height:1.6;
+ margin-top:12px;
+}
+</style>
+
+<script>
+(()=>{
+const words={
+ ko:[
+ "ⓘ 여행 이용 안내",
+ "코리아벨로아의 주요 장소 검색 및 지도 연결 기능은 네이버 지도를 이용합니다. 더욱 편리한 한국 여행을 위해 네이버 지도 앱 설치를 권장합니다.",
+ "N　네이버 지도 다운로드",
+ "코리아벨로아는 네이버의 공식 제휴 서비스가 아닙니다."
+ ],
+ en:[
+ "ⓘ Travel Information",
+ "KOREAVELOA uses NAVER Map for key location searches and map links. We recommend installing NAVER Map for a smoother travel experience in Korea.",
+ "N　Download NAVER Map",
+ "KOREAVELOA is not officially affiliated with NAVER."
+ ],
+ ja:[
+ "ⓘ 旅行サービスのご案内",
+ "KOREAVELOAの主な施設検索と地図連携にはNAVERマップを利用しています。快適な韓国旅行のため、アプリのインストールをおすすめします。",
+ "N　NAVERマップをダウンロード",
+ "KOREAVELOAはNAVERの公式提携サービスではありません。"
+ ],
+ zh:[
+ "ⓘ 旅行服务指南",
+ "KOREAVELOA的主要地点搜索及地图跳转功能使用NAVER地图。为了让您的韩国之旅更加便捷，建议提前安装NAVER地图应用。",
+ "N　下载NAVER地图",
+ "KOREAVELOA并非NAVER官方合作服务。"
+ ]
+};
+
+const lang=document.getElementById("lang");
+const tools=document.getElementById("dashboardTools");
+
+if(!lang||!tools)return;
+
+const notice=document.createElement("section");
+notice.id="veloaMapNotice";
+
+function updateNotice(){
+ const t=words[lang.value]||words.en;
+
+ const url=/iPhone|iPad|iPod/i.test(navigator.userAgent)?
+ "https://apps.apple.com/app/id311867728":
+ /Android/i.test(navigator.userAgent)?
+ "https://play.google.com/store/apps/details?id=com.nhn.android.nmap":
+ "https://map.naver.com/";
+
+ notice.innerHTML=`
+ <h3>${t[0]}</h3>
+ <p>${t[1]}</p>
+ <a href="${url}" target="_blank" rel="noopener noreferrer">${t[2]}</a>
+ <small>${t[3]}</small>
+ `;
+
+ if(!tools.contains(notice)){
+  tools.appendChild(notice);
+ }
+}
+
+lang.addEventListener("change",updateNotice);
+
+const observer=new MutationObserver(()=>{
+ if(!tools.contains(notice)){
+  tools.appendChild(notice);
+ }
+});
+
+observer.observe(tools,{childList:true});
+
+updateNotice();
+})();
+</script>
+
 </body>
 </html>
 
