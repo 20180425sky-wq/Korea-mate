@@ -331,7 +331,7 @@ small {
 
 
 
-<header style="background:linear-gradient(rgba(0,0,0,0.05),rgba(0,0,0,0.15)),url('./gyeongbok-night.jpg') center bottom / contain no-repeat !important;background-color:#08213d;padding:35px 15px;text-align:center;color:white;text-shadow:0 2px 6px #000;">
+<header style="background:linear-gradient(rgba(0,0,0,0.05),rgba(0,0,0,0.15)),url('./gyeongbok-night.jpg') center 55% / cover no-repeat !important;background-color:#08213d;padding:35px 15px;text-align:center;color:white;text-shadow:0 2px 6px #000;">
 <!-- Main header logo removed -->
 
 <h1>KOREAVELOA</h1>
@@ -16472,12 +16472,15 @@ html body header #veloaLanguageCorner,html body header #veloaLanguageCorner:is(:
 
 
 
-<style id="veloa-palace-banner-final">
-html body.veloa-compact-home > header{min-height:220px!important;height:auto!important;padding:14px 14px 18px!important;justify-content:flex-start!important;overflow:hidden!important;background-size:contain!important;background-position:center bottom!important;background-repeat:no-repeat!important;background-color:#08213d!important}
+
+<style id="veloa-palace-banner-final-v2">
+html body.veloa-compact-home > header{min-height:0!important;height:clamp(150px,49vw,290px)!important;padding:12px!important;justify-content:flex-start!important;overflow:hidden!important;background-size:cover!important;background-position:center 55%!important;background-repeat:no-repeat!important}
 html body.veloa-compact-home > header h1{font-size:clamp(18px,5vw,28px)!important;max-width:65%;margin:0!important;text-shadow:0 2px 5px #000!important}
 html body.veloa-compact-home > header #brandSlogan{margin:4px 0!important;text-shadow:0 2px 5px #000!important}
+html body.veloa-compact-home > header #veloaBrandMessage{position:absolute!important;left:12px!important;right:12px!important;bottom:10px!important;top:auto!important;width:auto!important;max-width:calc(100% - 24px)!important;margin:0!important;padding:0!important;text-align:center!important;transform:none!important}
+html body.veloa-compact-home > header #veloaBrandMain{font-size:clamp(11px,3.2vw,16px)!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important;text-shadow:0 2px 5px #000!important}
 html body.veloa-compact-home > header #veloaLanguageCorner{top:10px!important;right:10px!important}
-@media(min-width:768px){html body.veloa-compact-home > header{min-height:340px!important}}
+body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button svg{width:32px!important;height:32px!important;padding:0!important;box-sizing:content-box!important}
 </style>
 </html>
 
