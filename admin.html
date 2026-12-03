@@ -161,7 +161,17 @@ async function loadStats() {
 
     document.getElementById("views").textContent =
       total.toLocaleString();
+const formatCount = value =>
+  value == null ? "—" : Number(value).toLocaleString();
 
+document.getElementById("today").textContent =
+  formatCount(data.today);
+
+document.getElementById("yesterday").textContent =
+  formatCount(data.yesterday);
+
+document.getElementById("monthly").textContent =
+  formatCount(data.monthly);
     document.getElementById("countries").textContent =
       rows.map(row =>
         (row.dimensions.countryName || "기타") +
