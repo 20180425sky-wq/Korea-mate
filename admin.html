@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOREAVELOA 관리자</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#071b3b;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+header{
+  text-align:center;
+  padding:35px 15px;
+  border-bottom:1px solid #b99a58;
+}
+h1{
+  color:#d4b574;
+  letter-spacing:2px;
+  margin:0;
+}
+header p{color:#d4b574}
+main{
+  max-width:800px;
+  margin:auto;
+  padding:20px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.card{
+  background:#102747;
+  border:1px solid #927744;
+  border-radius:15px;
+  padding:20px 12px;
+  text-align:center;
+}
+.number{
+  font-size:32px;
+  color:#d4b574;
+  margin:15px 0;
+}
+.button{
+  display:block;
+  background:#d4b574;
+  color:#071b3b;
+  padding:16px;
+  margin-top:15px;
+  text-decoration:none;
+  text-align:center;
+  border-radius:10px;
+  font-weight:bold;
+}
+.notice{
+  color:#b8c6d9;
+  font-size:14px;
+  line-height:1.7;
+}
+footer{
+  text-align:center;
+  color:#d4b574;
+  padding:25px;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>KOREAVELOA</h1>
+<p>ADMIN DASHBOARD</p>
+<div>코리아벨로아 관리자 센터</div>
+</header>
+
+<main>
+<h2>방문자 통계</h2>
+
+<div class="grid">
+  <div class="card">
+    오늘 방문
+    <div class="number" id="today">—</div>
+  </div>
+  <div class="card">
+    어제 방문
+    <div class="number" id="yesterday">—</div>
+  </div>
+  <div class="card">
+    최근 30일 방문
+    <div class="number" id="monthly">—</div>
+  </div>
+  <div class="card">
+    페이지 조회수
+    <div class="number" id="views">—</div>
+  </div>
+</div>
+
+<h2>국가별 방문 현황</h2>
+<div class="card">
+  <p id="countries">통계 연동 대기 중</p>
+</div>
+
+<p class="notice">
+실제 방문자 통계 연동 준비 중입니다.
+현재 통계는 Cloudflare에서 확인할 수 있습니다.
+</p>
+
+<a class="button" href="https://dash.cloudflare.com/">
+방문자 상세 통계 확인
+</a>
+
+<a class="button" href="https://koreaveloa.pages.dev/">
+코리아벨로아 홈페이지
+</a>
+
+</main>
+
+<footer>
+KOREAVELOA ADMIN CENTER
+</footer>
+</body>
+</html>
