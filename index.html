@@ -15797,6 +15797,37 @@ body.veloa-browsing #veloaShowAllPlaces{display:none!important}
  lang.addEventListener('change',sync);sync();home();
 })();
 </script>
+
+<!-- VELOA clean home v12 -->
+<style>
+body.veloa-compact-home{background:#fff!important}
+body.veloa-compact-home > header{background:#fff!important;color:#0869e8!important;text-shadow:none!important;min-height:0!important;padding:14px 110px 10px 16px!important;text-align:left!important;box-shadow:none!important}
+body.veloa-compact-home > header h1{color:#0869e8!important;text-shadow:none!important;font-size:clamp(20px,5vw,28px)!important;margin:0!important}
+body.veloa-compact-home > header #brandSlogan{color:#64748b!important;text-shadow:none!important;font-size:12px!important}
+body.veloa-compact-home > header #brandStory,body.veloa-compact-home > header #brandWords{display:none!important}
+body.veloa-compact-home #veloaHomeShortcuts{padding:10px 12px!important;margin:0 auto!important}
+#veloaHomeShortcuts h2{display:none!important}
+#veloaHomeShortcuts .shortcut-grid button{min-height:64px!important}
+#veloaHomeShortcuts .shortcut-grid svg{background:#edf5ff!important;border-radius:13px!important}
+#veloaHomeShortcuts #veloaShareSite,#veloaHomeShortcuts #veloaGuideLaunch{min-height:44px!important}
+#veloaPopular{margin:12px 0 0;border-top:1px solid #e5e7eb;padding-top:12px}
+#veloaPopular .popular-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#veloaPopular .popular-grid button{display:block!important;text-align:left!important;background:#f1f6fd!important;border-radius:12px!important;padding:12px!important;min-height:54px!important}
+#veloaPopular h3{font-size:16px;margin:0 0 8px}
+#veloaHomeShortcuts #veloaTravelSlideWrap{width:100%!important;margin:0 0 12px!important}
+body:not(.veloa-compact-home) #veloaPopular{display:none!important}
+</style>
+<script>
+(function(){
+const box=document.getElementById('veloaHomeShortcuts'),lang=document.getElementById('lang'),nav=document.getElementById('veloaBottomNav'),input=document.getElementById('travelSearch'),slide=document.getElementById('veloaTravelSlideWrap'),grid=box?.querySelector('.shortcut-grid');if(!box||!lang||!nav||!input||!grid)return;
+if(slide)grid.before(slide);
+const popular=document.createElement('section');popular.id='veloaPopular';const heading=document.createElement('h3'),cards=document.createElement('div');cards.className='popular-grid';popular.append(heading,cards);grid.after(popular);
+const labels={ko:['인기 여행지','서울','부산'],en:['Popular destinations','Seoul','Busan'],ja:['人気の旅行先','ソウル','釜山'],zh:['热门目的地','首尔','釜山']};
+function draw(){const w=labels[lang.value]||labels.en;heading.textContent=w[0];cards.replaceChildren();w.slice(1).forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{nav.querySelectorAll('button')[2]?.click();input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));};cards.append(b);});}
+lang.addEventListener('change',draw);draw();
+const all=document.getElementById('veloaShowAllPlaces');if(all)all.onclick=()=>{nav.querySelectorAll('button')[2]?.click();input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));};
+})();
+</script>
 </body>
 
 
