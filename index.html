@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 
+
 <style>
 html.veloa-loading body{
  visibility:hidden!important;
@@ -9,13 +10,77 @@ html.veloa-loading body{
 html.veloa-loading{
  background:#ffffff!important;
 }
+#veloaSplash{
+ position:fixed;
+ inset:0;
+ z-index:2147483647;
+ background:#ffffff;
+ visibility:visible!important;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ font-family:Arial,sans-serif;
+ transition:opacity .35s ease;
+}
+#veloaSplash img{
+ width:140px;
+ height:140px;
+ border-radius:30px;
+ object-fit:contain;
+}
+#veloaSplash .splash-brand{
+ margin-top:22px;
+ font-size:28px;
+ font-weight:800;
+ letter-spacing:1px;
+ color:#087cf0;
+}
+#veloaSplash .splash-slogan{
+ margin-top:8px;
+ font-size:13px;
+ color:#8792a5;
+}
+#veloaSplash .splash-bottom{
+ position:absolute;
+ bottom:9%;
+ text-align:center;
+ color:#98a2b3;
+ font-size:12px;
+}
+#veloaSplash .splash-dots{
+ display:flex;
+ justify-content:center;
+ gap:7px;
+ margin-bottom:20px;
+}
+#veloaSplash .splash-dots span{
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#087cf0;
+ animation:veloaPulse 1.2s infinite;
+}
+#veloaSplash .splash-dots span:nth-child(2){
+ animation-delay:.2s;
+}
+#veloaSplash .splash-dots span:nth-child(3){
+ animation-delay:.4s;
+}
+@keyframes veloaPulse{
+ 0%,80%,100%{
+  opacity:.25;
+  transform:scale(.8);
+ }
+ 40%{
+  opacity:1;
+  transform:scale(1.2);
+ }
+}
 </style>
 <script>
-try{
- if(localStorage.getItem("veloaWelcomeDone")!=="yes"){
-  document.documentElement.classList.add("veloa-loading");
- }
-}catch(e){}
+document.documentElement.classList.add("veloa-loading");
+window.veloaSplashStart=Date.now();
 </script>
   
 <script>
