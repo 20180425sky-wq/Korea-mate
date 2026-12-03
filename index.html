@@ -15627,6 +15627,35 @@ body.veloa-focused #places:not(.veloa-compact-hidden){grid-auto-flow:row!importa
  lang.addEventListener('change',draw);draw();
 })();
 </script>
+
+<!-- VELOA desktop responsive v6 -->
+<style>
+@media (min-width:768px){
+ body{background:#f4f6fa!important;padding-bottom:90px!important}
+ body > header,#veloaHomeShortcuts,#veloaTravelSlideWrap,#veloaScreenBar,body > main{width:calc(100% - 48px)!important;max-width:1000px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+ body > header{min-height:160px!important;padding:24px!important;justify-content:center!important}
+ body > header > h1{font-size:30px!important}
+ body > header #lang{width:150px!important;max-width:100%!important}
+ #veloaHomeShortcuts{padding:20px!important}
+ #veloaHomeShortcuts .shortcut-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+ #veloaHomeShortcuts button{font-size:14px!important}
+ #veloaHomeSearch{font-size:15px!important}
+ #veloaTravelSlideWrap{padding:0!important}
+ #veloaTravelSlideWrap div:has(> #tourBanner){height:260px!important}
+ body > main{padding:20px!important;background:#fff;border-radius:20px}
+ #veloaDashboard{width:100%!important;margin:12px auto!important}
+ #travelSearch{max-width:100%!important;width:100%!important}
+ #places:not(.veloa-compact-hidden){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;gap:16px!important;overflow-x:visible!important}
+ #places > article{min-width:0!important;width:auto!important;margin:0!important}
+ #places > article img{width:100%!important;height:160px!important;object-fit:cover!important}
+ #veloaBottomNav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(1000px,calc(100% - 48px))!important;border-radius:18px 18px 0 0!important}
+ #veloaBottomNav button{font-size:13px!important}
+}
+@media (min-width:768px) and (max-width:1023px){
+ #places:not(.veloa-compact-hidden){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #veloaHomeShortcuts .shortcut-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
 </body>
 
 
