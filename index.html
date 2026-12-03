@@ -16025,6 +16025,34 @@ if(navigator.permissions)navigator.permissions.query({name:"geolocation"}).then(
 #veloaHomeLocation small{font-size:8px!important;line-height:1!important}
 #veloaHomeLocation #veloaHomeLocationRefresh{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:32px!important;height:auto!important;padding:5px 8px!important;margin:0!important;font-size:11px!important;white-space:nowrap!important;writing-mode:horizontal-tb!important}
 </style>
+
+<style>
+#veloaHomeLocation .loc-copy{cursor:pointer}
+#veloaHomeLocationAddress::after{content:" ⌄";color:#ffd54f}
+#veloaRegionDialog{background:#12345a;color:white;border:1px solid #36577a;border-radius:16px;width:min(420px,90vw);box-sizing:border-box;padding:18px}
+#veloaRegionDialog::backdrop{background:#0009}
+#veloaRegionDialog input,#veloaRegionDialog button{box-sizing:border-box;width:100%;margin:5px 0;padding:12px;border-radius:9px;border:1px solid #36577a}
+#veloaRegionDialog button{background:#204a79;color:white}
+</style>
+<script>
+(()=>{
+const card=document.getElementById("veloaHomeLocation"),lang=document.getElementById("lang");if(!card||!lang)return;
+const copy=card.querySelector(".loc-copy"),addr=card.querySelector("#veloaHomeLocationAddress"),label=card.querySelector("#veloaHomeLocationLabel"),gps=card.querySelector("button");
+const d=document.createElement("dialog");d.id="veloaRegionDialog";
+const h=document.createElement("h3"),input=document.createElement("input"),find=document.createElement("button"),current=document.createElement("button"),close=document.createElement("button"),results=document.createElement("div");input.type="search";d.append(h,input,find,current,results,close);document.body.append(d);
+const words={ko:["지역 선택","시·군·구·읍·면·동 검색","검색","현재 GPS 위치 사용","닫기","선택 지역","검색 결과가 없습니다.","검색 중…","검색에 실패했습니다."],en:["Choose area","Search city or district","Search","Use GPS location","Close","Selected area","No results","Searching…","Search failed"],ja:["地域選択","市・区・町を検索","検索","現在地を使用","閉じる","選択地域","結果なし","検索中…","検索失敗"],zh:["选择地区","搜索城市或地区","搜索","使用GPS位置","关闭","所选地区","无结果","搜索中…","搜索失败"]};
+const w=()=>words[lang.value]||words.en;let selected="",request=0;
+function draw(){const t=w();h.textContent=t[0];input.placeholder=t[1];find.textContent=t[2];current.textContent=t[3];close.textContent=t[4];if(selected){label.textContent=t[5];addr.textContent=selected;}}
+function open(){draw();if(!d.open)d.showModal();}
+copy.tabIndex=0;copy.setAttribute("role","button");copy.onclick=open;copy.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
+close.onclick=()=>d.close();current.onclick=()=>{selected="";d.close();gps.click();};gps.addEventListener("click",()=>{selected="";},true);
+lang.addEventListener("change",draw);
+find.onclick=async()=>{const q=input.value.trim();if(!q)return;const n=++request;find.disabled=true;results.textContent=w()[7];try{const params=new URLSearchParams({q,format:"jsonv2",countrycodes:"kr",limit:"8","accept-language":lang.value});const res=await fetch("https://nominatim.openstreetmap.org/search?"+params);if(!res.ok)throw Error();const items=await res.json();if(n!==request)return;results.replaceChildren();if(!items.length)results.textContent=w()[6];for(const item of items){const b=document.createElement("button");b.type="button";b.textContent=item.display_name;b.onclick=()=>{selected=item.display_name;draw();d.close();};results.append(b);}}catch(e){results.textContent=w()[8];}finally{find.disabled=false;}};
+input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();find.click();}};
+new MutationObserver(()=>{if(selected&&(addr.textContent!==selected||label.textContent!==w()[5]))draw();}).observe(card,{subtree:true,childList:true,characterData:true});
+draw();
+})();
+</script>
 </body>
 
 
