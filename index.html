@@ -16339,6 +16339,22 @@ android.onclick=async()=>{const p=window.veloaInstallPrompt;note.hidden=true;if(
 window.addEventListener("beforeinstallprompt",draw);window.addEventListener("appinstalled",()=>{android.style.setProperty("display","none","important");note.hidden=true;});lang?.addEventListener("change",draw);draw();
 })();
 </script>
+
+<style>
+#veloaUnifiedInstall{display:flex;justify-content:flex-end;margin:4px auto 6px;padding:0 12px;max-width:976px}
+#veloaUnifiedInstall[hidden],body.veloa-focused #veloaUnifiedInstall{display:none!important}
+#veloaUnifiedInstall button{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:44px;padding:6px 12px!important;border-radius:10px;background:#204a79;color:white;border:1px solid #36577a;font-size:12px}
+#veloaUnifiedInstall svg{width:19px;height:19px;flex:none}
+</style>
+<script>
+(()=>{
+const a=document.getElementById("veloaApkDownload"),b=document.getElementById("veloaIosInstall"),l=document.getElementById("lang"),h=document.querySelector("body > header");if(!a||!b||!h)return;
+const wrap=document.createElement("div");wrap.id="veloaUnifiedInstall";const btn=document.createElement("button");btn.type="button";btn.innerHTML='<svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M17 12c0-2 1-3 2-4-1-2-3-3-5-2l-2 1-2-1C5 4 2 9 5 16c1 3 3 6 5 5l2-1 2 1c2 1 4-2 5-5-2-1-2-2-2-4zM12 5c0-3 2-4 4-4 0 2-1 4-4 4z"/></svg><svg viewBox="0 0 24 24" fill="#a4c639" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0v5H3z"/><path d="M6 7 4 4M18 7l2-3" stroke="#a4c639" stroke-width="1.5"/><circle cx="8" cy="12" r="1" fill="#14243d"/><circle cx="16" cy="12" r="1" fill="#14243d"/></svg><span></span>';wrap.append(btn);h.after(wrap);
+const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function draw(){a.style.setProperty("display","none","important");b.style.setProperty("display","none","important");wrap.hidden=!!(matchMedia("(display-mode: standalone)").matches||navigator.standalone);btn.querySelector("span").textContent=({ko:"앱 설치",en:"Install app",ja:"アプリをインストール",zh:"安装应用"})[l?.value]||"Install app";}
+btn.onclick=()=>{(apple?b:a).click();};l?.addEventListener("change",draw);window.addEventListener("beforeinstallprompt",draw);window.addEventListener("appinstalled",draw);draw();
+})();
+</script>
 </body>
 
 
