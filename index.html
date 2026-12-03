@@ -15914,6 +15914,9 @@ body > header h1,body.veloa-compact-home > header h1{color:#ffd54f!important}
 #heading,#menuTitle{color:#ffd54f!important}
 #veloaScreenBar{background:#12345a!important;color:#fff!important}
 </style>
+<script>
+(function(){const b=document.getElementById('veloaApkDownload'),l=document.getElementById('lang');if(!b||!l)return;const a=document.createElement('a');a.id='veloaDirectApk';a.href='https://github.com/20180425sky-wq/Korea-mate/releases/download/android-test/KOREAVELOA.apk';a.style.cssText='display:block;max-width:976px;width:calc(100% - 24px);margin:8px auto;padding:12px;border-radius:12px;background:#12345a;color:white;text-align:center;text-decoration:none;box-sizing:border-box';const words={ko:'안드로이드 APK 직접 다운로드 (테스트 버전)',en:'Direct Android APK download (test version)',ja:'Android APK直接ダウンロード（テスト版）',zh:'直接下载安卓APK（测试版）'};function draw(){a.textContent=words[l.value]||words.en;}b.after(a);l.addEventListener('change',draw);draw();})();
+</script>
 </body>
 
 
