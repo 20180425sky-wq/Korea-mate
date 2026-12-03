@@ -15700,6 +15700,27 @@ body > header #veloaLanguageCorner #lang{position:static!important;width:auto!im
  lang.addEventListener('change',sync);sync();
 })();
 </script>
+
+<!-- VELOA language preference and share v9 -->
+<style>
+#veloaShareSite{display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:44px!important;margin:12px 0 0;padding:10px!important;background:#edf5ff!important;color:#087cf0!important;border-radius:12px!important;flex-direction:row!important}
+#veloaShareSite svg{width:20px!important;height:20px!important;padding:0!important;background:none!important}
+#veloaShareStatus{font-size:13px;color:#334155;text-align:center;margin:6px 0 0}
+</style>
+<script>
+(function(){
+ const lang=document.getElementById('lang'),box=document.getElementById('veloaHomeShortcuts');if(!lang||!box)return;
+ const key='veloaPreferredLanguageV1';
+ const words={ko:['친구에게 코리아벨로아 공유','링크를 복사했어요','아래 링크를 복사해 주세요'],en:['Share KOREAVELOA','Link copied','Please copy the link below'],ja:['KOREAVELOAを共有','リンクをコピーしました','以下のリンクをコピーしてください'],zh:['分享 KOREAVELOA','链接已复制','请复制以下链接']};
+ const share=document.createElement('button');share.id='veloaShareSite';share.type='button';share.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></svg><span></span>';
+ const status=document.createElement('p');status.id='veloaShareStatus';status.setAttribute('role','status');box.append(share,status);
+ function sync(){share.querySelector('span').textContent=(words[lang.value]||words.en)[0];status.textContent='';}
+ lang.addEventListener('change',()=>{try{localStorage.setItem(key,lang.value);}catch(e){}sync();});
+ share.onclick=async()=>{const url='https://koreaveloa.pages.dev/';const w=words[lang.value]||words.en;try{if(navigator.share){await navigator.share({title:'KOREAVELOA',url});return;}}catch(e){if(e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);status.textContent=w[1];}catch(e){status.textContent=w[2]+' '+url;}};
+ try{const saved=localStorage.getItem(key);if(['ko','en','ja','zh'].includes(saved)&&saved!==lang.value){lang.value=saved;lang.dispatchEvent(new Event('change',{bubbles:true}));}}catch(e){}
+ sync();
+})();
+</script>
 </body>
 
 
