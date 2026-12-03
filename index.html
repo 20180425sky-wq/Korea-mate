@@ -14519,7 +14519,20 @@ updateNotice();
   screen.hidden=false;
  }
 
- document.documentElement.classList.remove("veloa-loading");
+ 
+ const splash=document.getElementById("veloaSplash");
+ const remaining=Math.max(0,2500-(Date.now()-window.veloaSplashStart));
+
+ setTimeout(function(){
+  document.documentElement.classList.remove("veloa-loading");
+  if(splash){
+   splash.style.opacity="0";
+   setTimeout(function(){
+    splash.remove();
+   },350);
+  }
+ },remaining);
+
 })();
 </script>
 
