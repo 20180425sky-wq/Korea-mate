@@ -5029,6 +5029,7 @@ function toggleAttractionFavorite(){
   render();
 }
 
+function veloaAttractionIntro(place,n){return ({"경복궁":["The main royal palace of Joseon, known for its throne hall and elegant pavilion.","조선의 대표 궁궐로 근정전과 경회루에서 전통 건축의 아름다움을 만날 수 있습니다.","朝鮮王朝の代表的な宮殿で、勤政殿や慶会楼の伝統建築が見どころです。","朝鲜王朝的代表宫殿，勤政殿和庆会楼展现传统建筑之美。"],"남산서울타워":["A landmark on Namsan offering panoramic views of Seoul and its night skyline.","남산 정상에서 서울의 전경과 야경을 감상할 수 있는 전망 명소입니다.","南山からソウルの街並みや夜景を楽しめる展望スポットです。","位于南山，可欣赏首尔全景和夜景。"],"북촌한옥마을":["A residential neighborhood of traditional hanok houses. Explore quietly and respect residents.","전통 한옥이 모여 있는 주거 지역으로 골목길을 걸으며 옛 서울의 분위기를 느낄 수 있습니다. 주민을 배려해 조용히 관람하세요.","伝統韓屋が並ぶ住宅街です。住民に配慮し静かに散策しましょう。","传统韩屋聚集的居民区，请安静游览并尊重居民。"],"수원화성":["A Joseon fortress built under King Jeongjo, with historic walls and city views.","조선 정조 때 건설된 성곽으로 성벽을 따라 걸으며 역사와 도시 풍경을 즐길 수 있습니다.","朝鮮王朝の正祖時代に築かれた城郭で、城壁散策が楽しめます。","朝鲜正祖时期修建的城郭，可沿城墙欣赏历史遗迹与城市景色。"],"감천문화마을":["A Busan hillside neighborhood with colorful houses and public art.","산비탈을 따라 알록달록한 집과 예술 작품이 펼쳐지는 부산의 마을입니다.","色鮮やかな家々とアートが広がる釜山の山腹の村です。","釜山山坡上遍布彩色房屋和艺术作品的村落。"],"해운대해수욕장":["Busan’s famous beach with a broad sandy shore and ocean views.","넓은 모래사장과 바다 풍경으로 유명한 부산의 대표 해변입니다.","広い砂浜と海の景色で知られる釜山の代表的なビーチです。","以宽阔沙滩和海景闻名的釜山代表海滩。"],"불국사":["A landmark of Silla Buddhist heritage, known for its historic stone pagodas.","신라 불교문화의 대표 유산으로 다보탑과 석가탑 등 석조 건축이 유명합니다.","新羅の仏教文化を代表し、多宝塔や釈迦塔で知られる寺院です。","新罗佛教文化的代表遗产，以多宝塔和释迦塔闻名。"],"석굴암":["A Silla-era grotto temple celebrated for its refined Buddhist stone sculpture.","신라 시대의 석굴 사원으로 정교한 불상과 석조 예술이 특징입니다.","精巧な仏像と石造芸術で知られる新羅時代の石窟寺院です。","新罗时期的石窟寺院，以精美佛像和石雕艺术闻名。"],"설악산국립공원":["A national park with dramatic peaks, valleys and seasonal scenery.","웅장한 산봉우리와 계곡, 계절마다 달라지는 자연 경관을 즐길 수 있습니다.","雄大な山々や渓谷、四季折々の自然を楽しめる国立公園です。","拥有壮丽山峰、峡谷和四季景观的国家公园。"],"정동진해변":["An east-coast beach known for sunrise views and its seaside railway scenery.","동해의 일출을 감상하기 좋은 해변으로 바다와 가까운 철도 풍경도 유명합니다.","東海の日の出と海沿いの鉄道風景で知られるビーチです。","以东海日出和海边铁路景观闻名的海滩。"],"여수해상케이블카":["A cable car crossing the sea with views of Yeosu’s islands and harbor.","바다 위를 가로지르며 여수의 섬과 항구 풍경을 감상하는 케이블카입니다.","海を渡り麗水の島々や港の景色を楽しめるケーブルカーです。","横跨海面，可欣赏丽水岛屿与港口景观的缆车。"],"성산일출봉":["A volcanic landmark on Jeju known for its crater and coastal scenery.","화산 활동으로 형성된 제주 명소로 분화구와 해안 경관이 유명합니다.","火山活動で形成された済州の名所で、火口と海岸の景色が見どころです。","由火山活动形成的济州名胜，以火山口和海岸景观闻名。"]})[place[1]]?.[n]||'';}
 function showAttractionDetail(cityIndex,placeIndex){
  activeAttractionCity=cityIndex;
  activeAttractionPlace=placeIndex;
@@ -5071,6 +5072,7 @@ function showAttractionDetail(cityIndex,placeIndex){
  <h1>${place[n]}</h1>
 
  <p>${place[0]} · ${city[1]}</p>
+ ${veloaAttractionIntro(place,n)?`<section style="padding:14px;border-radius:12px;background:#203b58;color:white;line-height:1.7;margin:12px 0"><strong>${["About this attraction","관광명소 소개","観光地の紹介","景点介绍"][n]}</strong><p>${veloaAttractionIntro(place,n)}</p></section>`:""}
 
  <button class="attraction-detail-row"
  onclick="searchAttractionInfo('관광지 소개 공식')">
