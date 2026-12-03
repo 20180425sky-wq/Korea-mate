@@ -14627,7 +14627,48 @@ body > header > div[style*="width:120px"]{
  background-color:#ffffff!important;
 }
 </style>
+
+<style>
+#slideHeading{
+ color:#17181c!important;
+ font-family:Arial,sans-serif!important;
+ font-size:19px!important;
+ font-weight:800!important;
+ letter-spacing:0!important;
+ text-align:left!important;
+ margin:0 0 14px!important;
+}
+div:has(> #tourBanner){
+ height:clamp(200px,55vw,340px)!important;
+ border:0!important;
+ border-radius:20px!important;
+ box-shadow:none!important;
+ background:#edf5ff!important;
+}
+#tourBanner{
+ filter:brightness(1.08) saturate(1.08)!important;
+}
+#tourBanner ~ div[style*="inset:0"]{
+ background:linear-gradient(transparent 40%,rgba(0,0,0,.48))!important;
+}
+#slideCity{
+ color:#ffffff!important;
+ font-family:Arial,sans-serif!important;
+ font-size:26px!important;
+ font-weight:800!important;
+}
+#slideStory{
+ color:#ffffff!important;
+ font-size:13px!important;
+}
+#slideDots{
+ color:#ffffff!important;
+ font-size:10px!important;
+ letter-spacing:4px!important;
+}
+</style>
 </body>
+
 
 
 </html>
