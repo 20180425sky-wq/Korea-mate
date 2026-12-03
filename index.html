@@ -8830,18 +8830,67 @@ function status(message){
  byId("veloaGPSStatus").textContent=message;
 }
 
-function renderPosition(){
+
+let lastAddressTime=0;
+let addressRequest=0;
+
+async function renderPosition(){
  if(!position){
- status(w()[10]);
- return;
+  status(w()[10]);
+  return;
  }
 
- status(
- w()[13]+": "+position.latitude.toFixed(6)+
- " | "+w()[14]+": "+position.longitude.toFixed(6)+
- " | "+w()[12]+": ±"+
- Math.round(position.accuracy)+" m"
- );
+ if(Date.now()-lastAddressTime<30000)return;
+ lastAddressTime=Date.now();
+
+ const request=++addressRequest;
+ const lang=byId("lang").value;
+
+ const messages={
+  ko:["지역명 확인 중...","현재 위치","지역명을 확인할 수 없습니다."],
+  en:["Finding address...","Current location","Address unavailable."],
+  ja:["住所を確認中...","現在地","住所を取得できません。"],
+  zh:["正在查询地址...","当前位置","无法获取地址。"]
+ };
+
+ const t=messages[lang]||messages.en;
+
+ status(t[0]);
+
+ try{
+  const url=
+   "https://nominatim.openstreetmap.org/reverse"+
+   "?format=jsonv2"+
+   "&lat="+position.latitude+
+   "&lon="+position.longitude+
+   "&zoom=16"+
+   "&addressdetails=1"+
+   "&accept-language="+encodeURIComponent(lang);
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Address error");
+
+  const data=await response.json();
+  const a=data.address||{};
+
+  const parts=[
+   a.state||a.province,
+   a.city||a.county||a.town,
+   a.city_district||a.borough,
+   a.suburb||a.village||a.quarter||a.neighbourhood
+  ].filter(Boolean);
+
+  const address=[...new Set(parts)].join(" ");
+
+  if(request!==addressRequest)return;
+
+  status("📍 "+t[1]+": "+
+   (address||t[2])+
+   " | © OpenStreetMap");
+
+ }catch(e){
+  if(request===addressRequest)status(t[2]);
+ }
 }
 function receive(p){
  position={
