@@ -16422,6 +16422,15 @@ rows.forEach(item=>{const row=document.createElement("div");row.className="guide
 };
 })();
 </script>
+<style>
+body > header #veloaLanguageCorner:focus-within,body > header #veloaLanguageCorner #lang:is(:focus,:active,:focus-visible){border:0!important;outline:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important}
+body > header #veloaLanguageCorner #lang{ -webkit-tap-highlight-color:transparent!important }
+body > header #veloaLanguageCorner #lang:focus-visible{outline:2px solid #64748b!important;outline-offset:2px}
+body.veloa-language-touch > header #veloaLanguageCorner #lang:focus-visible{outline:0!important}
+</style>
+<script>
+(()=>{const l=document.getElementById("lang");if(!l)return;l.addEventListener("pointerdown",()=>document.body.classList.add("veloa-language-touch"));document.addEventListener("keydown",()=>document.body.classList.remove("veloa-language-touch"),true);})();
+</script>
 </body>
 
 
