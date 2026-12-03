@@ -15680,6 +15680,26 @@ body.veloa-focused:not(.veloa-searching) #veloaSearchClear{display:none!importan
  lang.addEventListener('change',()=>requestAnimationFrame(sync));sync();visibility();
 })();
 </script>
+
+<!-- VELOA language corner v8 -->
+<style>
+body > header{position:relative!important;padding-top:54px!important}
+body > header #veloaLanguageCorner{position:absolute!important;top:10px!important;right:12px!important;left:auto!important;display:flex!important;align-items:center;gap:5px;padding:0 8px!important;border-radius:20px;background:rgba(255,255,255,.96);color:#17233d;box-shadow:0 2px 8px #0002;z-index:5;text-shadow:none!important}
+#veloaLanguageCorner svg{width:16px;height:16px;flex:none;stroke:#087cf0;fill:none;stroke-width:1.7}
+body > header #veloaLanguageCorner #lang{position:static!important;width:auto!important;max-width:116px!important;min-height:44px!important;margin:0!important;padding:4px 3px!important;background:transparent!important;color:#17233d!important;font-size:12px!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+@media(min-width:768px){body > header{padding-top:54px!important}body > header #veloaLanguageCorner{top:12px!important;right:18px!important}}
+</style>
+<script>
+(function(){
+ const lang=document.getElementById('lang');if(!lang||document.getElementById('veloaLanguageCorner'))return;
+ const wrap=document.createElement('div');wrap.id='veloaLanguageCorner';
+ wrap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>';
+ lang.before(wrap);wrap.append(lang);
+ const labels={en:'Language',ko:'언어 선택',ja:'言語選択',zh:'选择语言'};
+ function sync(){lang.setAttribute('aria-label',labels[lang.value]||labels.en);}
+ lang.addEventListener('change',sync);sync();
+})();
+</script>
 </body>
 
 
