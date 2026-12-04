@@ -16895,4 +16895,29 @@ html body.veloa-compact-home #veloaDiscoverRecommendations #veloaDiscoverTopics 
 html body #veloaBottomNav button{min-height:52px!important;font-size:12px!important;gap:4px!important}
 html body #veloaBottomNav button svg{width:26px!important;height:26px!important}
 }
-</style><script>(()=>{const home=document.getElementById('veloaHomeShortcuts'),grid=home?.querySelector('.shortcut-grid'),lang=document.getElementById('lang');if(!grid||!lang)return;const b=document.createElement('button');b.id='veloaMobileMore';b.type='button';b.setAttribute('aria-expanded','false');const words={ko:['전체 메뉴 보기','메뉴 접기'],en:['All services','Show less'],ja:['すべてのメニュー','閉じる'],zh:['全部服务','收起'],'zh-TW':['全部服務','收起']};function draw(){const open=home.classList.contains('veloa-expanded');b.textContent=(words[lang.value]||words.en)[open?1:0]+(open?'  ↑':'  ↓');b.setAttribute('aria-expanded',String(open));}b.onclick=e=>{e.stopPropagation();home.classList.toggle('veloa-expanded');draw();};grid.after(b);lang.addEventListener('change',draw);draw();})();</script></html>
+</style><script>(()=>{const home=document.getElementById('veloaHomeShortcuts'),grid=home?.querySelector('.shortcut-grid'),lang=document.getElementById('lang');if(!grid||!lang)return;const b=document.createElement('button');b.id='veloaMobileMore';b.type='button';b.setAttribute('aria-expanded','false');const words={ko:['전체 메뉴 보기','메뉴 접기'],en:['All services','Show less'],ja:['すべてのメニュー','閉じる'],zh:['全部服务','收起'],'zh-TW':['全部服務','收起']};function draw(){const open=home.classList.contains('veloa-expanded');b.textContent=(words[lang.value]||words.en)[open?1:0]+(open?'  ↑':'  ↓');b.setAttribute('aria-expanded',String(open));}b.onclick=e=>{e.stopPropagation();home.classList.toggle('veloa-expanded');draw();};grid.after(b);lang.addEventListener('change',draw);draw();})();</script><style id="veloaResponsiveComfortFinal">
+html body.veloa-compact-home #veloaHomeShortcuts{box-sizing:border-box!important}
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button span,html body.veloa-compact-home #veloaGuideShortcuts button span{overflow-wrap:normal!important;white-space:normal!important;word-break:keep-all!important}
+@media(max-width:767px){
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid,html body.veloa-compact-home #veloaGuideShortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button,html body.veloa-compact-home #veloaGuideShortcuts button{font-size:clamp(12px,3.4vw,14px)!important;min-height:80px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaDiscoverRecommendations #veloaDiscoverTopics{gap:8px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaPopular{margin:8px 0!important}
+}
+@media(max-width:340px){
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid,html body.veloa-compact-home #veloaGuideShortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:768px){
+html body.veloa-compact-home #veloaHomeShortcuts{padding:16px 20px!important}
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important;margin:12px 0!important}
+html body.veloa-compact-home #veloaGuideShortcuts{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;margin:12px 0!important}
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button,html body.veloa-compact-home #veloaGuideShortcuts button{min-height:88px!important;font-size:15px!important;padding:10px 5px!important;gap:6px!important;border-radius:15px!important}
+html body.veloa-compact-home #veloaHomeShortcuts .shortcut-grid button svg,html body.veloa-compact-home #veloaGuideShortcuts button svg{width:36px!important;height:36px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaDiscoverRecommendations #veloaDiscoverTopics{gap:14px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaDiscoverRecommendations #veloaDiscoverTopics button img{height:clamp(110px,15vw,175px)!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaDiscoverRecommendations #veloaDiscoverTopics button{font-size:15px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaHomeSearch{min-height:48px!important;font-size:16px!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaTravelSlideWrap div:has(> #tourBanner){height:clamp(160px,22vw,240px)!important}
+html body.veloa-compact-home #veloaHomeShortcuts #veloaMobileMore{display:none!important}
+}
+</style></html>
