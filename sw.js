@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v30";
+const CACHE_NAME="koreaveloa-offline-v31";
 
 const BASE_FILES=[
  "./",
@@ -17,11 +17,7 @@ self.addEventListener("install",event=>{
   caches.open(CACHE_NAME)
   .then(async cache=>{
 
-   await cache.addAll([
-    "./",
-    "./index.html",
-    "./manifest.json"
-   ]);
+   await Promise.allSettled(["./","./index.html","./manifest.json"].map(path=>cache.add(new Request(path,{cache:"reload"}))));
 
    await Promise.allSettled(
     BASE_FILES.slice(3).map(
