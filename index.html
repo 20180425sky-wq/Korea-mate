@@ -16056,6 +16056,7 @@ function locate(){
  },()=>{busy=false;button.disabled=false;state=3;draw();},{timeout:15000,maximumAge:60000});
 }
 button.onclick=locate;lang.addEventListener("change",()=>{if(coords)resolvePlace();else draw();});draw();
+window.addEventListener("load",async()=>{if(!navigator.geolocation)return;try{const permission=await navigator.permissions?.query({name:"geolocation"});if(permission?.state==="denied")return;}catch{}if(!coords&&!busy)button.click();},{once:true});
 
 })();
 </script>
