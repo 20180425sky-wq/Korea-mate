@@ -891,7 +891,7 @@ function render(){
 <button aria-label="${names[category]}" class="${category===1?"veloa-restaurant-open":""}" onclick="openDestination(${i},${category})">
 ${category===1?"›":names[category]}
 </button>
-${category===1?`<button class="veloa-cafe" onclick="openMap(${i},&quot;카페&quot;)">${["Cafés","카페","カフェ","咖啡馆"][n-1]}</button>`:""}
+
 
 
 <button aria-label="${names[7]}" onclick="saveFavorite(${i})">
@@ -16644,4 +16644,16 @@ body #places article.veloa-restaurant-row .city-info>button:last-of-type{grid-co
 #veloaMarketDialog button{min-height:44px;width:auto!important;padding:8px!important}
 </style><script>
 function veloaOpenMarkets(){const n=({en:0,ko:1,ja:2,zh:3})[currentLanguage()]??0;let d=document.getElementById("veloaMarketDialog");if(!d){d=document.createElement("dialog");d.id="veloaMarketDialog";document.body.append(d);}d.replaceChildren();const add=(tag,t,parent)=>{const e=document.createElement(tag);e.textContent=t;parent.append(e);return e;};add("button",["Close","닫기","閉じる","关闭"][n],d).onclick=()=>d.close();add("h2",["Traditional markets","전통시장","伝統市場","传统市场"][n],d);for(const [key,v] of Object.entries(veloaMarketData)){if(key==="제주도")continue;const row=add("article","",d);const img=add("img","",row);img.hidden=true;img.alt=v[n];img.addEventListener("load",()=>img.hidden=false);const info=add("div","",row);info.className="city-info";add("strong",v[n],info);add("p",v[4+(n===0?1:n===1?0:n)],info);add("button",["Map","지도 보기","地図","地图"][n],info).onclick=()=>location.href="https://map.naver.com/p/search/"+encodeURIComponent(v[1]);veloaMarketPhoto(img,key);}d.showModal();}
+</script>
+<style>#veloaCafeDialog{background:#102744;color:white;border:1px solid #476581;border-radius:14px;width:min(92%,520px);max-height:85dvh;overflow:auto;padding:16px;box-sizing:border-box}#veloaCafeDialog article{padding:12px 0;border-bottom:1px solid #476581}#veloaCafeDialog button{min-height:44px}#veloaCafeLaunch{min-height:44px;margin:6px 0}</style>
+<script>
+(()=>{
+const lang=document.getElementById("lang"),box=document.getElementById("veloaHomeShortcuts");if(!lang||!box)return;
+const labels={ko:["카페","뒤로","카페 찾기"],en:["Cafés","Back","Find cafés"],ja:["カフェ","戻る","カフェを探す"],zh:["咖啡馆","返回","查找咖啡馆"]};
+const regions=[["서울","Seoul","ソウル","首尔"],["경기도","Gyeonggi-do","京畿道","京畿道"],["인천","Incheon","仁川","仁川"],["대구","Daegu","大邱","大邱"],["부산","Busan","釜山","釜山"],["여수","Yeosu","麗水","丽水"],["속초","Sokcho","束草","束草"],["정동진","Jeongdongjin","正東津","正东津"],["제주","Jeju","済州","济州"],["경주","Gyeongju","慶州","庆州"]];
+const b=document.createElement("button");b.type="button";b.id="veloaCafeLaunch";const grid=box.querySelector(".shortcut-grid");(grid||box).append(b);
+const d=document.createElement("dialog");d.id="veloaCafeDialog";document.body.append(d);
+function draw(){const w=labels[lang.value]||labels.en;const n=({ko:0,en:1,ja:2,zh:3})[lang.value]??1;b.textContent=w[0];d.replaceChildren();const back=document.createElement("button");back.textContent="‹ "+w[1];back.onclick=()=>d.close();const h=document.createElement("h2");h.textContent=w[0];d.append(back,h);for(const region of regions){const row=document.createElement("article"),title=document.createElement("h3"),link=document.createElement("button");title.textContent=region[n];link.textContent=w[2];link.onclick=()=>window.open("https://map.naver.com/p/search/"+encodeURIComponent(region[0]+" 카페"),"_blank","noopener");row.append(title,link);d.append(row);}}
+b.addEventListener("click",e=>{e.stopPropagation();draw();d.showModal();});lang.addEventListener("change",draw);draw();
+})();
 </script></html>
