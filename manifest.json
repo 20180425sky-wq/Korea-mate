@@ -4,7 +4,7 @@
   "description": "Explore Korea Without Limits",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#081e50",
   "theme_color": "#081e50",
   "orientation": "portrait",
