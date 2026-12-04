@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v31";
+const CACHE_NAME="koreaveloa-offline-v32";
 
 const BASE_FILES=[
  "./",
@@ -103,6 +103,8 @@ self.addEventListener("fetch",event=>{
 
    try{
 
+    const cached=await cache.match(request);
+    if(cached && ["image","font"].includes(request.destination))return cached;
     const response=await fetch(request);
 
     if(response.ok){
