@@ -16682,4 +16682,13 @@ b.addEventListener("click",e=>{e.stopPropagation();draw();d.showModal();});lang.
 </style><style id="veloaPalaceFullView">
 html body > header,html body.veloa-compact-home > header{background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;background-color:#08213d!important;height:clamp(210px,48vw,340px)!important;min-height:210px!important;box-sizing:border-box!important}
 @media(min-width:768px){html body > header,html body.veloa-compact-home > header{height:320px!important}}
-</style></html>
+</style><style id="veloaHeroIntroStyle">
+html body > header{position:relative!important;isolation:isolate}
+html body > header #veloaBrandMessage{display:none!important}
+#veloaHeroIntro{position:absolute;right:4%;top:50%;transform:translateY(-40%);width:36%;max-width:330px;text-align:right;color:#fff;text-shadow:0 2px 5px #071b3b;background:linear-gradient(90deg,transparent,rgba(7,27,59,.72));padding:18px 14px;border-radius:14px;box-sizing:border-box}
+#veloaHeroIntro strong{display:block;color:#ffe08a;font-size:clamp(16px,2.5vw,27px);line-height:1.35;letter-spacing:-.025em}
+#veloaHeroIntro p{font-size:clamp(11px,1.5vw,15px);line-height:1.65;margin:9px 0 0;color:#fff;word-break:keep-all}
+@media(max-width:600px){#veloaHeroIntro{right:3%;width:47%;padding:9px 6px;top:56%}#veloaHeroIntro strong{font-size:15px}#veloaHeroIntro p{font-size:10px;line-height:1.5}}
+</style><script>
+(()=>{const h=document.querySelector("body > header"),l=document.getElementById("lang");if(!h||!l)return;const b=document.createElement("div");b.id="veloaHeroIntro";const t=document.createElement("strong"),p=document.createElement("p");b.append(t,p);h.append(b);const words={ko:["한국을 만나는 가장 편리한 여행","관광지부터 맛집, 교통, 번역까지. 낯선 한국에서도 쉽고 편안한 여행을 시작하세요."],en:["Discover Korea with ease","Explore attractions, local food, transport and translation — all in one travel companion."],ja:["韓国をもっと身近に、もっと自由に","観光地、グルメ、交通、翻訳まで。安心で快適な韓国旅行を。"],zh:["轻松探索韩国之美","景点、美食、交通与翻译，一站式开启便捷的韩国之旅。"]};function draw(){const w=words[l.value]||words.en;t.textContent=w[0];p.textContent=w[1]}l.addEventListener("change",draw);draw()})();
+</script></html>
