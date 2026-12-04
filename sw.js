@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v39";
+const CACHE_NAME="koreaveloa-offline-v40";
 
 const BASE_FILES=[
  "./",
