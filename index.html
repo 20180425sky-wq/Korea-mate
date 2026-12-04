@@ -33,8 +33,17 @@ if (window.location.hostname === "koreamate.pages.dev") {
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=52",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});}).catch(console.error);
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});
+      let lastCheck=0;
+      const check=()=>{if(!navigator.onLine||document.hidden||Date.now()-lastCheck<30000)return;lastCheck=Date.now();reg.update().catch(()=>{});};
+      check();
+      window.addEventListener("online",check);
+      window.addEventListener("pageshow",check);
+      document.addEventListener("visibilitychange",check);
+      setInterval(check,300000);
+    } catch(error) { console.warn("Update check unavailable",error); }
   });
 }
 </script>
