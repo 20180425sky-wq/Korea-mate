@@ -78,7 +78,7 @@ html.veloa-loading{
 }
 </style>
 <script>
-document.documentElement.classList.add("veloa-loading");
+/* Native launch screen only; no duplicate web splash. */
 window.veloaSplashStart=Date.now();
 </script>
   
@@ -311,22 +311,10 @@ small {
   color: #d5c6a6;
 }
 </style>
-<style>#veloaGuideShortcuts button svg.guide-symbol{display:block;width:32px!important;height:32px!important;padding:0!important;margin:0 auto 5px;fill:none!important;stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#ffd54f!important;background:transparent!important}#veloaVoiceLaunch .veloa-voice-icon{width:24px!important;height:24px!important;padding:0!important;vertical-align:middle;margin-right:7px;fill:none;stroke:#ffd54f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:transparent!important}</style><style>.veloa-food-pages{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.veloa-food-pages::-webkit-scrollbar{display:none}.veloa-food-page{flex:0 0 100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scroll-snap-align:start;scroll-snap-stop:always;align-content:start}.veloa-food-page button{width:100%!important;min-width:0!important;padding:8px!important;background:#204365!important;border:1px solid #36577a!important;border-radius:12px!important;color:white!important;min-height:0!important;font-size:14px!important}.veloa-food-page button small{font-size:9px!important;line-height:1.2;color:#c5d3e3!important}.veloa-food-nav{display:flex!important;justify-content:center!important;align-items:center!important;gap:18px;margin:12px 0;color:#c5d3e3;font-size:12px}.veloa-food-nav button{flex:0 0 40px!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;background:#183650!important;border:1px solid #36577a!important;border-radius:50%!important;color:#ffd54f!important;font-size:26px!important;line-height:1!important}.veloa-food-nav button:disabled{opacity:.35}</style><link rel="preconnect" href="https://commons.wikimedia.org"><link rel="preconnect" href="https://upload.wikimedia.org"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="preconnect" href="https://commons.wikimedia.org"><link rel="preconnect" href="https://upload.wikimedia.org"></head>
+<style>#veloaGuideShortcuts button svg.guide-symbol{display:block;width:32px!important;height:32px!important;padding:0!important;margin:0 auto 5px;fill:none!important;stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#ffd54f!important;background:transparent!important}#veloaVoiceLaunch .veloa-voice-icon{width:24px!important;height:24px!important;padding:0!important;vertical-align:middle;margin-right:7px;fill:none;stroke:#ffd54f;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:transparent!important}</style><style>.veloa-food-pages{display:flex!important;overflow-x:auto!important;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.veloa-food-pages::-webkit-scrollbar{display:none}.veloa-food-page{flex:0 0 100%;min-width:0;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scroll-snap-align:start;scroll-snap-stop:always;align-content:start}.veloa-food-page button{width:100%!important;min-width:0!important;padding:8px!important;background:#204365!important;border:1px solid #36577a!important;border-radius:12px!important;color:white!important;min-height:0!important;font-size:14px!important}.veloa-food-page button small{font-size:9px!important;line-height:1.2;color:#c5d3e3!important}.veloa-food-nav{display:flex!important;justify-content:center!important;align-items:center!important;gap:18px;margin:12px 0;color:#c5d3e3;font-size:12px}.veloa-food-nav button{flex:0 0 40px!important;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;background:#183650!important;border:1px solid #36577a!important;border-radius:50%!important;color:#ffd54f!important;font-size:26px!important;line-height:1!important}.veloa-food-nav button:disabled{opacity:.35}</style><link rel="preconnect" href="https://commons.wikimedia.org"><link rel="preconnect" href="https://upload.wikimedia.org"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="preconnect" href="https://commons.wikimedia.org"><link rel="preconnect" href="https://upload.wikimedia.org"><style>#veloaSplash{display:none!important;visibility:hidden!important}</style></head>
 
 <body>
-<div id="veloaSplash">
- <img src="./icon-512.png?v=3" alt="KOREAVELOA">
- <div class="splash-brand">KOREAVELOA</div>
- <div class="splash-slogan">Explore Without Limits</div>
- <div class="splash-bottom">
-  <div class="splash-dots">
-   <span></span>
-   <span></span>
-   <span></span>
-  </div>
-  Discover Korea, Your Way.
- </div>
-</div>
+
 
 
 
@@ -14647,7 +14635,7 @@ updateNotice();
 
  
  const splash=document.getElementById("veloaSplash");
- const remaining=Math.max(0,350-(Date.now()-window.veloaSplashStart));
+ const remaining=0;
 
  setTimeout(function(){
   document.documentElement.classList.remove("veloa-loading");
