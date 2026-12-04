@@ -16817,4 +16817,21 @@ html body #veloaHomeShortcuts .shortcut-grid button svg,html body #veloaGuideSho
 html body #veloaGuideShortcuts button{grid-column:auto!important}
 }
 @media(min-width:768px) and (max-width:900px){html body #veloaHomeShortcuts .shortcut-grid,html body #veloaGuideShortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-</style></html>
+</style><style id="veloaFitPhoneDashboard">
+@media(max-width:767px){
+html body:not(.veloa-focused) > header{height:clamp(88px,15svh,145px)!important;min-height:0!important;margin:2px auto!important}
+html body:not(.veloa-focused) #veloaHomeShortcuts{padding:3px!important;margin:2px auto!important}
+html body #veloaDiscoverTrack article{height:clamp(58px,9svh,76px)!important}
+html body #veloaDiscoverControls{height:20px!important}
+html body #veloaDiscoverCredits{line-height:10px!important}
+html body #veloaHomeSearch{min-height:32px!important;margin:2px 0!important}
+html body #veloaHomeShortcuts .shortcut-grid,html body #veloaGuideShortcuts{gap:3px!important;margin:3px 0!important}
+html body #veloaHomeShortcuts .shortcut-grid button,html body #veloaGuideShortcuts button{min-height:44px!important;padding:2px 1px!important;gap:1px!important;font-size:10px!important}
+html body #veloaHomeShortcuts .shortcut-grid button svg,html body #veloaGuideShortcuts button svg{width:20px!important;height:20px!important}
+html body #veloaHeroIntro p{display:none!important}
+html body #veloaHeroIntro{top:auto!important;bottom:6px!important}
+html body #veloaBottomNav{padding-top:2px!important}
+}
+</style><script>
+(()=>{const home=document.getElementById('veloaHomeShortcuts'),grid=home?.querySelector('.shortcut-grid'),guide=document.getElementById('veloaGuideShortcuts'),nav=document.getElementById('veloaBottomNav');if(!home||!grid||!guide)return;function fit(){if(!matchMedia('(max-width:767px)').matches||document.body.classList.contains('veloa-focused')){home.style.removeProperty('--veloa-fit-height');return;}const bottom=nav?.getBoundingClientRect().top||innerHeight;const end=guide.getBoundingClientRect().bottom;const rows=Math.ceil(grid.children.length/4)+Math.ceil(guide.children.length/4);const current=grid.querySelector('button')?.getBoundingClientRect().height||44;const height=Math.max(44,Math.min(64,current+(bottom-end-5)/Math.max(rows,1)));home.style.setProperty('--veloa-fit-height',height+'px');}const style=document.createElement('style');style.textContent='@media(max-width:767px){html body #veloaHomeShortcuts .shortcut-grid button,html body #veloaGuideShortcuts button{min-height:var(--veloa-fit-height,44px)!important}}';document.head.append(style);addEventListener('resize',fit,{passive:true});document.getElementById('lang')?.addEventListener('change',()=>requestAnimationFrame(fit));requestAnimationFrame(fit);addEventListener('load',fit,{once:true});})();
+</script></html>
