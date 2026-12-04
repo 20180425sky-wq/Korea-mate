@@ -34,7 +34,7 @@ if (window.location.hostname === "koreamate.pages.dev") {
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=48",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});}).catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=49",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});}).catch(console.error);
   });
 }
 </script>
