@@ -109,7 +109,7 @@ if (window.location.hostname === "koreamate.pages.dev") {
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=38",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});}).catch(console.error);
+    navigator.serviceWorker.register("./sw.js?v=39",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});}).catch(console.error);
   });
 }
 </script>
@@ -8865,6 +8865,7 @@ function status(message){
 
 let lastAddressTime=0;
 let addressRequest=0;
+let lastAddress="";
 
 async function renderPosition(){
  if(!position){
@@ -8919,10 +8920,11 @@ async function renderPosition(){
    a.neighbourhood
   ].filter(Boolean);
 
-  const address=[...new Set(parts)].join(" ");
+  const address=[...new Set([...parts,a.road,a.house_number].filter(Boolean))].join(" ");
 
   if(request!==addressRequest)return;
 
+  lastAddress=address;
   status("📍 "+t[1]+": "+
    (address||t[2])+
    " | © OpenStreetMap");
@@ -9009,16 +9011,22 @@ function mapURL(){
 }
 
 function openMap(){
- if(!position){
- status(w()[16]);
- return;
+ if(!position){locate();return;}
+ lastAddressTime=0;
+ renderPosition();
+ const lat=position.latitude,lon=position.longitude;
+ const d=0.008;
+ let frame=byId("veloaGPSInlineMap");
+ if(!frame){
+ frame=document.createElement("iframe");
+ frame.id="veloaGPSInlineMap";
+ frame.title=w()[4];
+ frame.style.cssText="width:100%;height:300px;border:0;border-radius:12px;margin:12px 0;display:block";
+ frame.referrerPolicy="no-referrer";
+ byId("veloaGPSStatus").after(frame);
  }
-
- window.open(
- mapURL(),
- "_blank",
- "noopener,noreferrer"
- );
+ frame.src="https://www.openstreetmap.org/export/embed.html?"+new URLSearchParams({bbox:[lon-d,lat-d,lon+d,lat+d].join(","),layer:"mapnik",marker:[lat,lon].join(",")});
+ frame.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 
 async function shareLocation(){
@@ -9027,7 +9035,7 @@ async function shareLocation(){
  return;
  }
 
- const url=mapURL();
+ const url=lastAddress?"https://www.openstreetmap.org/search?query="+encodeURIComponent(lastAddress):"https://www.openstreetmap.org/?mlat="+position.latitude+"&mlon="+position.longitude;
 
  try{
  if(navigator.share){
@@ -9037,7 +9045,7 @@ async function shareLocation(){
  });
  }else if(navigator.clipboard){
  await navigator.clipboard.writeText(url);
- status(url);
+ status(lastAddress||w()[0]);
  }else{
  status(url);
  }
@@ -9124,7 +9132,7 @@ function translate(){
  renderPosition();
 }
 
-byId("lang").addEventListener("change",translate);
+byId("lang").addEventListener("change",()=>{lastAddressTime=0;translate();});
 
 translate();
 })();
