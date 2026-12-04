@@ -1,5 +1,5 @@
 
-const CACHE_NAME="koreaveloa-offline-v48";
+const CACHE_NAME="koreaveloa-offline-v49";
 
 const BASE_FILES=[
  "./",
@@ -8,8 +8,7 @@ const BASE_FILES=[
  "./icon-192.png",
  "./icon-512.png",
  "./koreaveloa-logo%20(1).png",
- "./apple-touch-icon.png",
- "./koreaveloa-logo%20(1).png"
+ "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install",event=>{
@@ -57,6 +56,7 @@ self.addEventListener("fetch",event=>{
  if(url.origin!==self.location.origin)return;
 
  if(request.mode==="navigate"){
+  if(url.pathname!=="/" && url.pathname!=="/index.html")return;
 
   event.respondWith(
    (async()=>{
@@ -67,7 +67,7 @@ self.addEventListener("fetch",event=>{
 
      const response=await fetch(request,{cache:"no-store"});
 
-     if(response.ok){
+     if(response.ok && (response.headers.get("content-type")||"").includes("text/html")){
       await cache.put(
        "./index.html",
        response.clone()
@@ -105,7 +105,7 @@ self.addEventListener("fetch",event=>{
 
     const cached=await cache.match(request);
     if(cached && ["image","font"].includes(request.destination))return cached;
-    const response=await fetch(request);
+    const response=await fetch(request,{cache:"no-cache"});
 
     if(response.ok){
      await cache.put(
