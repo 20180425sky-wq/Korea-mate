@@ -15719,8 +15719,8 @@ if(slide&&home.contains(slide))slide.before(box);else home.prepend(box);
 const label=box.querySelector("#veloaHomeLocationLabel"),address=box.querySelector("#veloaHomeLocationAddress"),button=box.querySelector("button");
 const words={ko:["현재 위치","위치 확인","위치 확인 중…","위치 권한 또는 GPS를 확인하세요.","지역명을 확인할 수 없습니다."],en:["Current location","Locate","Finding location…","Check location permission and GPS.","Address unavailable."],ja:["現在地","位置確認","現在地を確認中…","位置情報の許可とGPSを確認してください。","住所を取得できません。"],zh:["当前位置","定位","正在定位…","请检查定位权限和GPS。","无法获取地址。"]};
 const w=()=>words[lang.value]||words.en;
-let state=1,place="",busy=false,coords=null,request=0;
-function draw(){label.textContent=w()[0];button.textContent=w()[1];address.textContent=place||w()[state];}
+let state=0,place="",busy=false,coords=null,request=0;
+function draw(){label.textContent=w()[0];button.textContent=w()[1];address.textContent=place||(state===0?w()[1]:w()[state]);}
 async function resolvePlace(){
  if(!coords)return;
  const id=++request;
@@ -15752,15 +15752,20 @@ async function resolvePlace(){
 }
 function locate(){
  if(busy)return;
- if(!navigator.geolocation){state=3;draw();return;}
+ if(!navigator.geolocation||!window.isSecureContext){state=3;draw();return;}
  busy=true;button.disabled=true;place="";state=2;draw();
- navigator.geolocation.getCurrentPosition(p=>{
+ const finish=()=>{busy=false;button.disabled=false;};
+ const fail=e=>{finish();state=3;draw();if(e?.code===1){address.textContent=lang.value==="ko"?"위치 권한이 차단되었습니다. Chrome 주소창 왼쪽 설정 → 권한 → 위치 허용. 스마트폰 설정에서 GPS도 켜 주세요.":"Location blocked. Allow location in browser site settings and turn on device location.";}};
+ try{navigator.geolocation.getCurrentPosition(p=>{
  coords={latitude:p.coords.latitude,longitude:p.coords.longitude};
- busy=false;button.disabled=false;resolvePlace();
- },()=>{busy=false;button.disabled=false;state=3;draw();},{timeout:15000,maximumAge:60000});
+ finish();resolvePlace();
+ },fail,{enableHighAccuracy:false,timeout:12000,maximumAge:60000});}catch(e){fail(e);}
 }
-button.onclick=locate;lang.addEventListener("change",()=>{if(coords)resolvePlace();else draw();});draw();
-window.addEventListener("load",async()=>{if(!navigator.geolocation)return;try{const permission=await navigator.permissions?.query({name:"geolocation"});if(permission?.state==="denied")return;}catch{}if(!coords&&!busy)button.click();},{once:true});
+button.onclick=e=>{e.stopPropagation();locate();};
+box.addEventListener("click",e=>{if(!e.target.closest("button"))locate();});
+box.style.cursor="pointer";
+lang.addEventListener("change",()=>{if(coords)resolvePlace();else draw();});draw();
+window.addEventListener("load",async()=>{try{const permission=await navigator.permissions?.query({name:"geolocation"});if(permission?.state==="granted"&&!coords&&!busy)locate();}catch{}},{once:true});
 
 })();
 </script>
