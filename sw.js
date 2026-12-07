@@ -1,14 +1,14 @@
 
-const CACHE_NAME="koreaveloa-offline-v63";
+const CACHE_NAME="koreaveloa-offline-v64";
 
 const BASE_FILES=[
  "./",
  "./index.html",
  "./manifest.json",
- "./icon-192.png",
- "./icon-512.png",
+ "./icon-192.png?v=4",
+ "./icon-512.png?v=4",
  "./koreaveloa-logo%20(1).png",
- "./apple-touch-icon.png"
+ "./apple-touch-icon.png?v=4"
 ];
 
 self.addEventListener("install",event=>{
